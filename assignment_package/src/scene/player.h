@@ -6,12 +6,17 @@
 class Player : public Entity {
 private:
     glm::vec3 m_velocity, m_acceleration;
+    float m_speed;
+    float m_drag;
+    bool m_flight;
     Camera m_camera;
+    bool m_onGround;
     const Terrain &mcr_terrain;
 
     void processInputs(InputBundle &inputs);
     void computePhysics(float dT, const Terrain &terrain);
 
+    bool gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrain &terrain, float *out_dist, glm::vec3 *out_blockHit);
 public:
     // Readonly public reference to our camera
     // for easy access from MyGL
@@ -23,6 +28,14 @@ public:
     void setCameraWidthHeight(unsigned int w, unsigned int h);
 
     void tick(float dT, InputBundle &input) override;
+
+    void setSpeed(float speed);
+
+    void setDrag(float drag);
+
+    void toggleFlight();
+
+    void setFlight(bool flight);
 
     // Player overrides all of Entity's movement
     // functions so that it transforms its camera

@@ -2,13 +2,16 @@
 #include "glm_includes.h"
 
 struct InputBundle {
-    bool wPressed, aPressed, sPressed, dPressed;
+    bool wPressed, aPressed, sPressed, dPressed, ePressed, qPressed, zPressed;
     bool spacePressed;
+    bool upPressed, downPressed, leftPressed, rightPressed;
     float mouseX, mouseY;
+    float prevMouseX, prevMouseY;
 
     InputBundle()
         : wPressed(false), aPressed(false), sPressed(false),
-          dPressed(false), spacePressed(false), mouseX(0.f), mouseY(0.f)
+        dPressed(false), ePressed(false), qPressed(false), spacePressed(false),
+        mouseX(0.f), mouseY(0.f), prevMouseX(0.f), prevMouseY(0.f)
     {}
 };
 

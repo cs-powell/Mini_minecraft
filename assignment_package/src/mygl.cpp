@@ -4,13 +4,13 @@
 #include <iostream>
 #include <QApplication>
 #include <QKeyEvent>
-
+#include <QDateTime>
 
 MyGL::MyGL(QWidget *parent)
     : OpenGLContext(parent),
       m_worldAxes(this),
       m_progLambert(this), m_progFlat(this), m_progInstanced(this),
-      m_terrain(this), m_player(glm::vec3(48.f, 129.f, 48.f), m_terrain)
+    m_terrain(this), m_player(glm::vec3(48.f, 129.f, 48.f), m_terrain), m_inputs()
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -89,8 +89,16 @@ void MyGL::resizeGL(int w, int h) {
 // We're treating MyGL as our game engine class, so we're going to perform
 // all per-frame actions here, such as performing physics updates on all
 // entities in the scene.
+
+float MyGL::getDT() {
+    qint64 currTime = QDateTime::currentMSecsSinceEpoch();
+    float dT = (currTime - m_prevTime);  // Convert milliseconds to seconds
+    m_prevTime = currTime;  // Update previous time for next frame
+    return dT;
+}
 void MyGL::tick() {
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
+    m_player.tick(getDT(), m_inputs);
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
 }
 
@@ -147,34 +155,85 @@ void MyGL::keyPressEvent(QKeyEvent *e) {
     if (e->key() == Qt::Key_Escape) {
         QApplication::quit();
     } else if (e->key() == Qt::Key_Right) {
+        m_inputs.rightPressed = true;
         m_player.rotateOnUpGlobal(-amount);
     } else if (e->key() == Qt::Key_Left) {
+        m_inputs.leftPressed = true;
         m_player.rotateOnUpGlobal(amount);
     } else if (e->key() == Qt::Key_Up) {
+        m_inputs.upPressed = true;
         m_player.rotateOnRightLocal(-amount);
     } else if (e->key() == Qt::Key_Down) {
+        m_inputs.downPressed = true;
         m_player.rotateOnRightLocal(amount);
+
     } else if (e->key() == Qt::Key_W) {
-        m_player.moveForwardLocal(amount);
+        // m_player.moveForwardLocal(amount);
+        m_inputs.wPressed = true;
     } else if (e->key() == Qt::Key_S) {
-        m_player.moveForwardLocal(-amount);
+        // m_player.moveForwardLocal(-amount);
+        m_inputs.sPressed = true;
     } else if (e->key() == Qt::Key_D) {
-        m_player.moveRightLocal(amount);
+        // m_player.moveRightLocal(amount);
+        m_inputs.dPressed = true;
     } else if (e->key() == Qt::Key_A) {
-        m_player.moveRightLocal(-amount);
+        // m_player.moveRightLocal(-amount);
+        m_inputs.aPressed = true;
     } else if (e->key() == Qt::Key_Q) {
-        m_player.moveUpGlobal(-amount);
+        // m_player.moveUpGlobal(-amount);
+        m_inputs.qPressed = true;
     } else if (e->key() == Qt::Key_E) {
-        m_player.moveUpGlobal(amount);
+        // m_player.moveUpGlobal(amount);
+        m_inputs.ePressed = true;
+    } else if (e->key() == Qt::Key_Space) {
+        // m_inputs.spacePressed = true;
+    } else if(e->key() == Qt::Key_Z) {
+        m_inputs.zPressed = true;
+    } else if (e->key() == Qt::Key_F) {
+        m_player.toggleFlight();
     }
+
+    m_player.tick(getDT(), m_inputs);
 }
 
 void MyGL::keyReleaseEvent(QKeyEvent *e) {
-    ;
+    if (e->key() == Qt::Key_Escape) {
+        QApplication::quit();
+    } else if (e->key() == Qt::Key_Right) {
+        m_inputs.rightPressed = false;
+    } else if (e->key() == Qt::Key_Left) {
+        m_inputs.leftPressed = false;
+    } else if (e->key() == Qt::Key_Up) {
+        m_inputs.upPressed = false;
+    } else if (e->key() == Qt::Key_Down) {
+        m_inputs.downPressed = false;
+    } else if (e->key() == Qt::Key_W) {
+        m_inputs.wPressed = false;
+    } else if (e->key() == Qt::Key_S) {
+         m_inputs.sPressed = false;
+    } else if (e->key() == Qt::Key_D) {
+         m_inputs.dPressed = false;
+    } else if (e->key() == Qt::Key_A) {
+         m_inputs.aPressed = false;
+    } else if (e->key() == Qt::Key_Q) {
+         m_inputs.qPressed = false;
+    } else if (e->key() == Qt::Key_E) {
+         m_inputs.ePressed = false;
+    } else if (e->key() == Qt::Key_Space){
+        m_inputs.spacePressed = false;
+    } else if(e->key() == Qt::Key_Z) {
+        m_inputs.zPressed = false;
+    }
+    m_player.tick(getDT(), m_inputs);
 }
 
 void MyGL::mouseMoveEvent(QMouseEvent *e) {
-    // TODO
+
+    m_inputs.mouseX = e->pos().x();
+    m_inputs.mouseY = e->pos().y();
+    m_player.tick(getDT(), m_inputs);
+    m_inputs.prevMouseX = m_inputs.mouseX;
+    m_inputs.prevMouseY = m_inputs.mouseY;
 }
 
 void MyGL::mousePressEvent(QMouseEvent *e) {
