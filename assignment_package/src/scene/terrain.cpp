@@ -315,10 +315,10 @@ float fbm(glm::vec2 xz) {
 //     return surfletSum;
 // }
 
-bool isBlockStone(int x, int y, int z){
+bool isBlockStone(int x, int y, int z,float denom){
     // float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
     // float h = WorleyNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
-    float h = fbm(glm::vec2(float(x),float(z)) * 0.1f ); // In Range 0 to 1
+    float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
     float scalar = 20.f;
     float amp = 0.5;
     // for(int i = 0; i < 4; ++i){
@@ -342,22 +342,18 @@ bool isBlockStone(int x, int y, int z){
 
 
 
-bool isBlockDirt(int x, int y, int z){
-    float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
-    float scalar = 30;
-    float hScaled = h * scalar;
-    float bottomOffset = 10;
-    float yLimit = hScaled + bottomOffset;
-    return (y <= yLimit);
-}
+bool isBlockDirt(int x, int y, int z,float denom){
+    float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
+    float scalar = 20.f;
+    float amp = 0.5;
 
+    std::cout << "H(Worley): " << h << std::endl;
 
-bool isBlockWater(int x, int y, int z){
-    float h = PerlinNoise(glm::vec2(x,z)); // In Range 0 to 1
-    float scalar = 30;
     float hScaled = h * scalar;
-    float bottomOffset = 10;
+    float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
+    // std::cout << "yLimit: " << h << std::endl;
+
     return (y <= yLimit);
 }
 
@@ -375,10 +371,10 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                     setGlobalBlockAt(currX, currY, currZ, STONE);
                 } else if(currY> 128 && currY<=255){ //Parse other Block Types
 
-                    if(isBlockStone(currX,currY,currZ)){ //STONE
+                    if(isBlockStone(currX,currY,currZ,30)){ //STONE
                         setGlobalBlockAt(currX, currY, currZ, STONE);
 
-                    } else if(isBlockDirt(currX,currY,currZ)){ //DIRT
+                    } else if(isBlockDirt(currX,currY,currZ,10)){ //DIRT
                         setGlobalBlockAt(currX, currY, currZ, DIRT);
 
                     } else if(currY > 128 && currY<=138){ //WATER:
