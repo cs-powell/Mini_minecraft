@@ -12,6 +12,8 @@ private:
     float m_far_clip;  // Far clip plane distance
     float m_aspect;    // Aspect ratio
     float m_sensitivity;
+    float m_pitch;
+    float m_yaw;
 
 public:
     Camera(glm::vec3 pos);
@@ -29,4 +31,9 @@ public:
     float normalizeY(float y);
 
     glm::mat4 getViewProj() const;
+
+    void setFOV(float fov);
+
+    void rotateOnUpGlobal(float degrees) override;
+
 };

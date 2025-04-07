@@ -66,6 +66,8 @@ void MyGL::initializeGL()
     glBindVertexArray(vao);
 
     m_terrain.CreateTestScene();
+    // center mouse
+    moveMouseToCenter();
 }
 
 
@@ -186,7 +188,7 @@ void MyGL::keyPressEvent(QKeyEvent *e) {
         // m_player.moveUpGlobal(amount);
         m_inputs.ePressed = true;
     } else if (e->key() == Qt::Key_Space) {
-        // m_inputs.spacePressed = true;
+        m_inputs.spacePressed = true;
     } else if(e->key() == Qt::Key_Z) {
         m_inputs.zPressed = true;
     } else if (e->key() == Qt::Key_F) {
@@ -228,12 +230,10 @@ void MyGL::keyReleaseEvent(QKeyEvent *e) {
 }
 
 void MyGL::mouseMoveEvent(QMouseEvent *e) {
-
     m_inputs.mouseX = e->pos().x();
     m_inputs.mouseY = e->pos().y();
     m_player.tick(getDT(), m_inputs);
-    m_inputs.prevMouseX = m_inputs.mouseX;
-    m_inputs.prevMouseY = m_inputs.mouseY;
+    moveMouseToCenter();
 }
 
 void MyGL::mousePressEvent(QMouseEvent *e) {

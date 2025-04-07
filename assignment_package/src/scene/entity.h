@@ -6,12 +6,11 @@ struct InputBundle {
     bool spacePressed;
     bool upPressed, downPressed, leftPressed, rightPressed;
     float mouseX, mouseY;
-    float prevMouseX, prevMouseY;
 
     InputBundle()
         : wPressed(false), aPressed(false), sPressed(false),
         dPressed(false), ePressed(false), qPressed(false), spacePressed(false),
-        mouseX(0.f), mouseY(0.f), prevMouseX(0.f), prevMouseY(0.f)
+        mouseX(0.f), mouseY(0.f)
     {}
 };
 
@@ -21,10 +20,13 @@ protected:
     glm::vec3 m_forward, m_right, m_up;
     // The origin of our local coordinate system
     glm::vec3 m_position;
+    glm::vec3 m_gravity;
 
 public:
     // A readonly reference to position for external use
     const glm::vec3& mcr_position;
+
+    glm::vec3 getPosition();
 
     // Various constructors
     Entity();

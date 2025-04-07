@@ -5,11 +5,11 @@ Entity::Entity()
 {}
 
 Entity::Entity(glm::vec3 pos)
-    : m_forward(0,0,-1), m_right(1,0,0), m_up(0,1,0), m_position(pos), mcr_position(m_position)
+    : m_forward(0,0,-1), m_right(1,0,0), m_up(0,1,0), m_position(pos), mcr_position(m_position), m_gravity(glm::vec3(0.f, -.0008f, 0.f))
 {}
 
 Entity::Entity(const Entity &e)
-    : m_forward(e.m_forward), m_right(e.m_right), m_up(e.m_up), m_position(e.m_position), mcr_position(m_position)
+    : m_forward(e.m_forward), m_right(e.m_right), m_up(e.m_up), m_position(e.m_position), mcr_position(m_position), m_gravity(glm::vec3(0.f, -.0008f, 0.f))
 {}
 
 Entity::~Entity()
@@ -85,4 +85,9 @@ void Entity::rotateOnUpGlobal(float degrees) {
     m_forward = glm::vec3(glm::rotate(glm::mat4(), rad, glm::vec3(0,1,0)) * glm::vec4(m_forward, 0.f));
     m_right = glm::vec3(glm::rotate(glm::mat4(), rad, glm::vec3(0,1,0)) * glm::vec4(m_right, 0.f));
     m_up = glm::vec3(glm::rotate(glm::mat4(), rad, glm::vec3(0,1,0)) * glm::vec4(m_up, 0.f));
+}
+
+
+glm::vec3 Entity::getPosition() {
+    return m_position;
 }
