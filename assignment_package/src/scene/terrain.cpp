@@ -2,6 +2,7 @@
 #include "cube.h"
 #include <stdexcept>
 #include <iostream>
+#include <cmath>
 
 Terrain::Terrain(OpenGLContext *context)
     : m_chunks(), m_generatedTerrain(), m_geomCube(context),
@@ -120,6 +121,7 @@ Chunk* Terrain::instantiateChunkAt(int x, int z) {
     Chunk *cPtr = chunk.get();
     m_chunks[toKey(x, z)] = move(chunk);
     // Set the neighbor pointers of itself and its neighbors
+
     if(hasChunkAt(x, z + 16)) {
         auto &chunkNorth = m_chunks[toKey(x, z + 16)];
         cPtr->linkNeighbor(chunkNorth, ZPOS);
@@ -136,6 +138,11 @@ Chunk* Terrain::instantiateChunkAt(int x, int z) {
         auto &chunkWest = m_chunks[toKey(x - 16, z)];
         cPtr->linkNeighbor(chunkWest, XNEG);
     }
+
+    //CUSTOM METHOD
+    populateChunk(x,z);
+
+
     return cPtr;
     return cPtr;
 }
@@ -190,6 +197,77 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
     shaderProgram->drawInstanced(m_geomCube);
 }
 
+
+
+
+
+glm::vec2 random2(glm::vec2 p ) {
+    glm::vec2 result = glm::fract(glm::sin(glm::vec2(glm::dot(p,glm::vec2(127.1, 311.7)),
+                          glm::dot(p,glm::vec2(269.5, 183.3)))
+                          ));
+    glm::vec2 newResult = result * 43758.5453f;
+}
+
+
+float surflet(glm::vec2 P, glm::vec2 gridPoint)
+{
+    // Compute falloff function by converting linear distance to a polynomial (quintic smootherstep function)
+    float distX = abs(P.x - gridPoint.x);
+    float distY = abs(P.y - gridPoint.y);
+    float tX = 1 - 6 * pow(distX, 5.0) + 15 * pow(distX, 4.0) - 10 * pow(distX, 3.0);
+    float tY = 1 - 6 * pow(distY, 5.0) + 15 * pow(distY, 4.0) - 10 * pow(distY, 3.0);
+
+    // Get the random vector for the grid point
+    glm::vec2 gradient = random2(gridPoint);
+    // Get the vector from the grid point to P
+    glm::vec2 diff = P - gridPoint;
+    // Get the value of our height field by dotting grid->P with our gradient
+    float height = glm::dot(diff, gradient);
+    // Scale our height field (i.e. reduce it) by our polynomial falloff function
+    return height * tX * tY;
+}
+
+float PerlinNoise(glm::vec2 uv)
+{
+    // Tile the space
+    glm::vec2 uvXLYL = glm::floor(uv);
+    glm::vec2 uvXHYL = uvXLYL + glm::vec2(1,0);
+    glm::vec2 uvXHYH = uvXLYL + glm::vec2(1,1);
+    glm::vec2 uvXLYH = uvXLYL + glm::vec2(0,1);
+
+    return surflet(uv, uvXLYL) + surflet(uv, uvXHYL) + surflet(uv, uvXHYH) + surflet(uv, uvXLYH);
+}
+
+bool isBlockStone(int x, int y, int z){
+    float h = PerlinNoise(glm::vec2(x,z)); // In Range 0 to 1
+    float scalar = 30;
+    float hScaled = h * scalar;
+    float bottomOffset = 10;
+    float yLimit = hScaled + bottomOffset;
+    return (y <= yLimit);
+}
+
+void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
+    for(int blockX = x; blockX< x+16; blockX++){
+        for(int blockZ = z; blockZ< z+16; blockZ++){
+            for(int blockY = 0; blockY< 256; blockY++){
+                //Do magic
+                int currX = blockX;
+                int currZ = blockZ;
+                int currY = blockY;
+
+                //Work with the current values
+                if(isBlockStone(currX,currY,currZ)){
+                    setGlobalBlockAt(currX, currY, currZ, STONE);
+                } else if(currY <= 50) {
+                    setGlobalBlockAt(currX, currY, currZ, DIRT);
+                }
+            }
+        }
+    }
+
+}
+
 void Terrain::CreateTestScene()
 {
     // TODO: DELETE THIS LINE WHEN YOU DELETE m_geomCube!
@@ -208,26 +286,35 @@ void Terrain::CreateTestScene()
     // now exists.
     m_generatedTerrain.insert(toKey(0, 0));
 
+    //CUSTOM METHOD: SETTING BLOCKS FOR A CHUNK
+    //Pass in X and Z
+
+
     // Create the basic terrain floor
-    for(int x = 0; x < 64; ++x) {
-        for(int z = 0; z < 64; ++z) {
-            if((x + z) % 2 == 0) {
-                setGlobalBlockAt(x, 128, z, STONE);
-            }
-            else {
-                setGlobalBlockAt(x, 128, z, DIRT);
-            }
-        }
-    }
-    // Add "walls" for collision testing
-    for(int x = 0; x < 64; ++x) {
-        setGlobalBlockAt(x, 129, 16, GRASS);
-        setGlobalBlockAt(x, 130, 16, GRASS);
-        setGlobalBlockAt(x, 129, 48, GRASS);
-        setGlobalBlockAt(16, 130, x, GRASS);
-    }
-    // Add a central column
-    for(int y = 129; y < 140; ++y) {
-        setGlobalBlockAt(32, y, 32, GRASS);
-    }
+    // for(int x = 0; x < 64; ++x) {
+    //     for(int z = 0; z < 64; ++z) {
+    //         if((x + z) % 2 == 0) {
+    //             setGlobalBlockAt(x, 128, z, STONE);
+    //         }
+    //         else {
+    //             setGlobalBlockAt(x, 128, z, DIRT);
+    //         }
+    //     }
+    // }
+
+
+
+
+
+    // // Add "walls" for collision testing
+    // for(int x = 0; x < 64; ++x) {
+    //     setGlobalBlockAt(x, 129, 16, GRASS);
+    //     setGlobalBlockAt(x, 130, 16, GRASS);
+    //     setGlobalBlockAt(x, 129, 48, GRASS);
+    //     setGlobalBlockAt(16, 130, x, GRASS);
+    // }
+    // // Add a central column
+    // for(int y = 129; y < 140; ++y) {
+    //     setGlobalBlockAt(32, y, 32, GRASS);
+    // }
 }
