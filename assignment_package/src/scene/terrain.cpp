@@ -3,6 +3,7 @@
 #include <stdexcept>
 #include <iostream>
 #include <cmath>
+#include <glm.h>
 
 Terrain::Terrain(OpenGLContext *context)
     : m_chunks(), m_generatedTerrain(), m_geomCube(context),
@@ -248,7 +249,7 @@ float PerlinNoise(glm::vec2 uv)
 
 
 float WorleyNoise(glm::vec2 uv) {
-    uv *= 10.0; // Now the space is 10x10 instead of 1x1. Change this to any number you want.
+    uv *= 100.0; // Now the space is 10x10 instead of 1x1. Change this to any number you want.
     glm::vec2 uvInt = glm::floor(uv);
     glm::vec2 uvFract = glm::fract(uv);
     float minDist = 1.0; // Minimum distance initialized to max.
@@ -262,6 +263,44 @@ float WorleyNoise(glm::vec2 uv) {
         }
     }
     return minDist;
+}
+
+float noise2D(glm::vec2 p ) {
+    return glm::fract(glm::sin(glm::dot(p, glm::vec2(127.1, 311.7))) *
+                 43758.5453);
+}
+
+
+float interpNoise2D(float x, float y) {
+    int intX = int(floor(x));
+    float fractX = glm::fract(x);
+    int intY = int(floor(y));
+    float fractY = glm::fract(y);
+
+    float v1 = noise2D(glm::vec2(intX, intY));
+    float v2 = noise2D(glm::vec2(intX + 1, intY));
+    float v3 = noise2D(glm::vec2(intX, intY + 1));
+    float v4 = noise2D(glm::vec2(intX + 1, intY + 1));
+
+    float i1 = glm::mix(v1, v2, fractX);
+    float i2 = glm::mix(v3, v4, fractX);
+    return glm::mix(i1, i2, fractY);
+}
+
+
+float fbm(glm::vec2 xz) {
+    float total = 0;
+    float persistence = 0.5f;
+    int octaves = 8;
+    float freq = 2.f;
+    float amp = 0.5f;
+    for(int i = 1; i <= octaves; i++) {
+        total += interpNoise2D(xz[0] * freq,
+                               xz[1] * freq) * amp;
+        freq *= 2.f;
+        amp *= persistence;
+    }
+    return total;
 }
 
 
@@ -278,12 +317,25 @@ float WorleyNoise(glm::vec2 uv) {
 
 bool isBlockStone(int x, int y, int z){
     // float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
-    float h = WorleyNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
+    // float h = WorleyNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
+    float h = fbm(glm::vec2(float(x),float(z)) * 0.1f ); // In Range 0 to 1
+    float scalar = 20.f;
+    float amp = 0.5;
+    // for(int i = 0; i < 4; ++i){
+    //     float h1 = fbm(glm::vec2(float(x),float(z))); // In Range 0 to 1
+    //     h1 = 0.5 * (h1 + 1.0);
+    //     h += h1 * amp;
+    // }
+
+    // h = glm::smoothstep(0.5f,0.9f,h);
+
     std::cout << "H(Worley): " << h << std::endl;
-    float scalar = 13.f;
+
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
+    // std::cout << "yLimit: " << h << std::endl;
+
     return (y <= yLimit);
 }
 
