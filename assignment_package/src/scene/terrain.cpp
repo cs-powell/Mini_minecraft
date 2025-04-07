@@ -201,13 +201,9 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
 
 
 
-glm::vec2 random2(glm::vec2 p ) {
-    glm::vec2 result = glm::fract(glm::sin(glm::vec2(glm::dot(p,glm::vec2(127.1, 311.7)),
-                          glm::dot(p,glm::vec2(269.5, 183.3)))
-                          ));
-    glm::vec2 newResult = result * 43758.5453f;
+glm::vec2 random2( glm::vec2 p ) {
+    return glm::normalize(2.f * glm::fract(  glm::sin(  glm::vec2(  glm::dot(p,glm::vec2(127.1,311.7)),  glm::dot(p,glm::vec2(269.5,183.3)) ))*43758.5453f) - 1.f);
 }
-
 
 float surflet(glm::vec2 P, glm::vec2 gridPoint)
 {
@@ -219,26 +215,92 @@ float surflet(glm::vec2 P, glm::vec2 gridPoint)
 
     // Get the random vector for the grid point
     glm::vec2 gradient = random2(gridPoint);
+    // std::cout << "gradient: " << gradient[0] << "," << gradient[1] << std::endl;
+
     // Get the vector from the grid point to P
     glm::vec2 diff = P - gridPoint;
+    // std::cout << "Diff: " << diff[0] << "," << diff[1] << std::endl;
+
     // Get the value of our height field by dotting grid->P with our gradient
     float height = glm::dot(diff, gradient);
+    // std::cout << "Height(surflet): " << height << std::endl;
+    // std::cout << "tX,tY" << tX << "," << tY << std::endl;
+
+
     // Scale our height field (i.e. reduce it) by our polynomial falloff function
-    return height * tX * tY;
+    float result = height * tX * tY;
+    return result;
 }
+
+
 
 float PerlinNoise(glm::vec2 uv)
 {
     // Tile the space
     glm::vec2 uvXLYL = glm::floor(uv);
-    glm::vec2 uvXHYL = uvXLYL + glm::vec2(1,0);
-    glm::vec2 uvXHYH = uvXLYL + glm::vec2(1,1);
-    glm::vec2 uvXLYH = uvXLYL + glm::vec2(0,1);
+    glm::vec2 uvXHYL = uvXLYL + glm::vec2(1.f,0);
+    glm::vec2 uvXHYH = uvXLYL + glm::vec2(1.f,1.f);
+    glm::vec2 uvXLYH = uvXLYL + glm::vec2(0.f,1.f);
 
     return surflet(uv, uvXLYL) + surflet(uv, uvXHYL) + surflet(uv, uvXHYH) + surflet(uv, uvXLYH);
 }
 
+
+
+float WorleyNoise(glm::vec2 uv) {
+    uv *= 10.0; // Now the space is 10x10 instead of 1x1. Change this to any number you want.
+    glm::vec2 uvInt = glm::floor(uv);
+    glm::vec2 uvFract = glm::fract(uv);
+    float minDist = 1.0; // Minimum distance initialized to max.
+    for(int y = -1; y <= 1; ++y) {
+        for(int x = -1; x <= 1; ++x) {
+            glm::vec2 neighbor = glm::vec2(float(x), float(y)); // Direction in which neighbor cell lies
+            glm::vec2 point = random2(uvInt + neighbor); // Get the Voronoi centerpoint for the neighboring cell
+            glm::vec2 diff = neighbor + point - uvFract; // Distance between fragment coord and neighbor’s Voronoi point
+            float dist = glm::length(diff);
+            minDist = glm::min(minDist, dist);
+        }
+    }
+    return minDist;
+}
+
+
+// float PerlinNoise(glm::vec2 xz) {
+//     float surfletSum = 0.f;
+//     // Iterate over the four integer corners surrounding uv
+//     for(int dx = 0; dx <= 1; ++dx) {
+//         for(int dy = 0; dy <= 1; ++dy) {
+//             surfletSum += surflet(xz, glm::floor(xz) + glm::vec2(dx, dy));
+//         }
+//     }
+//     return surfletSum;
+// }
+
 bool isBlockStone(int x, int y, int z){
+    // float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
+    float h = WorleyNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
+    std::cout << "H(Worley): " << h << std::endl;
+    float scalar = 13.f;
+    float hScaled = h * scalar;
+    float bottomOffset = 128.f; //
+    float yLimit = hScaled + bottomOffset;
+    return (y <= yLimit);
+}
+
+
+
+
+bool isBlockDirt(int x, int y, int z){
+    float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
+    float scalar = 30;
+    float hScaled = h * scalar;
+    float bottomOffset = 10;
+    float yLimit = hScaled + bottomOffset;
+    return (y <= yLimit);
+}
+
+
+bool isBlockWater(int x, int y, int z){
     float h = PerlinNoise(glm::vec2(x,z)); // In Range 0 to 1
     float scalar = 30;
     float hScaled = h * scalar;
@@ -257,11 +319,23 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                 int currY = blockY;
 
                 //Work with the current values
-                if(isBlockStone(currX,currY,currZ)){
+                if(currY >= 0 && currY <= 128){ //STONE 0 - 128
                     setGlobalBlockAt(currX, currY, currZ, STONE);
-                } else if(currY <= 50) {
-                    setGlobalBlockAt(currX, currY, currZ, DIRT);
+                } else if(currY> 128 && currY<=255){ //Parse other Block Types
+
+                    if(isBlockStone(currX,currY,currZ)){ //STONE
+                        setGlobalBlockAt(currX, currY, currZ, STONE);
+
+                    } else if(isBlockDirt(currX,currY,currZ)){ //DIRT
+                        setGlobalBlockAt(currX, currY, currZ, DIRT);
+
+                    } else if(currY > 128 && currY<=138){ //WATER:
+                    //If block has not been set yet, and is within y = 128-138, set to water
+                        setGlobalBlockAt(currX, currY, currZ, WATER);
+                    }
+
                 }
+
             }
         }
     }
@@ -276,8 +350,8 @@ void Terrain::CreateTestScene()
     // Create the Chunks that will
     // store the blocks for our
     // initial world space
-    for(int x = 0; x < 64; x += 16) {
-        for(int z = 0; z < 64; z += 16) {
+    for(int x = 0; x < 128; x += 16) {
+        for(int z = 0; z < 128; z += 16) {
             instantiateChunkAt(x, z);
         }
     }
@@ -285,6 +359,9 @@ void Terrain::CreateTestScene()
     // the "generated terrain zone" at (0,0)
     // now exists.
     m_generatedTerrain.insert(toKey(0, 0));
+
+
+
 
     //CUSTOM METHOD: SETTING BLOCKS FOR A CHUNK
     //Pass in X and Z
