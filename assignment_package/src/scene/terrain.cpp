@@ -417,11 +417,13 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             mountainH = floor(mountainH);
             float grassH = returnBlockDirt(currX,currZ,30);
             grassH = floor(grassH);
-            t = glm::smoothstep(0.5f,0.6f,t);
-            float adjustH = glm::mix(mountainH,grassH,t);
+            t = glm::smoothstep(0.3f,0.6f,t);
+            float adjustH = glm::mix(grassH,mountainH,t);
             adjustH = glm::floor(adjustH);
             // std::cout << "T(Biome): " << t << std::endl;
             for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
+
+
                 int currY = blockY;
                 // std::cout << "AdjustH: " << adjustH << std::endl;
                 //Work with the current values
