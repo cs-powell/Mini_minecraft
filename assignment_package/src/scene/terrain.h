@@ -93,4 +93,7 @@ public:
     // Initializes the Chunks that store the 64 x 256 x 64 block scene you
     // see when the base code is run.
     void CreateTestScene();
+
+    void addNewChunk(glm::vec3 playerPos, ShaderProgram *shaderProgram);
+    void renderNewChunk(int x, int z, ShaderProgram *shaderProgram);
 };

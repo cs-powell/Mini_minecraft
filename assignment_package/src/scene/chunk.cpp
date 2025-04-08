@@ -55,6 +55,7 @@ void Chunk::createVBOdata() {
                                                    BlockNeighbor(glm::ivec3(0, -1, 0)),
                                                    BlockNeighbor(glm::ivec3(0, 0, -1))};
 
+    int minVerts = 0;
     // colors will be hardcoded for testing
     for (int x = 0; x < 16; ++x) {
         for (int y = 0; y < 256; ++y) {
@@ -77,15 +78,17 @@ void Chunk::createVBOdata() {
                                 for (int i = 0; i < 4; i++) {
                                     posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
                                     posCol.push_back(glm::vec4(col, 1.f));
-                                    // HARDCODED NORMALS PLS FIX
-                                    posCol.push_back(glm::vec4(0, 0, 1, 1));
+                                    posCol.push_back(blockNeighbor.nor);
                                 }
 
+                                // index of positions after parsed from interleaved
                                 for (int i = 0; i < 2; i++) {
-                                    idx.push_back(posCol.size() - 12);
-                                    idx.push_back(posCol.size() - 12 + 3 * i + 3);
-                                    idx.push_back(posCol.size() - 12 + 3 * i + 6);
+                                    idx.push_back(minVerts);
+                                    idx.push_back(minVerts + i + 1);
+                                    idx.push_back(minVerts + i + 2);
                                 }
+
+                                minVerts = posCol.size() / 3;
 
                             }
 
@@ -216,4 +219,16 @@ void Chunk::buffer(std::vector<glm::vec4> posCol, std::vector<GLuint> idx) {
     generateBuffer(INTERLEAVED);
     bindBuffer(INTERLEAVED);
     mp_context->glBufferData(GL_ARRAY_BUFFER, posCol.size() * sizeof(glm::vec4), posCol.data(), GL_STATIC_DRAW);
+}
+
+/* void Chunk::makeNeighbors() {
+    for (const auto& neighbor: m_neighbors) {
+        if (neighbor.second == nullptr) {
+
+        }
+    }
+} */
+
+std::unordered_map<Direction, Chunk*, EnumHash> Chunk::getNeighbors() {
+    return m_neighbors;
 }

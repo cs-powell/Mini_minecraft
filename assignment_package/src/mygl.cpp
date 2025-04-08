@@ -92,7 +92,7 @@ void MyGL::resizeGL(int w, int h) {
 void MyGL::tick() {
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
-    // m_player.tick(0.f, m_inputs);
+    // m_terrain.addNewChunk(m_player.mcr_position, &m_progLambert);
 }
 
 void MyGL::sendPlayerDataToGUI() const {

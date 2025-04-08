@@ -35,6 +35,7 @@ struct EnumHash {
 struct BlockNeighbor {
     glm::ivec3 direction;
     std::array<glm::vec4, 4> faceData;
+    glm::vec4 nor;
 
     BlockNeighbor(glm::ivec3 d)
         : direction(d)
@@ -53,6 +54,8 @@ struct BlockNeighbor {
             faceData = {glm::vec4(direction, 1.f), glm::vec4(direction + glm::ivec3(1, 0, 0), 1.f),
                         glm::vec4(direction + glm::ivec3(1, 1, 0), 1.f), glm::vec4(direction + glm::ivec3(0, 1, 0), 1.f)};
         }
+
+        nor = glm::vec4(direction, 0.f);
     }
 };
 
@@ -88,4 +91,8 @@ public:
     void setLocalBlockAt(unsigned int x, unsigned int y, unsigned int z, BlockType t);
     void linkNeighbor(uPtr<Chunk>& neighbor, Direction dir);
     void createVBOdata() override;
+
+    void makeNeighbors();
+
+    std::unordered_map<Direction, Chunk*, EnumHash> getNeighbors();
 };
