@@ -136,6 +136,8 @@ Chunk* Terrain::instantiateChunkAt(int x, int z) {
         auto &chunkWest = m_chunks[toKey(x - 16, z)];
         cPtr->linkNeighbor(chunkWest, XNEG);
     }
+    populateChunk(x, z);
+
     return cPtr;
     return cPtr;
 }
@@ -500,7 +502,7 @@ void Terrain::CreateTestScene()
     m_generatedTerrain.insert(toKey(0, 0));
 
     // Create the basic terrain floor
-    for(int x = 0; x < 64; ++x) {
+    /* for(int x = 0; x < 64; ++x) {
         for(int z = 0; z < 64; ++z) {
             if((x + z) % 2 == 0) {
                 setGlobalBlockAt(x, 128, z, STONE);
@@ -520,7 +522,7 @@ void Terrain::CreateTestScene()
     // Add a central column
     for(int y = 129; y < 140; ++y) {
         setGlobalBlockAt(32, y, 32, GRASS);
-    }
+    } */
 }
 
 void Terrain::renderNewChunk(int x, int z, ShaderProgram *shaderProgram) {
