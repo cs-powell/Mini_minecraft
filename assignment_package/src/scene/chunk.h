@@ -55,6 +55,25 @@ struct BlockNeighbor {
                         glm::vec4(direction + glm::ivec3(1, 1, 0), 1.f), glm::vec4(direction + glm::ivec3(0, 1, 0), 1.f)};
         }
 
+        // have to handle negative directions because we don't actually want to subtract anything, just take the other side of the cube
+        if (direction.x == -1) {
+            for (int i = 0; i < 4; i++) {
+                faceData[i] += glm::vec4(1, 0, 0, 0);
+            }
+        }
+
+        if (direction.y == -1) {
+            for (int i = 0; i < 4; i++) {
+                faceData[i] += glm::vec4(0, 1, 0, 0);
+            }
+        }
+
+        if (direction.z == -1) {
+            for (int i = 0; i < 4; i++) {
+                faceData[i] += glm::vec4(0, 0, 1, 0);
+            }
+        }
+
         nor = glm::vec4(direction, 0.f);
     }
 };
