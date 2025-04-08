@@ -116,7 +116,7 @@ void Terrain::setGlobalBlockAt(int x, int y, int z, BlockType t)
 }
 
 Chunk* Terrain::instantiateChunkAt(int x, int z) {
-    uPtr<Chunk> chunk = mkU<Chunk>(x, z);
+    uPtr<Chunk> chunk = mkU<Chunk>(x, z, mp_context);
     Chunk *cPtr = chunk.get();
     m_chunks[toKey(x, z)] = move(chunk);
     // Set the neighbor pointers of itself and its neighbors
@@ -144,16 +144,20 @@ Chunk* Terrain::instantiateChunkAt(int x, int z) {
 // it draws each Chunk with the given ShaderProgram
 void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shaderProgram) {
 
-    if(m_chunkVBOsNeedUpdating) {
-        m_geomCube.clearOffsetBuf();
-        m_geomCube.clearColorBuf();
+    // if(m_chunkVBOsNeedUpdating) {
+        // m_geomCube.clearOffsetBuf();
+        // m_geomCube.clearColorBuf();
 
         std::vector<glm::vec3> offsets, colors;
 
         for(int x = minX; x < maxX; x += 16) {
             for(int z = minZ; z < maxZ; z += 16) {
                 const uPtr<Chunk> &chunk = getChunkAt(x, z);
-                for(int i = 0; i < 16; ++i) {
+                if (!chunk) {
+                    std::cout << "Help " << x << " " << z << std::endl;
+                }
+                // need to add normals but should be loading without them
+                /* for (int i = 0; i < 16; ++i) {
                     for(int j = 0; j < 256; ++j) {
                         for(int k = 0; k < 16; ++k) {
                             BlockType t = chunk->getLocalBlockAt(i, j, k);
@@ -181,19 +185,33 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
                             }
                         }
                     }
-                }
+                } */
+                chunk->createVBOdata();
+                shaderProgram->drawInterleaved(*chunk);
+                // chunk->destroyVBOdata();
+                /* const uPtr<Chunk> &c = getChunkAt(0, 0);
+                c->createVBOdata();
+                shaderProgram->drawInterleaved(*c); */
             }
         }
-        m_geomCube.createInstancedVBOdata(offsets, colors);
-        m_chunkVBOsNeedUpdating = false;
-    }
-    shaderProgram->drawInstanced(m_geomCube);
+        // m_geomCube.createInstancedVBOdata(offsets, colors);
+        /* const uPtr<Chunk> &chunk = getChunkAt(16, 16);
+        chunk->createVBOdata();
+        shaderProgram->drawInterleaved(*chunk); */
+        // m_chunkVBOsNeedUpdating = false;
+    // }
+    /* // shaderProgram->drawInstanced(m_geomCube); */
+    /* const uPtr<Chunk> &chunk = getChunkAt(0, 0);
+    chunk->createVBOdata();
+    shaderProgram->drawInterleaved(*chunk); */
 }
+
+// add new function to check if we should generate chunks
 
 void Terrain::CreateTestScene()
 {
     // TODO: DELETE THIS LINE WHEN YOU DELETE m_geomCube!
-    m_geomCube.createVBOdata();
+    // m_geomCube.createVBOdata();
 
     // Create the Chunks that will
     // store the blocks for our

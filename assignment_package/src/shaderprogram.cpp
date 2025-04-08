@@ -137,6 +137,18 @@ void ShaderProgram::setUnifVec3(std::string name, const glm::vec3 &v) {
         std::cout << "Error: could not find shader variable with name " << name << std::endl;
     }
 }
+void ShaderProgram::setUnifVec4(std::string name, const glm::vec4 &v) {
+    useMe();
+    try {
+        int handle = m_unifs.at(name);
+        if(handle != -1) {
+            context->glUniform4fv(handle, 1, &v[0]);
+        }
+    }
+    catch(std::out_of_range &e) {
+        std::cout << "Error: could not find shader variable with name " << name << std::endl;
+    }
+}
 void ShaderProgram::setUnifFloat(std::string name, float f) {
     useMe();
     try {
@@ -204,6 +216,47 @@ void ShaderProgram::draw(Drawable &d) {
     // This invokes the shader program, which accesses the vertex buffers.
     d.bindBuffer(INDEX);
     context->glDrawElements(d.drawMode(), d.elemCount(INDEX), GL_UNSIGNED_INT, 0);
+
+    if (m_attribs["vs_Pos"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Pos"]);
+    if (m_attribs["vs_Nor"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Nor"]);
+    if (m_attribs["vs_Col"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Col"]);
+
+    context->printGLErrorLog();
+}
+
+void ShaderProgram::drawInterleaved(Drawable &d) {
+    if(d.elemCount(INDEX) < 0) {
+        throw std::invalid_argument(
+            "Attempting to draw a Drawable that has not initialized its count variable! Remember to set it to the length of your index array in create()."
+            );
+    }
+    useMe();
+
+    d.bindBuffer(INTERLEAVED);
+    int handle;
+    if ((handle = m_attribs["vs_Pos"]) != -1) {
+        context->glEnableVertexAttribArray(handle);
+        context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 3 * sizeof(glm::vec4), (void*)0);
+        context->printGLErrorLog();
+    }
+
+    if ((handle = m_attribs["vs_Col"]) != -1) {
+        context->glEnableVertexAttribArray(handle);
+        context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 3 * sizeof(glm::vec4), (void*)(sizeof(glm::vec4)));
+        context->printGLErrorLog();
+    }
+
+    if ((handle = m_attribs["vs_Nor"]) != -1) {
+        context->glEnableVertexAttribArray(handle);
+        context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 3 * sizeof(glm::vec4), (void*)(2 * sizeof(glm::vec4)));
+        context->printGLErrorLog();
+    }
+
+    // Bind the index buffer and then draw shapes from it.
+    // This invokes the shader program, which accesses the vertex buffers.
+    d.bindBuffer(INDEX);
+    context->glDrawElements(GL_TRIANGLES, d.elemCount(INDEX), GL_UNSIGNED_INT, 0);
+    context->printGLErrorLog();
 
     if (m_attribs["vs_Pos"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Pos"]);
     if (m_attribs["vs_Nor"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Nor"]);

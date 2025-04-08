@@ -1,5 +1,6 @@
 #include "player.h"
 #include <QString>
+#include <iostream>
 
 Player::Player(glm::vec3 pos, const Terrain &terrain)
     : Entity(pos), m_velocity(0,0,0), m_acceleration(0,0,0),
@@ -13,6 +14,7 @@ Player::~Player()
 void Player::tick(float dT, InputBundle &input) {
     processInputs(input);
     computePhysics(dT, mcr_terrain);
+    std::cout << m_position.x << " " << m_position.y << std::endl;
 }
 
 void Player::processInputs(InputBundle &inputs) {

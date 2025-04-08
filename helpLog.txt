@@ -1,0 +1,6 @@
+files changed:
+-helpLog.txt
+-chunk.cpp
+-chunk.h
+
+2025-04-06 6:30pm: Enhanced for loop on unordered map https://stackoverflow.com/questions/6963894/how-to-use-range-based-for-loop-with-stdmap
