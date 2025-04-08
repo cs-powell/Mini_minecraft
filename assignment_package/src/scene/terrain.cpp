@@ -407,15 +407,27 @@ float biomeBlender(int x, int z, float denom) {
 }
 
 void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
+    //Archipelago
+    int biomeDenom = 300;
+    int mountainDenom = 30;
+    int grassDenom = 30;
+
+
+    //Bigger
+    // int biomeDenom = 100;
+    // int mountainDenom = 100;
+    // int grassDenom = 100;
+
+
     for(int blockX = x; blockX< x+16; blockX++){
         for(int blockZ = z; blockZ< z+16; blockZ++){
             //Do magic
             int currX = blockX;
             int currZ = blockZ;
-            float t = biomeBlender(currX,currZ,300);
-            float mountainH = returnBlockStone(currX,currZ,30);
+            float t = biomeBlender(currX,currZ,biomeDenom);
+            float mountainH = returnBlockStone(currX,currZ,mountainDenom);
             mountainH = floor(mountainH);
-            float grassH = returnBlockDirt(currX,currZ,30);
+            float grassH = returnBlockDirt(currX,currZ,grassDenom);
             grassH = floor(grassH);
             t = glm::smoothstep(0.5f,0.6f,t);
             float adjustH = glm::mix(grassH,mountainH,t);
