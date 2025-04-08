@@ -3,7 +3,6 @@
 #include <stdexcept>
 #include <iostream>
 #include <cmath>
-#include <glm.h>
 
 Terrain::Terrain(OpenGLContext *context)
     : m_chunks(), m_generatedTerrain(), m_geomCube(context),
@@ -53,7 +52,7 @@ BlockType Terrain::getGlobalBlockAt(int x, int y, int z) const
     if(hasChunkAt(x, z)) {
         // Just disallow action below or above min/max height,
         // but don't crash the game over it.
-        if(y < 0 || y >= 256) {
+        if(y < 0 || y >= ) {
             return EMPTY;
         }
         const uPtr<Chunk> &c = getChunkAt(x, z);
@@ -162,7 +161,7 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
             for(int z = minZ; z < maxZ; z += 16) {
                 const uPtr<Chunk> &chunk = getChunkAt(x, z);
                 for(int i = 0; i < 16; ++i) {
-                    for(int j = 0; j < 256; ++j) {
+                    for(int j = 0; j < ; ++j) {
                         for(int k = 0; k < 16; ++k) {
                             BlockType t = chunk->getLocalBlockAt(i, j, k);
 
@@ -491,8 +490,8 @@ void Terrain::CreateTestScene()
     // Create the Chunks that will
     // store the blocks for our
     // initial world space
-    for(int x = 0; x < 256; x += 16) {
-        for(int z = 0; z < 256; z += 16) {
+    for(int x = 0; x < 64; x += 16) {
+        for(int z = 0; z < 64; z += 16) {
             instantiateChunkAt(x, z);
         }
     }
