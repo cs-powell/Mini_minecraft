@@ -149,7 +149,7 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
             const uPtr<Chunk> &chunk = getChunkAt(x, z);
             chunk->createVBOdata();
             shaderProgram->drawInterleaved(*chunk);
-            // chunk->destroyVBOdata();
+            chunk->destroyVBOdata();
         }
     }
 }
@@ -157,10 +157,27 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
 // add new function to check if we should generate chunks
 // probably can't test until terrain generation
 void Terrain::addNewChunk(glm::vec3 pPos, ShaderProgram *shaderProgram) {
-    const auto& c = getChunkAt(pPos.x, pPos.z);
-    std::array<Direction, 4> dir = {XPOS, XNEG, ZPOS, ZNEG};
+    int xFloor = static_cast<int>(glm::floor(pPos.x / 16.f)) * 16;
+    int zFloor = static_cast<int>(glm::floor(pPos.z / 16.f)) * 16;
+    // const auto& c = getChunkAt(pPos.x, pPos.z);
+    // std::array<Direction, 4> dir = {XPOS, XNEG, ZPOS, ZNEG};
 
-    for (Direction d: dir) {
+    std::cout << "Xfloor: " << xFloor << " Zfloor: " << zFloor << std::endl;
+
+    if (!hasChunkAt(xFloor + 16, zFloor)) {
+        renderNewChunk(xFloor + 16, zFloor, shaderProgram);
+    }
+    if (!hasChunkAt(xFloor - 16, zFloor)) {
+        renderNewChunk(xFloor - 16, zFloor, shaderProgram);
+    }
+    if (!hasChunkAt(xFloor, zFloor + 16)) {
+        renderNewChunk(xFloor, zFloor + 16, shaderProgram);
+    }
+    if (!hasChunkAt(xFloor, zFloor - 16)) {
+        renderNewChunk(xFloor, zFloor - 16, shaderProgram);
+    }
+
+    /* for (Direction d: dir) {
         switch (d) {
         case XPOS:
             if (!hasChunkAt(pPos.x + 16, pPos.z)) {
@@ -181,7 +198,7 @@ void Terrain::addNewChunk(glm::vec3 pPos, ShaderProgram *shaderProgram) {
         default:
             break;
         }
-    }
+    } */
 }
 
 void Terrain::CreateTestScene()
@@ -225,6 +242,15 @@ void Terrain::CreateTestScene()
 
 void Terrain::renderNewChunk(int x, int z, ShaderProgram *shaderProgram) {
     Chunk* c = instantiateChunkAt(x, z);
+    std::cout << "X: " << x << " Z: " << z << std::endl;
+    // for testing
+    for (int dx = 0; dx < 16; ++dx) {
+        for (int dz = 0; dz < 16; ++dz) {
+            setGlobalBlockAt(x + dx, 129, z + dz, WATER);
+        }
+    }
     c->createVBOdata();
-    shaderProgram->drawInterleaved(*c);
+    // breaks on draw interleaved call when moving?
+    // don't draw here, draw should take in a player radius
+    // shaderProgram->drawInterleaved(*c);
 }

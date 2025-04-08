@@ -92,7 +92,8 @@ void MyGL::resizeGL(int w, int h) {
 void MyGL::tick() {
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
-    // m_terrain.addNewChunk(m_player.mcr_position, &m_progLambert);
+    std::cout << m_player.mcr_position.x << " " << m_player.mcr_position.y << " " << m_player.mcr_position.z << std::endl;
+    m_terrain.addNewChunk(m_player.mcr_position, &m_progLambert);
 }
 
 void MyGL::sendPlayerDataToGUI() const {
@@ -137,7 +138,15 @@ void MyGL::paintGL() {
 void MyGL::renderTerrain() {
 
     // Changed to lambert because not using instanced drawable
-    m_terrain.draw(0, 64, 0, 64, &m_progLambert);
+    // Want to use player radius
+    int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
+    int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
+    // Can change player radius
+    int playerRadius = 64;
+
+    // Clamping boundaries so we don't crash?
+    m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 64), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 64), &m_progLambert);
+    // m_terrain.draw(0, 64, 0, 64, &m_progLambert);
 }
 
 

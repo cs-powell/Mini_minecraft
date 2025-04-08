@@ -255,7 +255,10 @@ void ShaderProgram::drawInterleaved(Drawable &d) {
     // Bind the index buffer and then draw shapes from it.
     // This invokes the shader program, which accesses the vertex buffers.
     d.bindBuffer(INDEX);
-    context->glDrawElements(GL_TRIANGLES, d.elemCount(INDEX), GL_UNSIGNED_INT, 0);
+    std::cout << "index count: " << d.elemCount(INDEX) << std::endl;
+    if (d.elemCount(INDEX) > 0) {
+        context->glDrawElements(d.drawMode(), d.elemCount(INDEX), GL_UNSIGNED_INT, 0);
+    }
     context->printGLErrorLog();
 
     if (m_attribs["vs_Pos"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Pos"]);

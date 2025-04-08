@@ -71,10 +71,11 @@ void Chunk::createVBOdata() {
                         int dy = blockNeighbor.direction.y;
                         int dz = blockNeighbor.direction.z;
 
+                        glm::vec3 col = getColor(b);
                         // might not need bound checking, but just in case
                         if (boundChecking(x, y, z, dx, dy, dz)) {
                             if (this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
-                                glm::vec3 col = getColor(b);
+
                                 for (int i = 0; i < 4; i++) {
                                     posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
                                     posCol.push_back(glm::vec4(col, 1.f));
@@ -92,80 +93,24 @@ void Chunk::createVBOdata() {
 
                             }
 
-                        }
+                        } /* else {
+                            for (int i = 0; i < 4; i++) {
+                                posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
+                                posCol.push_back(glm::vec4(col, 1.f));
+                                posCol.push_back(blockNeighbor.nor);
+                            }
+
+                            // index of positions after parsed from interleaved
+                            for (int i = 0; i < 2; i++) {
+                                idx.push_back(minVerts);
+                                idx.push_back(minVerts + i + 1);
+                                idx.push_back(minVerts + i + 2);
+                            }
+
+                            minVerts = posCol.size() / 3;
+                        } */
 
                     }
-
-                    // bad implementation, will delete
-                    // check block neighbors
-                    /* for (int dx = -1; dx <= 1; ++dx) {
-                        for (int dy = -1; dy <= 1; ++dy) {
-                            for (int dz = -1; dz <= 1; ++dz) {
-                                // doesn't matter even if original block
-                                // original block should not be empty
-                                // one direction should stay the same (only checking bordering faces)
-                                if (boundChecking(x, y, z, dx, dy, dz)) {
-                                    // z changes
-                                    glm::vec3 col = getColor(b);
-                                    // CHECK THAT THESE ARE CCW?? idk if that affects anything
-                                    if ((dx == 0 && dy == 0) && this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
-                                        // interleaving: pos then col then pos then col
-                                        // pos first
-                                        posCol.push_back(glm::vec4(minX + x + 1, y + 1, minZ + z + dz, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-
-                                        // HARDCODED NORMALS PLS FIX
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                        posCol.push_back(glm::vec4(minX + x, y + 1, minZ + z + dz, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                        posCol.push_back(glm::vec4(minX + x, y, minZ + z + dz, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                        posCol.push_back(glm::vec4(minX + x + 1, y, minZ + z + dz, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                    } else if ((dy == 0 && dz == 0) && this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
-                                        posCol.push_back(glm::vec4(minX + x + dx, y + 1, minZ + z - 1, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                        posCol.push_back(glm::vec4(minX + x + dx, y + 1, minZ + z, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                        posCol.push_back(glm::vec4(minX + x + dx, y, minZ + z, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                        posCol.push_back(glm::vec4(minX + x + dx, y, minZ + z - 1, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                    } else if ((dx == 0 && dz == 0) && this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
-                                        posCol.push_back(glm::vec4(minX + x + 1, y + dy, minZ + z - 1, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                        posCol.push_back(glm::vec4(minX + x, y + dy, minZ + z - 1, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                        posCol.push_back(glm::vec4(minX + x, y + dy, minZ + z, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                        posCol.push_back(glm::vec4(minX + x + 1, y + dy, minZ + z, 1));
-                                        posCol.push_back(glm::vec4(col, 1));
-                                        posCol.push_back(glm::vec4(0, 0, 1, 1));
-                                    } else {
-                                        continue;
-                                    }
-
-                                    for (int i = 0; i < 2; i++) {
-                                        idx.push_back(posCol.size() - 12);
-                                        idx.push_back(posCol.size() - 12 + 3 * i + 3);
-                                        idx.push_back(posCol.size() - 12 + 3 * i + 6);
-                                    }
-
-
-                                }
-                            }
-                        }
-                    } */
                 }
             }
         }
