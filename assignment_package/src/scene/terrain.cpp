@@ -475,8 +475,8 @@ void Terrain::CreateTestScene()
     // Create the Chunks that will
     // store the blocks for our
     // initial world space
-    for(int x = 0; x < 128; x += 16) {
-        for(int z = 0; z < 128; z += 16) {
+    for(int x = 0; x < 512; x += 16) {
+        for(int z = 0; z < 512; z += 16) {
             instantiateChunkAt(x, z);
         }
     }

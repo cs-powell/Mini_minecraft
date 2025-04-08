@@ -130,7 +130,7 @@ void MyGL::paintGL() {
 // terrain that surround the player (refer to Terrain::m_generatedTerrain
 // for more info)
 void MyGL::renderTerrain() {
-    m_terrain.draw(0, 128, 0, 128, &m_progInstanced); //CHRIS CHANGE REVERT NEEDED
+    m_terrain.draw(0, 512, 0, 512, &m_progInstanced); //CHRIS CHANGE REVERT NEEDED
 }
 
 
