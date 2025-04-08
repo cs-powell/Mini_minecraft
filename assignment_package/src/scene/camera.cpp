@@ -35,6 +35,14 @@ void Camera::setWidthHeight(unsigned int w, unsigned int h) {
     m_aspect = w / static_cast<float>(h);
 }
 
+void Camera::rotateOnUpGlobal(float degrees) {
+    float rad = glm::radians(degrees);
+    m_forward = glm::vec3(glm::rotate(glm::mat4(), rad, glm::vec3(0,1,0)) * glm::vec4(m_forward, 0.f));
+    m_right = glm::vec3(glm::rotate(glm::mat4(), rad, glm::vec3(0,1,0)) * glm::vec4(m_right, 0.f));
+    m_up = glm::vec3(glm::rotate(glm::mat4(), rad, glm::vec3(0,1,0)) * glm::vec4(m_up, 0.f));
+}
+
+
 
 void Camera::tick(float dT, InputBundle &input) {
     // Do nothing
@@ -63,15 +71,11 @@ glm::vec2 Camera::processMouseMovement(InputBundle &inputs) {
     return glm::vec2(-pitch, -yaw);
 }
 
-
-void Camera::rotateOnUpGlobal(float degrees) {
-    float rad = glm::radians(degrees);
-    m_forward = glm::vec3(glm::rotate(glm::mat4(), rad, glm::vec3(0,1,0)) * glm::vec4(m_forward, 0.f));
-    m_right = glm::vec3(glm::rotate(glm::mat4(), rad, glm::vec3(0,1,0)) * glm::vec4(m_right, 0.f));
-    m_up = glm::vec3(glm::rotate(glm::mat4(), rad, glm::vec3(0,1,0)) * glm::vec4(m_up, 0.f));
-    // m_up.y = std::clamp(m_up.y, -0.999f, 0.999f);
-}
-
 void Camera::setFOV(float fov) {
     m_fovy = fov;
+}
+
+
+glm::vec3 Camera::getForward() const{
+    return m_forward;
 }

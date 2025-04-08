@@ -22,7 +22,6 @@ public:
     void setWidthHeight(unsigned int w, unsigned int h);
 
     glm::vec2 processMouseMovement(InputBundle &input);
-    void processMousePress(InputBundle &input);
 
     void changeSensitivity(float sensitivity);
     void tick(float dT, InputBundle &input) override;
@@ -34,6 +33,7 @@ public:
 
     void setFOV(float fov);
 
-    void rotateOnUpGlobal(float degrees) override;
+    glm::vec3 getForward() const;
 
+    void rotateOnUpGlobal(float degrees) override;
 };

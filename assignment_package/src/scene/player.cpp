@@ -3,9 +3,11 @@
 #include <algorithm>
 #include <iostream>
 
+// constructors
 Player::Player(glm::vec3 pos, const Terrain &terrain)
     : Entity(pos), m_velocity(0,0,0), m_acceleration(0,0,0),
-    m_speed(0.0003f), m_drag(0.015f), m_jumping(false), m_dashing(false), m_jumpTimer(0.f), m_dashTimer(0.f), m_jumpTimerLimit(100.f), m_minJumpTime(50.f),
+    m_speed(0.0003f), m_drag(0.015f),
+    m_jumping(false),m_jumpTimer(0.f), m_jumpTimerLimit(50.f), m_minJumpTime(25.f),
     m_inHangTime(false), m_hangTimer(0.f), m_hangDuration(100.f),
     m_flight(true), m_camera(pos + glm::vec3(0, 1.5f, 0)), mcr_terrain(terrain), mcr_camera(m_camera)
 {
@@ -15,9 +17,6 @@ Player::Player(glm::vec3 pos, const Terrain &terrain)
         if (i > 0) {
             y -= 0.001f;
         }
-        // if (i == 2) {
-        //     y -= 0.0001f;
-        // }
         m_collPts.push_back(glm::vec3(-playerSize, y, -playerSize));
         m_collPts.push_back(glm::vec3(playerSize, y, -playerSize));
         m_collPts.push_back(glm::vec3(-playerSize, y, playerSize));
@@ -28,28 +27,33 @@ Player::Player(glm::vec3 pos, const Terrain &terrain)
 Player::~Player()
 {}
 
-void Player::tick(float dT, InputBundle &input) {
-    computePhysics(dT, mcr_terrain);
-    processInputs(input, dT);
-    // handleJump(dT);
+// helpers
+// handle physics
+void Player::computePhysics(float dT, const Terrain &terrain) {
+    m_velocity += m_acceleration * dT;
+    m_velocity *= (1.0f - m_drag * dT); // Apply drag
+    // Proposed movement
+    glm::vec3 proposedMove = m_velocity * dT;
+
+    if (m_flight) {
+        moveAlongVector(proposedMove);
+        return;
+    }
+
+    handleHangTimer(dT);
+    handleCollisions(proposedMove, dT, terrain);
 }
 
-// void checkOnGround() {
-
-// }
-
-void Player::dashOnset() {
-    m_dashing = true;
-    m_dashTime = 0.f;
-    m_targetFov = m_dashFov;
-
-    // Apply a burst of acceleration (or direct velocity)
-    // glm::vec3 dashDir = glm::normalize(glm::vec3(m_forward.x, 0, m_forward.z));
-    m_acceleration += m_forward * 0.003f;
+void Player::handleGravityHang() {
+    if (!m_inHangTime && !m_onGround) {
+        m_acceleration += m_gravity;
+    } else {
+        // Slight gravity to prevent perfect float
+        m_acceleration += m_gravity * 0.001f;  // much weaker gravity during hang
+    }
 }
 
-
-void Player::jumpOnset(float dT) {
+void Player::handleJump(float dT) {
     if (m_jumping) {
         if (m_jumpTimer < m_jumpTimerLimit) {
             m_acceleration.y += 0.0015f; // Jump strength
@@ -61,10 +65,99 @@ void Player::jumpOnset(float dT) {
     }
 }
 
+void Player::handleHangTimer(float dT) {
+    if (m_velocity.y > -0.2f && m_velocity.y < 0.08f && m_jumping && !m_onGround && !m_inHangTime) {
+        m_inHangTime = true;
+        m_hangTimer = 0.f;
+    }
+
+    if (m_inHangTime) {
+        m_hangTimer += dT;
+        if (m_hangTimer >= m_hangDuration) {
+            m_inHangTime = false;
+        }
+    }
+}
+
+void Player::handleCollisions(glm::vec3& proposedMove, float dT, const Terrain &terrain) {
+    glm::vec3 out_blockHit;
+
+    // collisions
+    int size = static_cast<int>(m_collPts.size());
+    float minDistX = INFINITY;
+    float minDistY = INFINITY;
+    float minDistZ = INFINITY;
+    for (int i = 0; i < size; i++) {
+        glm::vec3 ptsPos = m_collPts[i] + m_position;
+        bool collX = false;
+        float currDist;
+        if (proposedMove.x != 0) collX = gridMarch(ptsPos, glm::vec3(proposedMove.x, 0, 0),
+                              terrain, &currDist, &out_blockHit);
+
+        if (collX && currDist < minDistX) {
+            minDistX = currDist;
+        }
+    }
+    m_onGround = false;
+    for (int i = 0; i < size; i++) {
+        glm::vec3 ptsPos = m_collPts[i] + m_position;
+        float currDist;
+        if (proposedMove.y != 0) {
+            bool feetY = gridMarch(ptsPos, glm::vec3(0, proposedMove.y, 0), terrain, &currDist, &out_blockHit);
+            if (feetY && currDist < minDistY) {
+                minDistY = currDist;
+                m_onGround = true;
+            }
+        }
+    }
+
+    for (int i = 0; i < size; i++) {
+        glm::vec3 ptsPos = m_collPts[i] + m_position;
+        bool collZ = false;
+        float currDist;
+        if (proposedMove.z != 0) collZ = gridMarch(ptsPos, glm::vec3(0, 0, proposedMove.z),
+                              terrain, &currDist, &out_blockHit);
+
+
+        if (collZ && currDist < minDistZ) {
+            minDistZ = currDist;
+        }
+    }
+
+    float epsilon = 0.0001f;
+
+    if (proposedMove.x != 0.f) {
+        float moveX = glm::min(glm::abs(proposedMove.x), minDistX - epsilon);
+        moveAlongVector(glm::vec3(glm::sign(proposedMove.x) * moveX, 0.f, 0.f));
+    }
+
+    if (proposedMove.y != 0.f) {
+        float moveY = glm::min(glm::abs(proposedMove.y), minDistY - epsilon);
+        moveAlongVector(glm::vec3(0.f, glm::sign(proposedMove.y) * moveY, 0.f));
+    }
+
+    if (proposedMove.z != 0.f) {
+        float moveZ = glm::min(glm::abs(proposedMove.z), minDistZ - epsilon);
+        moveAlongVector(glm::vec3(0.f, 0.f, glm::sign(proposedMove.z) * moveZ));
+    }
+}
+
+// processinputs
+void Player::processInputs(InputBundle &inputs, float dT) {
+    m_acceleration = glm::vec3(0);
+    if (m_flight) {
+        inputsFlying(inputs);
+    } else {
+        inputsGround(inputs, dT);
+    }
+
+    // camera
+    glm::vec2 pitchYawDegrees = m_camera.processMouseMovement(inputs);
+    rotateOnUpGlobal((pitchYawDegrees.y));
+    rotateOnRightLocal((pitchYawDegrees.x));
+}
+
 void Player::inputsFlying(InputBundle &inputs) {
-    // std::cout << "Curr Pos Inputs Flying beginninng: "
-    //           << m_position.x << ", " << m_position.y << ", " << m_position.z << "\n";
-    // Forward & Backward movement (along local forward)
     if (inputs.wPressed) {
         m_acceleration += m_forward * m_speed;
     }
@@ -86,36 +179,7 @@ void Player::inputsFlying(InputBundle &inputs) {
         m_acceleration.y += m_speed;
     }
 
-    if (inputs.zPressed && !m_dashing) {
-        dashOnset();
-    } else {
-        m_dashing = false;
-    }
-    // std::cout << "Curr Pos Inputs Flying end: "
-    //           << m_position.x << ", " << m_position.y << ", " << m_position.z << "\n";
-
 }
-
-// glm::vec3 Player::vectorWalking(int vector) {
-//     glm::vec3 proposed;
-
-//     if (vector == 0) {
-//         proposed = m_right * m_speed;
-//     } else if (vector == 1) {
-//         proposed = m_up * m_speed;
-//     } else {
-//         proposed = m_forward * m_speed;
-//     }
-
-//     proposed.y = 0.f;
-
-//     if (glm::length(proposed) < 1e-6f) {
-//         return glm::vec3(0.f); // Safe fallback
-//     }
-
-//     return glm::normalize(proposed);
-// }
-
 void Player::inputsGround(InputBundle &inputs, float dT) {
     glm::vec3 proposedAcc = m_acceleration;
 
@@ -130,70 +194,29 @@ void Player::inputsGround(InputBundle &inputs, float dT) {
 
     // Left & Right movement (along local right)
     if (inputs.aPressed) {
-       proposedAcc -= m_right * m_speed;
+        proposedAcc -= m_right * m_speed;
     }
     if (inputs.dPressed) {
         proposedAcc += m_right * m_speed;
     }
-    // proposedAcc.y = 0.f;
-
-    // std::cout << "before add acc x:" << m_acceleration.x << " y: " << m_acceleration.y << " z: "<< m_acceleration.z << "\n";
-    // if (glm::length(proposedAcc) >= 1e-6f) {
-    //     proposedAcc = glm::normalize(proposedAcc);
-    // }
-    // proposedAcc = glm::normalize(proposedAcc);
 
     m_acceleration = proposedAcc;
-
-    // std::cout << "norm acc x:" << norm.x << " y: " << norm.y << " z: "<< norm.z << "\n";
-    // if (glm::isnan(proposedAcc.x)) {
-    //     std::cout<< "isnan \n";
-    // }
     if (inputs.spacePressed && m_onGround && !m_jumping) {
         m_jumping = true;
         m_jumpTimer = 0.f;
     }
+    handleJump(dT);
 
     if (!inputs.spacePressed && m_jumpTimer >= m_minJumpTime) {
         m_jumping = false;
     }
-    jumpOnset(dT);
-
-    if (inputs.zPressed && !m_dashing) {
-        dashOnset();
-    } else {
-        m_dashing = false;
-    }
-
-    if (!m_inHangTime) {
-        m_acceleration += m_gravity;
-    } else {
-        // Slight gravity to prevent perfect float
-        m_acceleration += m_gravity * 0.001f;  // much weaker gravity during hang
-    }
 
 
-
-    // std::cout << "finished acc x:" << m_acceleration.x << " y: " << m_acceleration.y << " z: "<< m_acceleration.z << "\n";
+    handleGravityHang();
 }
 
-void Player::processInputs(InputBundle &inputs, float dT) {
-    // TODO: Update the Player's velocity and acceleration based on the
-    // state of the inputs.
-    m_acceleration = glm::vec3(0);
-    if (m_flight) {
-        inputsFlying(inputs);
-    } else {
-        inputsGround(inputs, dT);
-    }
-
-
-    // camera
-    glm::vec2 pitchYawDegrees = m_camera.processMouseMovement(inputs);
-    rotateOnUpGlobal((pitchYawDegrees.y));
-    rotateOnRightLocal((pitchYawDegrees.x));
-}
-
+// public
+// collisions/ray
 bool Player::gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrain &terrain, float *out_dist, glm::vec3 *out_blockHit) {
     float maxLen = glm::length(rayDirection); // Farthest we search
     glm::vec3 currCell = glm::vec3(glm::floor(rayOrigin));
@@ -234,216 +257,52 @@ bool Player::gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrai
         // If currCell contains something other than EMPTY, return
         // curr_t
         if (!terrain.hasChunkAt(currCell.x, currCell.z)) {
-            std::cout << "Out of bounds! No chunk at (" << currCell.x << ", " << currCell.y << ", " << currCell.z << ")\n";
+            // std::cout << "Out of bounds! No chunk at (" << currCell.x << ", " << currCell.y << ", " << currCell.z << ")\n";
             return false; // Prevents crash
         }
         BlockType cellType = terrain.getGlobalBlockAt(currCell.x, currCell.y, currCell.z);
         if(cellType != EMPTY) {
             *out_blockHit = currCell;
+            // std::cout << "HERE out_blockHit " << out_blockHit->x << " " << out_blockHit->y << " " << out_blockHit->z << "\n";
             *out_dist = glm::min(maxLen, curr_t);
             return true;
         }
     }
     *out_dist = glm::min(maxLen, curr_t);
+    std::cout << *out_dist <<"\n";
     return false;
 }
 
-
-
-void Player::computePhysics(float dT, const Terrain &terrain) {
-    // const float bounceThreshold = 0.07f;
-    // const float bounceFactor = 1.5f;
-    const float friction = 0.50f;
-
-    m_velocity += m_acceleration * dT;
-    m_velocity *= (1.0f - m_drag * dT); // Apply drag
-
-    // if (glm::abs(m_velocity.x) < 1e-6f) m_velocity.x = 0.f;
-    // if (glm::abs(m_velocity.y) < 1e-6f) m_velocity.y = 0.f;
-    // if (glm::abs(m_velocity.z) < 1e-6f) m_velocity.z = 0.f;
-    // Proposed movement
-    glm::vec3 proposedMove = m_velocity * dT;
-    // std::cout << "physics x:" << m_acceleration.x << " y: " << m_acceleration.y << " z: "<< m_acceleration.z << "\n";
-    if (m_flight) {
-        moveAlongVector(proposedMove);
-        return;
-    }
-    // std::cout<<"velocity: " << m_velocity.y << "\n";
-    if (m_velocity.y > -0.2f && m_velocity.y < 0.08f && m_jumping && !m_onGround && !m_inHangTime) {
-        m_inHangTime = true;
-        std::cout<<"hang time";
-        m_hangTimer = 0.f;
-    }
-
-    if (m_inHangTime) {
-        m_hangTimer += dT;
-        if (m_hangTimer >= m_hangDuration) {
-            m_inHangTime = false;
-        }
-    }
-
-    glm::vec3 actualMove = proposedMove;
-
-
-    float out_dist;
-    glm::vec3 out_blockHit;
-
-
-    if (m_dashing) {
-        m_dashTime += dT;
-        if (m_dashTime >= m_dashDuration) {
-            m_targetFov = 45.f; // Reset FOV
-        }
-    }
-    float fovSpeed = 20.f; // higher = snappier
-    m_fov += (m_targetFov - m_fov) * fovSpeed * dT;
-    m_camera.setFOV(m_fov);
-
-    // // Helper function for smooth stopping
-    // auto smoothStop = [&](float& velocity, float& move) {
-
-
-    //     if (glm::abs(velocity) > bounceThreshold) {
-    //         velocity *= -bounceFactor; // Reduce and reverse velocity
-    //         move = velocity * dT;
-    //     } else {
-    //         velocity *= friction; // Apply friction-based slowdown
-    //         move = 0; // Eventually stop completely
-    //     }
-    // };
-
-    glm::vec3 cam_pos = m_camera.getPosition();
-    // std::cout << "Cam Pos Before Collision: "
-    //           << cam_pos.x << ", " << cam_pos.y << ", " << cam_pos.z << "\n";
-    int size = static_cast<int>(m_collPts.size());
-    for (int i = 0; i < size; i++) {
-        int layer = i / 4;
-        glm::vec3 ptsPos = m_collPts[i] + m_position;
-        bool collX = false;
-        bool feetY = false;
-        bool headY = false;
-        bool collZ = false;
-        // std::cout << "Checking collision for point " << i
-                  // << " at position " << m_collPts[i].x << ", " << m_collPts[i].y << ", " << m_collPts[i].z << "\n";
-        if (proposedMove.x != 0) collX = gridMarch(ptsPos, glm::vec3(proposedMove.x, 0, 0),
-                              terrain, &out_dist, &out_blockHit);
-
-        if (collX) {
-
-            // std::cout << "Testing X collision at pos: "
-            //           << ptsPos.x << ", " << ptsPos.y << ", " << ptsPos.z << "\n";
-            // std::cout<<"side Collide\n";
-            actualMove.x = out_dist;
-            // smoothStop(m_velocity.x, actualMove.x);
-            break;
-        }
-    }
-
-    for (int i = 0; i < size; i++) {
-        int layer = i / 4;
-        glm::vec3 ptsPos = m_collPts[i] + m_position;
-
-        if (proposedMove.y != 0 && layer == 0) {
-            // std::cout << "Testing Y collision at pos: "
-            //           << ptsPos.x << ", " << ptsPos.y << ", " << ptsPos.z << "\n";
-            bool feetY = gridMarch(ptsPos, glm::vec3(0, proposedMove.y, 0), terrain, &out_dist, &out_blockHit);
-            if (feetY) {
-                // m_velocity.y = std::max(m_velocity.y, 0.f);
-                std::cout << "Move Before: "
-                          << out_dist << "\n";
-
-                actualMove.y = out_dist;
-                m_velocity *= friction;
-                std::cout << "Move after: "
-                          << out_dist << "\n";
-                m_onGround = true;
-                break;
-            } else {
-                m_onGround = false;
-            }
-        }
-
-        // if (proposedMove.y != 0 && layer == 1) {
-        //     std::cout << "Testing Y collision at pos: "
-        //               << ptsPos.x << ", " << ptsPos.y << ", " << ptsPos.z << "\n";
-        //     bool y = gridMarch(ptsPos, glm::vec3(0, proposedMove.y, 0), terrain, &out_dist, &out_blockHit);
-        //     if (y) {
-        //         // m_velocity.y = std::max(m_velocity.y, 0.f);
-        //         actualMove.y = out_dist;
-        //         // m_onGround = true;
-        //         break;
-        //     }
-        // }
-
-        if (proposedMove.y != 0 && layer == 2) {
-            // std::cout << "Curr Pos: "
-            //           << m_position.x << ", " << m_position.y << ", " << m_position.z << "\n";
-            // std::cout << "Testing Y collision at pos: "
-            //           << ptsPos.x << ", " << ptsPos.y << ", " << ptsPos.z << "\n";
-            bool headY = gridMarch(ptsPos, glm::vec3(0, proposedMove.y, 0), terrain, &out_dist, &out_blockHit);
-            if (headY) {
-                actualMove.y =out_dist;
-
-                // smoothStop(m_velocity.y, actualMove.y);
-                break;
-            }
-        }
-    }
-
-    // if (m_onGround && glm::abs(m_velocity.y) < 0.01f) {
-    //     m_position.y = glm::floor(m_position.y) + 0.001f;
-    //     m_velocity.y = 0.f;
-    // }
-
-    for (int i = 0; i < size; i++) {
-        int layer = i / 4;
-        glm::vec3 ptsPos = m_collPts[i] + m_position;
-        bool collX = false;
-        bool feetY = false;
-        bool headY = false;
-        bool collZ = false;
-        if (proposedMove.z != 0) collZ = gridMarch(ptsPos, glm::vec3(0, 0, proposedMove.z),
-                              terrain, &out_dist, &out_blockHit);
-        // std::cout << "collide z\n";
-
-
-        if (collZ) {
-            // std::cout << "Curr Pos: "
-            //           << m_position.x << ", " << m_position.y << ", " << m_position.z << "\n";
-            // std::cout << "Testing Y collision at pos: "
-            //           << ptsPos.x << ", " << ptsPos.y << ", " << ptsPos.z << "\n";
-            // // std::cout<<"forward " << layer;
-            actualMove.z = out_dist;
-            // smoothStop(m_velocity.z, actualMove.z);
-            break;
-        }
-
-
-    }
-
-
-
-    // // **Ensure the player doesn't float slightly above ground**
-    // if (m_onGround && actualMove.y > 0) {
-    //     actualMove.y = 0;
-    // }
-
-    // if (!(std::isfinite(actualMove.x) &&
-    //       std::isfinite(actualMove.y) &&
-    //       std::isfinite(actualMove.z))) {
-    //     std::cerr << "[Warning] Non-finite movement detected! actualMove = ("
-    //               << actualMove.x << ", " << actualMove.y << ", " << actualMove.z << ")\n";
-    //     actualMove = glm::vec3(0.f);
-    //     m_velocity = glm::vec3(0.f);
-    // }
-
-    // **Apply movement**
-    moveAlongVector(actualMove);
+// setters
+void Player::setDrag(float drag){
+    m_drag = drag;
 }
-
+void Player::setSpeed(float speed) {
+    m_speed = speed;
+}
+void Player::toggleFlight() {
+    m_flight = !m_flight;
+}
+void Player::setFlight(bool flight) {
+    m_flight = flight;
+}
 void Player::setCameraWidthHeight(unsigned int w, unsigned int h) {
     m_camera.setWidthHeight(w, h);
 }
+
+// getters
+glm::vec3 Player::getForwardVector() const{
+    return m_forward;
+}
+
+// tick
+void Player::tick(float dT, InputBundle &input) {
+    computePhysics(dT, mcr_terrain);
+    processInputs(input, dT);
+}
+
+
+
 
 void Player::moveAlongVector(glm::vec3 dir) {
     Entity::moveAlongVector(dir);
@@ -513,16 +372,4 @@ QString Player::accAsQString() const {
 QString Player::lookAsQString() const {
     std::string str("( " + std::to_string(m_forward.x) + ", " + std::to_string(m_forward.y) + ", " + std::to_string(m_forward.z) + ")");
     return QString::fromStdString(str);
-}
-void Player::setDrag(float drag){
-    m_drag = drag;
-}
-void Player::setSpeed(float speed) {
-    m_speed = speed;
-}
-void Player::toggleFlight() {
-    m_flight = !m_flight;
-}
-void Player::setFlight(bool flight) {
-    m_flight = flight;
 }

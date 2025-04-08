@@ -5,11 +5,12 @@ struct InputBundle {
     bool wPressed, aPressed, sPressed, dPressed, ePressed, qPressed, zPressed;
     bool spacePressed;
     bool upPressed, downPressed, leftPressed, rightPressed;
+    bool lbPressed, rbPressed;
     float mouseX, mouseY;
 
     InputBundle()
         : wPressed(false), aPressed(false), sPressed(false),
-        dPressed(false), ePressed(false), qPressed(false), spacePressed(false),
+        dPressed(false), ePressed(false), qPressed(false), spacePressed(false), lbPressed(false), rbPressed(false),
         mouseX(0.f), mouseY(0.f)
     {}
 };

@@ -237,5 +237,33 @@ void MyGL::mouseMoveEvent(QMouseEvent *e) {
 }
 
 void MyGL::mousePressEvent(QMouseEvent *e) {
-    // TODO
+    glm::vec3 rayOrigin = m_player.mcr_camera.mcr_position;
+    std::cout << "ray origin: " << rayOrigin.x << " " << rayOrigin.y << " " << rayOrigin.z << "\n";
+    glm::vec3 rayDirection = m_player.mcr_camera.getForward();
+    std::cout << "ray direction" << rayDirection.x << " " << rayDirection.y << " " << rayDirection.z << "\n";
+    glm::vec3 out_blockHit;
+    float maxDistance = 3.f;
+    float out_dist;
+    if (e->buttons() & Qt::LeftButton ) {
+
+        bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit);
+        // if (!hit) {
+        //     std::cout <<"True \n";
+        // }
+        if (hit && out_dist <= maxDistance) {
+            std::cout << "delete block\n";
+            m_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
+
+        }
+    }
+    if (e->buttons() == Qt::RightButton) {
+        bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit);
+        if (hit && out_dist <= maxDistance) {
+            glm::vec3 placementPos = out_blockHit + glm::normalize(rayDirection) * 0.01f; // Go slightly forward from face
+            placementPos = glm::floor(placementPos); // Snap to grid
+            m_terrain.setGlobalBlockAt(placementPos.x, placementPos.y, placementPos.z, DIRT);
+            std::cout << "place block\n";
+        }
+
+    }
 }

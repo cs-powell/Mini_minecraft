@@ -5,61 +5,66 @@
 
 class Player : public Entity {
 private:
+    // speed
     glm::vec3 m_velocity, m_acceleration;
     float m_speed;
     float m_drag;
-    bool  m_jumping, m_dashing;
-    float m_jumpTimer, m_dashTimer;
-    float m_jumpTimerLimit, m_dashTimerLimit;
-    float m_minJumpTime;
+
+    // jump
+    bool  m_jumping;
+    float m_jumpTimer, m_minJumpTime, m_jumpTimerLimit;
     bool m_inHangTime;
     float m_hangTimer, m_hangDuration;
-    bool m_flight;
-    Camera m_camera;
-    bool m_onGround;
-    const Terrain &mcr_terrain;
-    float m_dashTime = 0.f;
-    float m_dashDuration = 0.25f;   // How long the dash lasts
-    float m_dashSpeed = 15.f;       // Adjust for taste
 
-    float m_fov = 45.f;             // Normal FOV
-    float m_targetFov = 45.f;
-    float m_dashFov = 90.f;
+    // booleans
+    bool m_flight;
+    bool m_onGround;
+
+    Camera m_camera;
+    const Terrain &mcr_terrain;
     std::vector<glm::vec3> m_collPts;
 
-    void processInputs(InputBundle &inputs, float dT);
+    //helpers
+    // handle physics
     void computePhysics(float dT, const Terrain &terrain);
+    void handleJump(float dT);
+    void handleHangTimer(float dT);
+    void handleCollisions(glm::vec3& proposedMove, float dT, const Terrain &terrain);
+    void handleGravityHang();
 
+    // process Inputs
+    void processInputs(InputBundle &inputs, float dT);
     void inputsFlying(InputBundle &inputs);
     void inputsGround(InputBundle &inputs, float dT);
-    glm::vec3 vectorWalking(int vector);
 
-    void handleJump(float dT);
 
-    void handleOnGround(glm::vec3* vector);
-    bool gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrain &terrain, float *out_dist, glm::vec3 *out_blockHit);
+
 public:
+    // constructor
+    Player(glm::vec3 pos, const Terrain &terrain);
+    virtual ~Player() override;
+
+
     // Readonly public reference to our camera
     // for easy access from MyGL
     const Camera& mcr_camera;
 
-    Player(glm::vec3 pos, const Terrain &terrain);
-    virtual ~Player() override;
+    // collisions/ray
+    bool gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrain &terrain, float *out_dist, glm::vec3 *out_blockHit);
 
+    // setters
     void setCameraWidthHeight(unsigned int w, unsigned int h);
-
-    void tick(float dT, InputBundle &input) override;
-
     void setSpeed(float speed);
-
     void setDrag(float drag);
-
     void toggleFlight();
-
     void setFlight(bool flight);
 
-    void jumpOnset(float dT);
-    void dashOnset();
+    // getters
+    glm::vec3 getForwardVector() const;
+
+    // tick
+    void tick(float dT, InputBundle &input) override;
+
 
     // Player overrides all of Entity's movement
     // functions so that it transforms its camera
