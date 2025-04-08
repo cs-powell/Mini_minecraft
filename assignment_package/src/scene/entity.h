@@ -2,13 +2,16 @@
 #include "glm_includes.h"
 
 struct InputBundle {
-    bool wPressed, aPressed, sPressed, dPressed;
+    bool wPressed, aPressed, sPressed, dPressed, ePressed, qPressed, zPressed;
     bool spacePressed;
+    bool upPressed, downPressed, leftPressed, rightPressed;
+    bool lbPressed, rbPressed;
     float mouseX, mouseY;
 
     InputBundle()
         : wPressed(false), aPressed(false), sPressed(false),
-          dPressed(false), spacePressed(false), mouseX(0.f), mouseY(0.f)
+        dPressed(false), ePressed(false), qPressed(false), spacePressed(false), lbPressed(false), rbPressed(false),
+        mouseX(0.f), mouseY(0.f)
     {}
 };
 
@@ -18,10 +21,13 @@ protected:
     glm::vec3 m_forward, m_right, m_up;
     // The origin of our local coordinate system
     glm::vec3 m_position;
+    glm::vec3 m_gravity;
 
 public:
     // A readonly reference to position for external use
     const glm::vec3& mcr_position;
+
+    glm::vec3 getPosition();
 
     // Various constructors
     Entity();
