@@ -96,4 +96,7 @@ public:
 
     void addNewChunk(glm::vec3 playerPos, ShaderProgram *shaderProgram);
     void renderNewChunk(int x, int z, ShaderProgram *shaderProgram);
+
+
+void populateChunk(int x, int z);
 };
