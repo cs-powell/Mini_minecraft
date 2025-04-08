@@ -412,12 +412,12 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             //Do magic
             int currX = blockX;
             int currZ = blockZ;
-            float t = biomeBlender(currX,currZ,100);
+            float t = biomeBlender(currX,currZ,300);
             float mountainH = returnBlockStone(currX,currZ,30);
             mountainH = floor(mountainH);
             float grassH = returnBlockDirt(currX,currZ,30);
             grassH = floor(grassH);
-            t = glm::smoothstep(0.3f,0.6f,t);
+            t = glm::smoothstep(0.5f,0.6f,t);
             float adjustH = glm::mix(grassH,mountainH,t);
             adjustH = glm::floor(adjustH);
             // std::cout << "T(Biome): " << t << std::endl;
@@ -475,8 +475,8 @@ void Terrain::CreateTestScene()
     // Create the Chunks that will
     // store the blocks for our
     // initial world space
-    for(int x = 0; x < 512; x += 16) {
-        for(int z = 0; z < 512; z += 16) {
+    for(int x = 0; x < 256; x += 16) {
+        for(int z = 0; z < 256; z += 16) {
             instantiateChunkAt(x, z);
         }
     }
