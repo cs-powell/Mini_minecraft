@@ -319,7 +319,7 @@ bool isBlockStone(int x, int y, int z,float denom){
     // float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
     // float h = WorleyNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
     float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
-    float scalar = 20.f;
+    float scalar = 100.f;
     float amp = 0.5;
     // for(int i = 0; i < 4; ++i){
     //     float h1 = fbm(glm::vec2(float(x),float(z))); // In Range 0 to 1
@@ -329,7 +329,7 @@ bool isBlockStone(int x, int y, int z,float denom){
 
     // h = glm::smoothstep(0.5f,0.9f,h);
 
-    std::cout << "H(Worley): " << h << std::endl;
+    // std::cout << "H(Worley): " << h << std::endl;
 
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
@@ -337,6 +337,30 @@ bool isBlockStone(int x, int y, int z,float denom){
     // std::cout << "yLimit: " << h << std::endl;
 
     return (y <= yLimit);
+}
+
+float returnBlockStone(int x, int y, int z,float denom){
+    // float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
+    // float h = WorleyNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
+    float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
+    float scalar = 100.f;
+    float amp = 0.5;
+    // for(int i = 0; i < 4; ++i){
+    //     float h1 = fbm(glm::vec2(float(x),float(z))); // In Range 0 to 1
+    //     h1 = 0.5 * (h1 + 1.0);
+    //     h += h1 * amp;
+    // }
+
+    // h = glm::smoothstep(0.5f,0.9f,h);
+
+    // std::cout << "H(Worley): " << h << std::endl;
+
+    float hScaled = h * scalar;
+    float bottomOffset = 128.f; //
+    float yLimit = hScaled + bottomOffset;
+    // std::cout << "yLimit: " << h << std::endl;
+
+    return yLimit;
 }
 
 
@@ -347,7 +371,7 @@ bool isBlockDirt(int x, int y, int z,float denom){
     float scalar = 20.f;
     float amp = 0.5;
 
-    std::cout << "H(Worley): " << h << std::endl;
+    // std::cout << "H(Worley): " << h << std::endl;
 
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
@@ -355,6 +379,26 @@ bool isBlockDirt(int x, int y, int z,float denom){
     // std::cout << "yLimit: " << h << std::endl;
 
     return (y <= yLimit);
+}
+
+
+float returnBlockDirt(int x, int y, int z,float denom){
+    float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
+    float scalar = 20.f;
+    float amp = 0.5;
+
+    // std::cout << "H(Worley): " << h << std::endl;
+
+    float hScaled = h * scalar;
+    float bottomOffset = 128.f; //
+    float yLimit = hScaled + bottomOffset;
+    // std::cout << "yLimit: " << h << std::endl;
+
+    return yLimit;
+}
+
+float biomeBlender(int x, int z, float denom) {
+    return fbm((glm::vec2(float(x),float(z))/denom));
 }
 
 void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
@@ -365,21 +409,34 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                 int currX = blockX;
                 int currZ = blockZ;
                 int currY = blockY;
-
+                float t = biomeBlender(currX,currZ,10);
+                t = glm::smoothstep(0.3f,0.8f,t);
+                float mountainH =
+                float grassH =
+                std::cout << "T(Biome): " << t << std::endl;
                 //Work with the current values
                 if(currY >= 0 && currY <= 128){ //STONE 0 - 128
                     setGlobalBlockAt(currX, currY, currZ, STONE);
                 } else if(currY> 128 && currY<=255){ //Parse other Block Types
+                    if(t > 0.5 ){
+                        if(isBlockStone(currX,currY,currZ,30)){ //STONE
+                            if(currY > 200){
+                                setGlobalBlockAt(currX, currY, currZ, DIRT);
+                            } else {
+                                setGlobalBlockAt(currX, currY, currZ, STONE);
+                            }
+                        } else if(currY > 128 && currY<=138){ //WATER:
+                            //If block has not been set yet, and is within y = 128-138, set to water
+                            setGlobalBlockAt(currX, currY, currZ, WATER);
+                        }
 
-                    if(isBlockStone(currX,currY,currZ,30)){ //STONE
-                        setGlobalBlockAt(currX, currY, currZ, STONE);
-
-                    } else if(isBlockDirt(currX,currY,currZ,10)){ //DIRT
-                        setGlobalBlockAt(currX, currY, currZ, DIRT);
-
-                    } else if(currY > 128 && currY<=138){ //WATER:
-                    //If block has not been set yet, and is within y = 128-138, set to water
-                        setGlobalBlockAt(currX, currY, currZ, WATER);
+                    } else if(t <= 0.5){
+                        if(isBlockDirt(currX,currY,currZ,30)){ //DIRT
+                            setGlobalBlockAt(currX, currY, currZ, DIRT);
+                        } else if(currY > 128 && currY<=138){ //WATER:
+                            //If block has not been set yet, and is within y = 128-138, set to water
+                            setGlobalBlockAt(currX, currY, currZ, WATER);
+                        }
                     }
 
                 }
@@ -398,8 +455,8 @@ void Terrain::CreateTestScene()
     // Create the Chunks that will
     // store the blocks for our
     // initial world space
-    for(int x = 0; x < 128; x += 16) {
-        for(int z = 0; z < 128; z += 16) {
+    for(int x = 0; x < 256; x += 16) {
+        for(int z = 0; z < 256; z += 16) {
             instantiateChunkAt(x, z);
         }
     }
