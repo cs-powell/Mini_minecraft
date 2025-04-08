@@ -118,7 +118,7 @@ void Terrain::setGlobalBlockAt(int x, int y, int z, BlockType t)
 }
 
 Chunk* Terrain::instantiateChunkAt(int x, int z) {
-    uPtr<Chunk> chunk = mkU<Chunk>(x, z);
+    uPtr<Chunk> chunk = mkU<Chunk>(x, z, mp_context);
     Chunk *cPtr = chunk.get();
     m_chunks[toKey(x, z)] = move(chunk);
     // Set the neighbor pointers of itself and its neighbors
@@ -151,54 +151,61 @@ Chunk* Terrain::instantiateChunkAt(int x, int z) {
 // TODO: When you make Chunk inherit from Drawable, change this code so
 // it draws each Chunk with the given ShaderProgram
 void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shaderProgram) {
-
-    if(m_chunkVBOsNeedUpdating) {
-        m_geomCube.clearOffsetBuf();
-        m_geomCube.clearColorBuf();
-
-        std::vector<glm::vec3> offsets, colors;
-
-        for(int x = minX; x < maxX; x += 16) {
-            for(int z = minZ; z < maxZ; z += 16) {
-                const uPtr<Chunk> &chunk = getChunkAt(x, z);
-                for(int i = 0; i < 16; ++i) {
-                    for(int j = 0; j < 256; ++j) {
-                        for(int k = 0; k < 16; ++k) {
-                            BlockType t = chunk->getLocalBlockAt(i, j, k);
-
-                            if(t != EMPTY) {
-                                offsets.push_back(glm::vec3(i+x, j, k+z));
-                                switch(t) {
-                                case GRASS:
-                                    colors.push_back(glm::vec3(95.f, 159.f, 53.f) / 255.f);
-                                    break;
-                                case DIRT:
-                                    colors.push_back(glm::vec3(121.f, 85.f, 58.f) / 255.f);
-                                    break;
-                                case STONE:
-                                    colors.push_back(glm::vec3(0.5f));
-                                    break;
-                                case WATER:
-                                    colors.push_back(glm::vec3(0.f, 0.f, 0.75f));
-                                    break;
-                                case SNOW:
-                                    colors.push_back(glm::vec3(1.f,1.f,1.f));
-                                    break;
-                                default:
-                                    // Other block types are not yet handled, so we default to debug purple
-                                    colors.push_back(glm::vec3(1.f, 0.f, 1.f));
-                                    break;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
+    for(int x = minX; x < maxX; x += 16) {
+        for(int z = minZ; z < maxZ; z += 16) {
+            const uPtr<Chunk> &chunk = getChunkAt(x, z);
+            chunk->createVBOdata();
+            shaderProgram->drawInterleaved(*chunk);
+            chunk->destroyVBOdata();
         }
-        m_geomCube.createInstancedVBOdata(offsets, colors);
-        m_chunkVBOsNeedUpdating = false;
     }
-    shaderProgram->drawInstanced(m_geomCube);
+}
+
+// add new function to check if we should generate chunks
+// probably can't test until terrain generation
+void Terrain::addNewChunk(glm::vec3 pPos, ShaderProgram *shaderProgram) {
+    int xFloor = static_cast<int>(glm::floor(pPos.x / 16.f)) * 16;
+    int zFloor = static_cast<int>(glm::floor(pPos.z / 16.f)) * 16;
+    // const auto& c = getChunkAt(pPos.x, pPos.z);
+    // std::array<Direction, 4> dir = {XPOS, XNEG, ZPOS, ZNEG};
+
+    std::cout << "Xfloor: " << xFloor << " Zfloor: " << zFloor << std::endl;
+
+    if (!hasChunkAt(xFloor + 16, zFloor)) {
+        renderNewChunk(xFloor + 16, zFloor, shaderProgram);
+    }
+    if (!hasChunkAt(xFloor - 16, zFloor)) {
+        renderNewChunk(xFloor - 16, zFloor, shaderProgram);
+    }
+    if (!hasChunkAt(xFloor, zFloor + 16)) {
+        renderNewChunk(xFloor, zFloor + 16, shaderProgram);
+    }
+    if (!hasChunkAt(xFloor, zFloor - 16)) {
+        renderNewChunk(xFloor, zFloor - 16, shaderProgram);
+    }
+
+    /* for (Direction d: dir) {
+        switch (d) {
+        case XPOS:
+            if (!hasChunkAt(pPos.x + 16, pPos.z)) {
+                renderNewChunk(pPos.x + 16, pPos.z, shaderProgram);
+            }
+        case XNEG:
+            if (!hasChunkAt(pPos.x - 16, pPos.z)) {
+                renderNewChunk(pPos.x - 16, pPos.z, shaderProgram);
+            }
+        case ZPOS:
+            if (!hasChunkAt(pPos.x, pPos.z + 16)) {
+                renderNewChunk(pPos.x, pPos.z + 16, shaderProgram);
+            }
+        case ZNEG:
+            if (!hasChunkAt(pPos.x, pPos.z - 16)) {
+                renderNewChunk(pPos.x, pPos.z - 16, shaderProgram);
+            }
+        default:
+            break;
+        }
+    } */
 }
 
 
@@ -485,9 +492,6 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
 
 void Terrain::CreateTestScene()
 {
-    // TODO: DELETE THIS LINE WHEN YOU DELETE m_geomCube!
-    m_geomCube.createVBOdata();
-
     // Create the Chunks that will
     // store the blocks for our
     // initial world space
@@ -535,4 +539,19 @@ void Terrain::CreateTestScene()
     // for(int y = 129; y < 140; ++y) {
     //     setGlobalBlockAt(32, y, 32, GRASS);
     // }
+}
+
+void Terrain::renderNewChunk(int x, int z, ShaderProgram *shaderProgram) {
+    Chunk* c = instantiateChunkAt(x, z);
+    std::cout << "X: " << x << " Z: " << z << std::endl;
+    // for testing
+    for (int dx = 0; dx < 16; ++dx) {
+        for (int dz = 0; dz < 16; ++dz) {
+            setGlobalBlockAt(x + dx, 129, z + dz, WATER);
+        }
+    }
+    c->createVBOdata();
+    // breaks on draw interleaved call when moving?
+    // don't draw here, draw should take in a player radius
+    // shaderProgram->drawInterleaved(*c);
 }

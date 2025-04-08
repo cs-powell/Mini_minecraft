@@ -95,4 +95,6 @@ public:
     void CreateTestScene();
 
     void populateChunk(int x, int z);
+    void addNewChunk(glm::vec3 playerPos, ShaderProgram *shaderProgram);
+    void renderNewChunk(int x, int z, ShaderProgram *shaderProgram);
 };

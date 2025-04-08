@@ -102,6 +102,8 @@ void MyGL::tick() {
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     m_player.tick(getDT(), m_inputs);
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
+    std::cout << m_player.mcr_position.x << " " << m_player.mcr_position.y << " " << m_player.mcr_position.z << std::endl;
+    m_terrain.addNewChunk(m_player.mcr_position, &m_progLambert);
 }
 
 void MyGL::sendPlayerDataToGUI() const {
@@ -128,6 +130,10 @@ void MyGL::paintGL() {
     m_progFlat.setUnifMat4("u_ViewProj", viewproj);
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
 
+    m_progLambert.setUnifMat4("u_Model", glm::mat4());
+    m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
+    m_progLambert.setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
+
     renderTerrain();
 
     glDisable(GL_DEPTH_TEST);
@@ -140,7 +146,16 @@ void MyGL::paintGL() {
 // terrain that surround the player (refer to Terrain::m_generatedTerrain
 // for more info)
 void MyGL::renderTerrain() {
-    m_terrain.draw(0, 256, 0, 256, &m_progInstanced);
+    // Changed to lambert because not using instanced drawable
+    // Want to use player radius
+    int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
+    int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
+    // Can change player radius
+    int playerRadius = 64;
+
+    // Clamping boundaries so we don't crash?
+    m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 64), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 64), &m_progLambert);
+    // m_terrain.draw(0, 64, 0, 64, &m_progLambert);
 }
 
 

@@ -1,7 +1,6 @@
 #include "player.h"
 #include <QString>
 #include <algorithm>
-#include <iostream>
 
 // constructors
 Player::Player(glm::vec3 pos, const Terrain &terrain)
@@ -26,7 +25,6 @@ Player::Player(glm::vec3 pos, const Terrain &terrain)
 
 Player::~Player()
 {}
-
 // helpers
 // handle physics
 void Player::computePhysics(float dT, const Terrain &terrain) {
@@ -42,6 +40,10 @@ void Player::computePhysics(float dT, const Terrain &terrain) {
 
     handleHangTimer(dT);
     handleCollisions(proposedMove, dT, terrain);
+}
+void Player::tick(float dT, InputBundle &input) {
+    processInputs(input);
+    computePhysics(dT, mcr_terrain);
 }
 
 void Player::handleGravityHang() {
