@@ -181,6 +181,9 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
                                 case WATER:
                                     colors.push_back(glm::vec3(0.f, 0.f, 0.75f));
                                     break;
+                                case SNOW:
+                                    colors.push_back(glm::vec3(1.f,1.f,1.f));
+                                    break;
                                 default:
                                     // Other block types are not yet handled, so we default to debug purple
                                     colors.push_back(glm::vec3(1.f, 0.f, 1.f));
@@ -409,19 +412,24 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                 int currX = blockX;
                 int currZ = blockZ;
                 int currY = blockY;
-                float t = biomeBlender(currX,currZ,10);
+                float t = biomeBlender(currX,currZ,40);
                 t = glm::smoothstep(0.3f,0.8f,t);
-                float mountainH =
-                float grassH =
-                std::cout << "T(Biome): " << t << std::endl;
+                float mountainH = returnBlockStone(currX,currY,currZ,30);
+                float grassH = returnBlockDirt(currX,currY,currZ,30);
+                float adjustH = glm::mix(mountainH,grassH,t);
+                // std::cout << "T(Biome): " << t << std::endl;
+                // std::cout << "AdjustH: " << adjustH << std::endl;
+
                 //Work with the current values
                 if(currY >= 0 && currY <= 128){ //STONE 0 - 128
                     setGlobalBlockAt(currX, currY, currZ, STONE);
                 } else if(currY> 128 && currY<=255){ //Parse other Block Types
+                    // currY*=adjustH;
+                    // currY = adjustH;
                     if(t > 0.5 ){
                         if(isBlockStone(currX,currY,currZ,30)){ //STONE
                             if(currY > 200){
-                                setGlobalBlockAt(currX, currY, currZ, DIRT);
+                                setGlobalBlockAt(currX, currY, currZ, SNOW);
                             } else {
                                 setGlobalBlockAt(currX, currY, currZ, STONE);
                             }
@@ -455,8 +463,8 @@ void Terrain::CreateTestScene()
     // Create the Chunks that will
     // store the blocks for our
     // initial world space
-    for(int x = 0; x < 256; x += 16) {
-        for(int z = 0; z < 256; z += 16) {
+    for(int x = 0; x < 128; x += 16) {
+        for(int z = 0; z < 128; z += 16) {
             instantiateChunkAt(x, z);
         }
     }
