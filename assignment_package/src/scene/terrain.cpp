@@ -450,8 +450,12 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                     } else if(t <= 0.5) {
                         //isBlockDirt(currX,currY,currZ,30)
                         // std::cout << "Compare:" << currY << ", " << grassH << std::endl;
-                        if(currY == adjustH){
-                            setGlobalBlockAt(currX, currY, currZ, GRASS);
+                        if(currY == adjustH) {
+                            if(currY <138) {
+                                setGlobalBlockAt(currX, currY, currZ, DIRT);
+                            } else {
+                                setGlobalBlockAt(currX, currY, currZ, GRASS);
+                            }
                         } else if(currY < adjustH){ //DIRT & GRASS
                                 setGlobalBlockAt(currX, currY, currZ, DIRT);
                         } else if(currY > 128 && currY<=138){ //WATER:
