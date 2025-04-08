@@ -342,7 +342,7 @@ bool isBlockStone(int x, int y, int z,float denom){
     return (y <= yLimit);
 }
 
-float returnBlockStone(int x, int y, int z,float denom){
+float returnBlockStone(int x, int z,float denom){
     // float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
     // float h = WorleyNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
     float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
@@ -385,7 +385,7 @@ bool isBlockDirt(int x, int y, int z,float denom){
 }
 
 
-float returnBlockDirt(int x, int y, int z,float denom){
+float returnBlockDirt(int x, int z,float denom){
     float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
     float scalar = 20.f;
     float amp = 0.5;
@@ -407,18 +407,22 @@ float biomeBlender(int x, int z, float denom) {
 void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
     for(int blockX = x; blockX< x+16; blockX++){
         for(int blockZ = z; blockZ< z+16; blockZ++){
-            for(int blockY = 0; blockY< 256; blockY++){
-                //Do magic
-                int currX = blockX;
-                int currZ = blockZ;
+            //Do magic
+            int currX = blockX;
+            int currZ = blockZ;
+            float t = biomeBlender(currX,currZ,40);
+            float mountainH = returnBlockStone(currX,currZ,30);
+            mountainH = floor(mountainH);
+
+            float grassH = returnBlockDirt(currX,currZ,30);
+            grassH = floor(grassH);
+            t = glm::smoothstep(0.3f,0.8f,t);
+            // std::cout << "T(Biome): " << t << std::endl;
+            // std::cout << "AdjustH: " << adjustH << std::endl;
+
+            for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
                 int currY = blockY;
-                float t = biomeBlender(currX,currZ,40);
-                t = glm::smoothstep(0.3f,0.8f,t);
-                float mountainH = returnBlockStone(currX,currY,currZ,30);
-                float grassH = returnBlockDirt(currX,currY,currZ,30);
                 float adjustH = glm::mix(mountainH,grassH,t);
-                // std::cout << "T(Biome): " << t << std::endl;
-                // std::cout << "AdjustH: " << adjustH << std::endl;
 
                 //Work with the current values
                 if(currY >= 0 && currY <= 128){ //STONE 0 - 128
@@ -427,7 +431,8 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                     // currY*=adjustH;
                     // currY = adjustH;
                     if(t > 0.5 ){
-                        if(isBlockStone(currX,currY,currZ,30)){ //STONE
+                        // isBlockStone(currX,currY,currZ,30)
+                        if(currY <= mountainH){ //STONE
                             if(currY > 200){
                                 setGlobalBlockAt(currX, currY, currZ, SNOW);
                             } else {
@@ -439,12 +444,17 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                         }
 
                     } else if(t <= 0.5){
-                        if(isBlockDirt(currX,currY,currZ,30)){ //DIRT
-                            setGlobalBlockAt(currX, currY, currZ, DIRT);
+                        //isBlockDirt(currX,currY,currZ,30)
+                        // std::cout << "Compare:" << currY << ", " << grassH << std::endl;
+                        if(currY == grassH){
+                            setGlobalBlockAt(currX, currY, currZ, GRASS);
+                        } else if(currY < grassH){ //DIRT & GRASS
+                                setGlobalBlockAt(currX, currY, currZ, DIRT);
                         } else if(currY > 128 && currY<=138){ //WATER:
                             //If block has not been set yet, and is within y = 128-138, set to water
                             setGlobalBlockAt(currX, currY, currZ, WATER);
                         }
+
                     }
 
                 }
