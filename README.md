@@ -10,8 +10,10 @@ The terrain we aimed to create for our milestone 1 showcase reflects grassy arch
 
 ### Difficulties
 Difficulties I encountered included the placement of the blocks in a chunk (global vs local space) and understanding how to appropriately scale the biomes to avoid situations like.......these: 
+<div style="flexbox">
 <img width="50%" alt="Screenshot 2025-04-07 at 6 30 12 PM" src="https://github.com/user-attachments/assets/82e6e8e8-4dd0-4265-9072-1b9d1e8444cf" /> 
 <img width="50%" alt="Screenshot 2025-04-07 at 11 51 19 PM" src="https://github.com/user-attachments/assets/67530da5-ad96-445a-8bdd-ac52cc04b4b5" />
+</div>
 
 ## Efficient Chunking -- Trini Feng 
 ### Explanation
