@@ -358,6 +358,8 @@ float returnBlockStone(int x, int z,float denom){
 
     // std::cout << "H(Worley): " << h << std::endl;
 
+    // h = (glm::smoothstep(0.5f,0.6f,h) * 0.9f + (0.1f*h));
+
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
@@ -410,53 +412,51 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             //Do magic
             int currX = blockX;
             int currZ = blockZ;
-            float t = biomeBlender(currX,currZ,40);
+            float t = biomeBlender(currX,currZ,100);
             float mountainH = returnBlockStone(currX,currZ,30);
             mountainH = floor(mountainH);
-
             float grassH = returnBlockDirt(currX,currZ,30);
             grassH = floor(grassH);
-            t = glm::smoothstep(0.3f,0.8f,t);
+            t = glm::smoothstep(0.5f,0.6f,t);
+            float adjustH = glm::mix(mountainH,grassH,t);
+            adjustH = glm::floor(adjustH);
             // std::cout << "T(Biome): " << t << std::endl;
-            // std::cout << "AdjustH: " << adjustH << std::endl;
-
             for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
                 int currY = blockY;
-                float adjustH = glm::mix(mountainH,grassH,t);
-
+                // std::cout << "AdjustH: " << adjustH << std::endl;
                 //Work with the current values
                 if(currY >= 0 && currY <= 128){ //STONE 0 - 128
                     setGlobalBlockAt(currX, currY, currZ, STONE);
-                } else if(currY> 128 && currY<=255){ //Parse other Block Types
+                } else if(currY> 128 && currY<=255) { //Parse other Block Types
+                    // std::cout << "Before currY: " << currY << std::endl;
+
+                    // std::cout << "After currY: " << currY << std::endl;
                     // currY*=adjustH;
                     // currY = adjustH;
-                    if(t > 0.5 ){
+                    if(t > 0.5 ) {
                         // isBlockStone(currX,currY,currZ,30)
-                        if(currY <= mountainH){ //STONE
-                            if(currY > 200){
+                        if(currY <= adjustH) { //STONE
+                            if(currY > 200) {
                                 setGlobalBlockAt(currX, currY, currZ, SNOW);
                             } else {
                                 setGlobalBlockAt(currX, currY, currZ, STONE);
                             }
-                        } else if(currY > 128 && currY<=138){ //WATER:
+                        } else if(currY > 128 && currY<=138) { //WATER:
                             //If block has not been set yet, and is within y = 128-138, set to water
                             setGlobalBlockAt(currX, currY, currZ, WATER);
                         }
-
-                    } else if(t <= 0.5){
+                    } else if(t <= 0.5) {
                         //isBlockDirt(currX,currY,currZ,30)
                         // std::cout << "Compare:" << currY << ", " << grassH << std::endl;
-                        if(currY == grassH){
+                        if(currY == adjustH){
                             setGlobalBlockAt(currX, currY, currZ, GRASS);
-                        } else if(currY < grassH){ //DIRT & GRASS
+                        } else if(currY < adjustH){ //DIRT & GRASS
                                 setGlobalBlockAt(currX, currY, currZ, DIRT);
                         } else if(currY > 128 && currY<=138){ //WATER:
                             //If block has not been set yet, and is within y = 128-138, set to water
                             setGlobalBlockAt(currX, currY, currZ, WATER);
                         }
-
                     }
-
                 }
 
             }
