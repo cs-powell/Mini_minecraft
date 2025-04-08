@@ -22,4 +22,11 @@ Difficulties I encountered included the placement of the blocks in a chunk (glob
 
 ## Game Engine Tick Function and Player Physics -- Zach Rentala 
 ### Explanation
+I implemented player physics, camera motion, and gamer enginer tick function. For the camera, I used the center mouse function and found the difference between the current mouse position and the center position. Then I multiplied that difference with sensitivity adn returned the pitch and yaw to rotate the camera. For player locomotion, I took into the keyboard inputs and multiplied the corresponding vector the player moves along with a speed member variable and stored that into a member acceleration function. Acceleration is then multiplied by dT to get velocity which is multiplied by dT to get the new position.
+
+For each component of the new position vector, I grid march a ray from the 12 origin points of character's collision mesh. For each component, I found the min collision distance and replaced the new position vector's component to that. If the bottom layer of the mesh collides with the ground, I update that we are on the ground.
+
+Finally, for jump, I implemented a Mario-like hold-space-bar-for-variable-height jumping mechanism for better game feel. This was done by detecting when the player is on the ground and holding the space bar to begin the jump, then setting a timer that limits how long the player accelerates upwards. When the player reaches the peak of the jump, the game goes into hang time where the player's gravity is weakened so it feels more natural.
+
 ### Difficulties
+The primary difficulty for me was implementing collision detection because I misinterpreted the lectures and would break whenever a collision is deteceted instead of letting the for loop run and getting the min distance. Because of this, my character would erroneously collide with empty blocks and was 1 block too high.
