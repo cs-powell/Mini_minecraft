@@ -102,10 +102,9 @@ float MyGL::getDT() {
 // all per-frame actions here, such as performing physics updates on all
 // entities in the scene.
 void MyGL::tick() {
-    m_terrain.addNewChunk(m_player.mcr_position, &m_progLambert);
+    m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     m_player.tick(getDT(), m_inputs);
-    m_prevTime = QDateTime::currentMSecsSinceEpoch();
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
 }
 
@@ -127,8 +126,6 @@ void MyGL::sendPlayerDataToGUI() const {
 void MyGL::paintGL() {
     // Clear the screen so that we only see newly drawn images
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-    m_prevTime = QDateTime::currentMSecsSinceEpoch();
 
     glm::mat4 viewproj = m_player.mcr_camera.getViewProj();
     m_progLambert.setUnifMat4("u_ViewProj", viewproj);
@@ -211,8 +208,6 @@ void MyGL::keyPressEvent(QKeyEvent *e) {
     } else if (e->key() == Qt::Key_F) {
         m_player.toggleFlight();
     }
-
-    // m_player.tick(getDT(), m_inputs);
 }
 
 void MyGL::keyReleaseEvent(QKeyEvent *e) {
@@ -243,13 +238,11 @@ void MyGL::keyReleaseEvent(QKeyEvent *e) {
     } else if(e->key() == Qt::Key_Z) {
         m_inputs.zPressed = false;
     }
-    // m_player.tick(getDT(), m_inputs);
 }
 
 void MyGL::mouseMoveEvent(QMouseEvent *e) {
     m_inputs.mouseX = e->pos().x();
     m_inputs.mouseY = e->pos().y();
-    m_player.tick(getDT(), m_inputs);
     moveMouseToCenter();
 }
 

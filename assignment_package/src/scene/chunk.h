@@ -41,7 +41,6 @@ struct BlockNeighbor {
         : direction(d)
     {
         // lower left is x = z = 0
-        // might check for CCW
         if (direction.x != 0) { // change in x
             faceData = {glm::vec4(direction, 1.f), glm::vec4(direction + glm::ivec3(0, 0, 1), 1.f),
                         glm::vec4(direction + glm::ivec3(0, 1, 1), 1.f), glm::vec4(direction + glm::ivec3(0, 1, 0), 1.f)};
@@ -98,9 +97,8 @@ private:
     // These allow us to properly determine
     std::unordered_map<Direction, Chunk*, EnumHash> m_neighbors;
 
-    void checkFace(int x, int y, int z, int dx, int dy, int dz, int nonZero);
-    bool border(int x, int y, int z, int dx, int dy, int dz);
-    glm::vec3 getColor(BlockType b);
+    bool border(int x, int y, int z, int dx, int dy, int dz) const;
+    glm::vec3 getColor(BlockType b) const;
     void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
 
 public:
@@ -110,8 +108,4 @@ public:
     void setLocalBlockAt(unsigned int x, unsigned int y, unsigned int z, BlockType t);
     void linkNeighbor(uPtr<Chunk>& neighbor, Direction dir);
     void createVBOdata() override;
-
-    void makeNeighbors();
-
-    std::unordered_map<Direction, Chunk*, EnumHash> getNeighbors();
 };

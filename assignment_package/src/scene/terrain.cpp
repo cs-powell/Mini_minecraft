@@ -4,12 +4,11 @@
 #include <iostream>
 
 Terrain::Terrain(OpenGLContext *context)
-    : m_chunks(), m_generatedTerrain(), m_geomCube(context),
-      m_chunkVBOsNeedUpdating(true), mp_context(context)
+    : m_chunks(), m_generatedTerrain(), mp_context(context)
 {}
 
 Terrain::~Terrain() {
-    m_geomCube.destroyVBOdata();
+
 }
 
 // Combine two 32-bit ints into one 64-bit int
@@ -158,55 +157,23 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
 
 // add new function to check if we should generate chunks
 // probably can't test until terrain generation
-void Terrain::addNewChunk(glm::vec3 pPos, ShaderProgram *shaderProgram) {
-    int xFloor = static_cast<int>(glm::floor(pPos.x / 16.f)) * 16;
-    int zFloor = static_cast<int>(glm::floor(pPos.z / 16.f)) * 16;
-    // const auto& c = getChunkAt(pPos.x, pPos.z);
-    // std::array<Direction, 4> dir = {XPOS, XNEG, ZPOS, ZNEG};
-
-    // //std::cout << "Xfloor: " << xFloor << " Zfloor: " << zFloor << std::endl;
+void Terrain::addNewChunk(float x, float z) {
+    int xFloor = static_cast<int>(glm::floor(x / 16.f)) * 16;
+    int zFloor = static_cast<int>(glm::floor(z / 16.f)) * 16;
 
     if (!hasChunkAt(xFloor + 16, zFloor)) {
-        renderNewChunk(xFloor + 16, zFloor, shaderProgram);
+        renderNewChunk(xFloor + 16, zFloor);
     }
     if (!hasChunkAt(xFloor - 16, zFloor)) {
-        renderNewChunk(xFloor - 16, zFloor, shaderProgram);
+        renderNewChunk(xFloor - 16, zFloor);
     }
     if (!hasChunkAt(xFloor, zFloor + 16)) {
-        renderNewChunk(xFloor, zFloor + 16, shaderProgram);
+        renderNewChunk(xFloor, zFloor + 16);
     }
     if (!hasChunkAt(xFloor, zFloor - 16)) {
-        renderNewChunk(xFloor, zFloor - 16, shaderProgram);
+        renderNewChunk(xFloor, zFloor - 16);
     }
-
-    /* for (Direction d: dir) {
-        switch (d) {
-        case XPOS:
-            if (!hasChunkAt(pPos.x + 16, pPos.z)) {
-                renderNewChunk(pPos.x + 16, pPos.z, shaderProgram);
-            }
-        case XNEG:
-            if (!hasChunkAt(pPos.x - 16, pPos.z)) {
-                renderNewChunk(pPos.x - 16, pPos.z, shaderProgram);
-            }
-        case ZPOS:
-            if (!hasChunkAt(pPos.x, pPos.z + 16)) {
-                renderNewChunk(pPos.x, pPos.z + 16, shaderProgram);
-            }
-        case ZNEG:
-            if (!hasChunkAt(pPos.x, pPos.z - 16)) {
-                renderNewChunk(pPos.x, pPos.z - 16, shaderProgram);
-            }
-        default:
-            break;
-        }
-    } */
 }
-
-
-
-
-
 
 glm::vec2 random2( glm::vec2 p ) {
     return glm::normalize(2.f * glm::fract(  glm::sin(  glm::vec2(  glm::dot(p,glm::vec2(127.1,311.7)),  glm::dot(p,glm::vec2(269.5,183.3)) ))*43758.5453f) - 1.f);
@@ -222,17 +189,12 @@ float surflet(glm::vec2 P, glm::vec2 gridPoint)
 
     // Get the random vector for the grid point
     glm::vec2 gradient = random2(gridPoint);
-    // //std::cout << "gradient: " << gradient[0] << "," << gradient[1] << std::endl;
 
     // Get the vector from the grid point to P
     glm::vec2 diff = P - gridPoint;
-    // //std::cout << "Diff: " << diff[0] << "," << diff[1] << std::endl;
 
     // Get the value of our height field by dotting grid->P with our gradient
     float height = glm::dot(diff, gradient);
-    // //std::cout << "Height(surflet): " << height << std::endl;
-    // //std::cout << "tX,tY" << tX << "," << tY << std::endl;
-
 
     // Scale our height field (i.e. reduce it) by our polynomial falloff function
     float result = height * tX * tY;
@@ -251,8 +213,6 @@ float PerlinNoise(glm::vec2 uv)
 
     return surflet(uv, uvXLYL) + surflet(uv, uvXHYL) + surflet(uv, uvXHYH) + surflet(uv, uvXLYH);
 }
-
-
 
 float WorleyNoise(glm::vec2 uv) {
     uv *= 100.0; // Now the space is 10x10 instead of 1x1. Change this to any number you want.
@@ -309,64 +269,26 @@ float fbm(glm::vec2 xz) {
     return total;
 }
 
-
-// float PerlinNoise(glm::vec2 xz) {
-//     float surfletSum = 0.f;
-//     // Iterate over the four integer corners surrounding uv
-//     for(int dx = 0; dx <= 1; ++dx) {
-//         for(int dy = 0; dy <= 1; ++dy) {
-//             surfletSum += surflet(xz, glm::floor(xz) + glm::vec2(dx, dy));
-//         }
-//     }
-//     return surfletSum;
-// }
-
 bool isBlockStone(int x, int y, int z,float denom){
-    // float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
-    // float h = WorleyNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
     float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
     float scalar = 100.f;
     float amp = 0.5;
-    // for(int i = 0; i < 4; ++i){
-    //     float h1 = fbm(glm::vec2(float(x),float(z))); // In Range 0 to 1
-    //     h1 = 0.5 * (h1 + 1.0);
-    //     h += h1 * amp;
-    // }
-
-    // h = glm::smoothstep(0.5f,0.9f,h);
-
-    // //std::cout << "H(Worley): " << h << std::endl;
 
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
-    // //std::cout << "yLimit: " << h << std::endl;
 
     return (y <= yLimit);
 }
 
 float returnBlockStone(int x, int z,float denom){
-    // float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
-    // float h = WorleyNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
     float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
     float scalar = 100.f;
     float amp = 0.5;
-    // for(int i = 0; i < 4; ++i){
-    //     float h1 = fbm(glm::vec2(float(x),float(z))); // In Range 0 to 1
-    //     h1 = 0.5 * (h1 + 1.0);
-    //     h += h1 * amp;
-    // }
-
-    // h = glm::smoothstep(0.5f,0.9f,h);
-
-    // //std::cout << "H(Worley): " << h << std::endl;
-
-    // h = (glm::smoothstep(0.5f,0.6f,h) * 0.9f + (0.1f*h));
 
     float hScaled = h * scalar;
-    float bottomOffset = 128.f; //
+    float bottomOffset = 128.f;
     float yLimit = hScaled + bottomOffset;
-    // //std::cout << "yLimit: " << h << std::endl;
 
     return yLimit;
 }
@@ -379,12 +301,9 @@ bool isBlockDirt(int x, int y, int z,float denom){
     float scalar = 20.f;
     float amp = 0.5;
 
-    // //std::cout << "H(Worley): " << h << std::endl;
-
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
-    // //std::cout << "yLimit: " << h << std::endl;
 
     return (y <= yLimit);
 }
@@ -395,12 +314,9 @@ float returnBlockDirt(int x, int z,float denom){
     float scalar = 20.f;
     float amp = 0.5;
 
-    // //std::cout << "H(Worley): " << h << std::endl;
-
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
-    // //std::cout << "yLimit: " << h << std::endl;
 
     return yLimit;
 }
@@ -435,23 +351,15 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             t = glm::smoothstep(0.5f,0.6f,t);
             float adjustH = glm::mix(grassH,mountainH,t);
             adjustH = glm::floor(adjustH);
-            // //std::cout << "T(Biome): " << t << std::endl;
             for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
 
-
                 int currY = blockY;
-                // //std::cout << "AdjustH: " << adjustH << std::endl;
+
                 //Work with the current values
                 if(currY >= 0 && currY <= 128){ //STONE 0 - 128
                     setGlobalBlockAt(currX, currY, currZ, STONE);
                 } else if(currY> 128 && currY<=255) { //Parse other Block Types
-                    // //std::cout << "Before currY: " << currY << std::endl;
-
-                    // //std::cout << "After currY: " << currY << std::endl;
-                    // currY*=adjustH;
-                    // currY = adjustH;
                     if(t > 0.5 ) {
-                        // isBlockStone(currX,currY,currZ,30)
                         if(currY <= adjustH) { //STONE
                             if(currY > 200) {
                                 setGlobalBlockAt(currX, currY, currZ, SNOW);
@@ -463,8 +371,6 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                             setGlobalBlockAt(currX, currY, currZ, WATER);
                         }
                     } else if(t <= 0.5) {
-                        //isBlockDirt(currX,currY,currZ,30)
-                        // //std::cout << "Compare:" << currY << ", " << grassH << std::endl;
                         if(currY == adjustH) {
                             if(currY <138) {
                                 setGlobalBlockAt(currX, currY, currZ, DIRT);
@@ -500,42 +406,9 @@ void Terrain::CreateTestScene()
     // the "generated terrain zone" at (0,0)
     // now exists.
     m_generatedTerrain.insert(toKey(0, 0));
-
-    // Create the basic terrain floor
-    /* for(int x = 0; x < 64; ++x) {
-        for(int z = 0; z < 64; ++z) {
-            if((x + z) % 2 == 0) {
-                setGlobalBlockAt(x, 128, z, STONE);
-            }
-            else {
-                setGlobalBlockAt(x, 128, z, DIRT);
-            }
-        }
-    }
-    // Add "walls" for collision testing
-    for(int x = 0; x < 64; ++x) {
-        setGlobalBlockAt(x, 129, 16, GRASS);
-        setGlobalBlockAt(x, 130, 16, GRASS);
-        setGlobalBlockAt(x, 129, 48, GRASS);
-        setGlobalBlockAt(16, 130, x, GRASS);
-    }
-    // Add a central column
-    for(int y = 129; y < 140; ++y) {
-        setGlobalBlockAt(32, y, 32, GRASS);
-    } */
 }
 
-void Terrain::renderNewChunk(int x, int z, ShaderProgram *shaderProgram) {
+void Terrain::renderNewChunk(int x, int z) {
     Chunk* c = instantiateChunkAt(x, z);
-    // //std::cout << "X: " << x << " Z: " << z << std::endl;
-    // for testing
-    /* for (int dx = 0; dx < 16; ++dx) {
-        for (int dz = 0; dz < 16; ++dz) {
-            setGlobalBlockAt(x + dx, 129, z + dz, WATER);
-        }
-    } */
     c->createVBOdata();
-    // breaks on draw interleaved call when moving?
-    // don't draw here, draw should take in a player radius
-    // shaderProgram->drawInterleaved(*c);
 }

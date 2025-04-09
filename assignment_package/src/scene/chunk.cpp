@@ -87,12 +87,9 @@ void Chunk::createVBOdata() {
                                     idx.push_back(minVerts + i + 1);
                                     idx.push_back(minVerts + i + 2);
                                 }
-
-                                minVerts = posCol.size() / 3;
-
-                            }
-
+                                minVerts += 4;
                         }
+
                     }
                 }
             }
@@ -102,19 +99,15 @@ void Chunk::createVBOdata() {
     buffer(posCol, idx);
 }
 
-void Chunk::checkFace(int x, int y, int z, int dx, int dy, int dz, int nonZero) {
-
-}
-
 // make sure that neighbors are not out of bounds
-bool Chunk::border(int x, int y, int z, int dx, int dy, int dz) {
+bool Chunk::border(int x, int y, int z, int dx, int dy, int dz) const {
     return (x + dx < 16 && x + dx >= 0
             && y + dy < 256 && y + dy >= 0
             && z + dz < 16 && z + dz >= 0);
 }
 
 // just for testing, hardcoding
-glm::vec3 Chunk::getColor(BlockType b) {
+glm::vec3 Chunk::getColor(BlockType b) const {
     switch(b) {
     case GRASS:
         return glm::vec3(95.f, 159.f, 53.f) / 255.f;
@@ -137,7 +130,7 @@ glm::vec3 Chunk::getColor(BlockType b) {
     }
 }
 
-void Chunk::buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx) {
+void Chunk::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx) {
 
     // indices
     generateBuffer(INDEX);
@@ -150,16 +143,4 @@ void Chunk::buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx) {
     generateBuffer(INTERLEAVED);
     bindBuffer(INTERLEAVED);
     mp_context->glBufferData(GL_ARRAY_BUFFER, posCol.size() * sizeof(glm::vec4), posCol.data(), GL_STATIC_DRAW);
-}
-
-/* void Chunk::makeNeighbors() {
-    for (const auto& neighbor: m_neighbors) {
-        if (neighbor.second == nullptr) {
-
-        }
-    }
-} */
-
-std::unordered_map<Direction, Chunk*, EnumHash> Chunk::getNeighbors() {
-    return m_neighbors;
 }
