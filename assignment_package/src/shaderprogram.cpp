@@ -110,7 +110,7 @@ void ShaderProgram::setUnifMat4(std::string name, const glm::mat4 &m) {
         }
     }
     catch(std::out_of_range &e) {
-        std::cout << "Error: could not find shader variable with name " << name << std::endl;
+        //std::cout << "Error: could not find shader variable with name " << name << std::endl;
     }
 }
 void ShaderProgram::setUnifVec2(std::string name, const glm::vec2 &v) {
@@ -122,7 +122,7 @@ void ShaderProgram::setUnifVec2(std::string name, const glm::vec2 &v) {
         }
     }
     catch(std::out_of_range &e) {
-        std::cout << "Error: could not find shader variable with name " << name << std::endl;
+        //std::cout << "Error: could not find shader variable with name " << name << std::endl;
     }
 }
 void ShaderProgram::setUnifVec3(std::string name, const glm::vec3 &v) {
@@ -134,7 +134,7 @@ void ShaderProgram::setUnifVec3(std::string name, const glm::vec3 &v) {
         }
     }
     catch(std::out_of_range &e) {
-        std::cout << "Error: could not find shader variable with name " << name << std::endl;
+        //std::cout << "Error: could not find shader variable with name " << name << std::endl;
     }
 }
 void ShaderProgram::setUnifVec4(std::string name, const glm::vec4 &v) {
@@ -146,7 +146,7 @@ void ShaderProgram::setUnifVec4(std::string name, const glm::vec4 &v) {
         }
     }
     catch(std::out_of_range &e) {
-        std::cout << "Error: could not find shader variable with name " << name << std::endl;
+        //std::cout << "Error: could not find shader variable with name " << name << std::endl;
     }
 }
 void ShaderProgram::setUnifFloat(std::string name, float f) {
@@ -158,7 +158,7 @@ void ShaderProgram::setUnifFloat(std::string name, float f) {
         }
     }
     catch(std::out_of_range &e) {
-        std::cout << "Error: could not find shader variable with name " << name << std::endl;
+        //std::cout << "Error: could not find shader variable with name " << name << std::endl;
     }
 }
 void ShaderProgram::setUnifInt(std::string name, int i) {
@@ -170,7 +170,7 @@ void ShaderProgram::setUnifInt(std::string name, int i) {
         }
     }
     catch(std::out_of_range &e) {
-        std::cout << "Error: could not find shader variable with name " << name << std::endl;
+        //std::cout << "Error: could not find shader variable with name " << name << std::endl;
     }
 }
 void ShaderProgram::setUnifArrayInt(std::string name, int offset, int i) {
@@ -182,7 +182,7 @@ void ShaderProgram::setUnifArrayInt(std::string name, int offset, int i) {
         }
     }
     catch(std::out_of_range &e) {
-        std::cout << "Error: could not find shader variable with name " << name << std::endl;
+        //std::cout << "Error: could not find shader variable with name " << name << std::endl;
     }
 }
 
@@ -255,7 +255,7 @@ void ShaderProgram::drawInterleaved(Drawable &d) {
     // Bind the index buffer and then draw shapes from it.
     // This invokes the shader program, which accesses the vertex buffers.
     d.bindBuffer(INDEX);
-    // std::cout << "index count: " << d.elemCount(INDEX) << std::endl;
+    // //std::cout << "index count: " << d.elemCount(INDEX) << std::endl;
     if (d.elemCount(INDEX) > 0) {
         context->glDrawElements(d.drawMode(), d.elemCount(INDEX), GL_UNSIGNED_INT, 0);
     }

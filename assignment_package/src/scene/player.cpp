@@ -244,8 +244,7 @@ bool Player::gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrai
             }
         }
         if(interfaceAxis == -1) {
-            std::cout << "ERROR: interfaceAxis = -1, rayDirection: "
-                      << rayDirection.x << ", " << rayDirection.y << ", " << rayDirection.z << std::endl;
+            //std::cout << "ERROR: interfaceAxis = -1, rayDirection: "<< rayDirection.x << ", " << rayDirection.y << ", " << rayDirection.z << std::endl;
             throw std::out_of_range("interfaceAxis was -1 after the for loop in gridMarch!");
         }
         curr_t += min_t; // min_t is declared in slide 7 algorithm
@@ -257,19 +256,19 @@ bool Player::gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrai
         // If currCell contains something other than EMPTY, return
         // curr_t
         if (!terrain.hasChunkAt(currCell.x, currCell.z)) {
-            // std::cout << "Out of bounds! No chunk at (" << currCell.x << ", " << currCell.y << ", " << currCell.z << ")\n";
+            // //std::cout << "Out of bounds! No chunk at (" << currCell.x << ", " << currCell.y << ", " << currCell.z << ")\n";
             return false; // Prevents crash
         }
         BlockType cellType = terrain.getGlobalBlockAt(currCell.x, currCell.y, currCell.z);
         if(cellType != EMPTY) {
             *out_blockHit = currCell;
-            // std::cout << "HERE out_blockHit " << out_blockHit->x << " " << out_blockHit->y << " " << out_blockHit->z << "\n";
+            // //std::cout << "HERE out_blockHit " << out_blockHit->x << " " << out_blockHit->y << " " << out_blockHit->z << "\n";
             *out_dist = glm::min(maxLen, curr_t);
             return true;
         }
     }
     *out_dist = glm::min(maxLen, curr_t);
-    std::cout << *out_dist <<"\n";
+    //std::cout << *out_dist <<"\n";
     return false;
 }
 

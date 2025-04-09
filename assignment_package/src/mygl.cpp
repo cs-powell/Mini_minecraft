@@ -153,7 +153,7 @@ void MyGL::renderTerrain() {
     int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
     int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
     // Can change player radius
-    int playerRadius = 16;
+    int playerRadius = 64;
 
     // Clamping boundaries so we don't crash?
     // m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 64), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 64), &m_progLambert);
@@ -255,9 +255,9 @@ void MyGL::mouseMoveEvent(QMouseEvent *e) {
 
 void MyGL::mousePressEvent(QMouseEvent *e) {
     glm::vec3 rayOrigin = m_player.mcr_camera.mcr_position;
-    std::cout << "ray origin: " << rayOrigin.x << " " << rayOrigin.y << " " << rayOrigin.z << "\n";
+    //std::cout << "ray origin: " << rayOrigin.x << " " << rayOrigin.y << " " << rayOrigin.z << "\n";
     glm::vec3 rayDirection = m_player.mcr_camera.getForward();
-    std::cout << "ray direction" << rayDirection.x << " " << rayDirection.y << " " << rayDirection.z << "\n";
+    //std::cout << "ray direction" << rayDirection.x << " " << rayDirection.y << " " << rayDirection.z << "\n";
     glm::vec3 out_blockHit;
     float maxDistance = 3.f;
     float out_dist;
@@ -265,10 +265,10 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
 
         bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit);
         // if (!hit) {
-        //     std::cout <<"True \n";
+        //     //std::cout <<"True \n";
         // }
         if (hit && out_dist <= maxDistance) {
-            std::cout << "delete block\n";
+            //std::cout << "delete block\n";
             m_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
 
         }
@@ -279,7 +279,7 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
             glm::vec3 placementPos = out_blockHit + glm::normalize(rayDirection) * 0.01f; // Go slightly forward from face
             placementPos = glm::floor(placementPos); // Snap to grid
             m_terrain.setGlobalBlockAt(placementPos.x, placementPos.y, placementPos.z, DIRT);
-            std::cout << "place block\n";
+            //std::cout << "place block\n";
         }
 
     }
