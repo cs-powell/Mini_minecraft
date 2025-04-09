@@ -17,8 +17,9 @@ Difficulties I encountered included the placement of the blocks in a chunk (glob
 
 ## Efficient Chunking -- Trini Feng 
 ### Explanation
+I implemented efficient terrain rendering through chunking. I did this by implementing methods in the Chunk class that would create and buffer its VBO data, checking each block to draw faces that were on the intersection of an empty and filled block (two filled blocks next to each other would not be seen, so they were not drawn). For this method, to efficiently check the neighbors of each block, I created a struct of each cardinal direction we were checking (a total of 6) and vertex position data constructed from these directions. I then iterated over this struct. For each neighbor, if the block was either on the border of the chunk or had a neighbor that was empty, I would push data onto the interleaved vertex data buffer and the index buffer. After finishing this process for each block in the chunk, I buffered the data in. From there, I made a new method in the ShaderProgram to draw from an interleaved VBO and refactored code in Terrain to draw by chunks rather than by each block. I also decided to draw the blocks with a Lambert shader because these were not instanced drawable objects and I preferred to have the Lambertian shading for the blocks.
 ### Difficulties
-
+The most difficult part was refactoring Terrain to make it suitable for drawing by chunks rather than the instanced blocks that we started with. I wasn't sure what variables would still be necessary to use in Terrain, such as the boolean variable that tracked if VBOs needed to be updated, which caused the rendering not to draw if kept. I also struggled with understanding indices for triangulation and how an interleaved VBO would be parsed.
 
 ## Game Engine Tick Function and Player Physics -- Zach Rentala 
 ### Explanation
