@@ -61,14 +61,16 @@ void MyGL::initializeGL()
     m_progFlat.create(":/glsl/flat.vert.glsl", ":/glsl/flat.frag.glsl");
     m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
 
+    m_progLambert.setUnifMat4("u_Model", glm::mat4());
+    m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
+    m_progLambert.setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
+
 
     // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
     // using multiple VAOs, we can just bind one once.
     glBindVertexArray(vao);
 
     m_terrain.CreateTestScene();
-
-    m_prevTime = QDateTime::currentMSecsSinceEpoch();
 }
 
 
@@ -103,7 +105,6 @@ void MyGL::tick() {
     m_player.tick(getDT(), m_inputs);
     m_prevTime = QDateTime::currentMSecsSinceEpoch();
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
-    // std::cout << m_player.mcr_position.x << " " << m_player.mcr_position.y << " " << m_player.mcr_position.z << std::endl;
 }
 
 void MyGL::sendPlayerDataToGUI() const {
@@ -132,10 +133,6 @@ void MyGL::paintGL() {
     m_progFlat.setUnifMat4("u_ViewProj", viewproj);
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
 
-    m_progLambert.setUnifMat4("u_Model", glm::mat4());
-    m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
-    m_progLambert.setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
-
     renderTerrain();
 
     glDisable(GL_DEPTH_TEST);
@@ -157,8 +154,8 @@ void MyGL::renderTerrain() {
     int playerRadius = 64;
 
     // Clamping boundaries so we don't crash?
-    m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 64), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 64), &m_progLambert);
-    // m_terrain.draw(0, 64, 0, 64, &m_progLambert);
+    // m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 64), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 64), &m_progLambert);
+    m_terrain.draw(0, 64, 0, 64, &m_progLambert);
 }
 
 

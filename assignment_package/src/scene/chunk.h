@@ -99,9 +99,9 @@ private:
     std::unordered_map<Direction, Chunk*, EnumHash> m_neighbors;
 
     void checkFace(int x, int y, int z, int dx, int dy, int dz, int nonZero);
-    bool boundChecking(int x, int y, int z, int dx, int dy, int dz);
+    bool border(int x, int y, int z, int dx, int dy, int dz);
     glm::vec3 getColor(BlockType b);
-    void buffer(std::vector<glm::vec4> posCol, std::vector<GLuint> idx);
+    void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
 
 public:
     Chunk(int x, int z, OpenGLContext* context);

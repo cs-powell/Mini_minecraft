@@ -73,28 +73,9 @@ void Chunk::createVBOdata() {
                         int dz = blockNeighbor.direction.z;
 
                         glm::vec3 col = getColor(b);
-                        // might not need bound checking, but just in case
-                        if (boundChecking(x, y, z, dx, dy, dz)) {
-                            if (this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
+                        // checks if block is on border of chunk or block is empty
+                        if (!border(x, y, z, dx, dy, dz) || this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
 
-                                for (int i = 0; i < 4; i++) {
-                                    posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
-                                    posCol.push_back(glm::vec4(col, 1.f));
-                                    posCol.push_back(blockNeighbor.nor);
-                                }
-
-                                // index of positions after parsed from interleaved
-                                for (int i = 0; i < 2; i++) {
-                                    idx.push_back(minVerts);
-                                    idx.push_back(minVerts + i + 1);
-                                    idx.push_back(minVerts + i + 2);
-                                }
-
-                                minVerts = posCol.size() / 3;
-
-                            }
-
-                        } /* else {
                             for (int i = 0; i < 4; i++) {
                                 posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
                                 posCol.push_back(glm::vec4(col, 1.f));
@@ -109,8 +90,7 @@ void Chunk::createVBOdata() {
                             }
 
                             minVerts = posCol.size() / 3;
-                        } */
-
+                        }
                     }
                 }
             }
@@ -125,7 +105,7 @@ void Chunk::checkFace(int x, int y, int z, int dx, int dy, int dz, int nonZero) 
 }
 
 // make sure that neighbors are not out of bounds
-bool Chunk::boundChecking(int x, int y, int z, int dx, int dy, int dz) {
+bool Chunk::border(int x, int y, int z, int dx, int dy, int dz) {
     return (x + dx < 16 && x + dx >= 0
             && y + dy < 256 && y + dy >= 0
             && z + dz < 16 && z + dz >= 0);
@@ -155,7 +135,7 @@ glm::vec3 Chunk::getColor(BlockType b) {
     }
 }
 
-void Chunk::buffer(std::vector<glm::vec4> posCol, std::vector<GLuint> idx) {
+void Chunk::buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx) {
 
     // indices
     generateBuffer(INDEX);
