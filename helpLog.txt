@@ -4,3 +4,10 @@ files changed:
 -chunk.h
 
 2025-04-06 6:30pm: Enhanced for loop on unordered map https://stackoverflow.com/questions/6963894/how-to-use-range-based-for-loop-with-stdmap
+
+2025-04-08: Git Help for branches:
+https://stackoverflow.com/questions/1783405/how-to-check-out-a-remote-git-branch
+https://stackoverflow.com/questions/30471557/git-push-master-fatal-you-are-not-currently-on-a-branch
+https://stackoverflow.com/questions/42860234/how-to-undo-a-merge-in-github
+https://stackoverflow.com/questions/24852116/what-exactly-is-a-merge-conflict
+https://stackoverflow.com/questions/32222402/is-there-a-way-to-see-merge-conflict-on-github-by-comparing-branches
