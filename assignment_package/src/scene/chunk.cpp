@@ -94,7 +94,7 @@ void Chunk::createVBOdata() {
 
                             }
 
-                        } /* else {
+                        } /*else {
                             for (int i = 0; i < 4; i++) {
                                 posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
                                 posCol.push_back(glm::vec4(col, 1.f));
@@ -109,8 +109,7 @@ void Chunk::createVBOdata() {
                             }
 
                             minVerts = posCol.size() / 3;
-                        } */
-
+                        }*/
                     }
                 }
             }

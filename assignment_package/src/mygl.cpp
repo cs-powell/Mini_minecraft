@@ -68,7 +68,13 @@ void MyGL::initializeGL()
 
     m_terrain.CreateTestScene();
 
+    m_progLambert.setUnifMat4("u_Model", glm::mat4());
+    m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
+    m_progLambert.setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
+
     m_prevTime = QDateTime::currentMSecsSinceEpoch();
+
+
 }
 
 
@@ -132,10 +138,6 @@ void MyGL::paintGL() {
     m_progFlat.setUnifMat4("u_ViewProj", viewproj);
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
 
-    m_progLambert.setUnifMat4("u_Model", glm::mat4());
-    m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
-    m_progLambert.setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
-
     renderTerrain();
 
     glDisable(GL_DEPTH_TEST);
@@ -154,7 +156,7 @@ void MyGL::renderTerrain() {
     int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
     int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
     // Can change player radius
-    int playerRadius = 64;
+    int playerRadius = 16;
 
     // Clamping boundaries so we don't crash?
     m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 64), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 64), &m_progLambert);
