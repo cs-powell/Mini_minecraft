@@ -164,7 +164,7 @@ void Terrain::addNewChunk(glm::vec3 pPos, ShaderProgram *shaderProgram) {
     // const auto& c = getChunkAt(pPos.x, pPos.z);
     // std::array<Direction, 4> dir = {XPOS, XNEG, ZPOS, ZNEG};
 
-    std::cout << "Xfloor: " << xFloor << " Zfloor: " << zFloor << std::endl;
+    // std::cout << "Xfloor: " << xFloor << " Zfloor: " << zFloor << std::endl;
 
     if (!hasChunkAt(xFloor + 16, zFloor)) {
         renderNewChunk(xFloor + 16, zFloor, shaderProgram);
@@ -527,13 +527,13 @@ void Terrain::CreateTestScene()
 
 void Terrain::renderNewChunk(int x, int z, ShaderProgram *shaderProgram) {
     Chunk* c = instantiateChunkAt(x, z);
-    std::cout << "X: " << x << " Z: " << z << std::endl;
+    // std::cout << "X: " << x << " Z: " << z << std::endl;
     // for testing
-    for (int dx = 0; dx < 16; ++dx) {
+    /* for (int dx = 0; dx < 16; ++dx) {
         for (int dz = 0; dz < 16; ++dz) {
             setGlobalBlockAt(x + dx, 129, z + dz, WATER);
         }
-    }
+    } */
     c->createVBOdata();
     // breaks on draw interleaved call when moving?
     // don't draw here, draw should take in a player radius

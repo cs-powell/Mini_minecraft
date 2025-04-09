@@ -11,6 +11,9 @@ private:
     float m_near_clip;  // Near clip plane distance
     float m_far_clip;  // Far clip plane distance
     float m_aspect;    // Aspect ratio
+    float m_sensitivity;
+    float m_pitch;
+    float m_yaw;
 
 public:
     Camera(glm::vec3 pos);
@@ -18,7 +21,19 @@ public:
     Camera(const Camera &c);
     void setWidthHeight(unsigned int w, unsigned int h);
 
+    glm::vec2 processMouseMovement(InputBundle &input);
+
+    void changeSensitivity(float sensitivity);
     void tick(float dT, InputBundle &input) override;
 
+    float normalizeX(float x);
+    float normalizeY(float y);
+
     glm::mat4 getViewProj() const;
+
+    void setFOV(float fov);
+
+    glm::vec3 getForward() const;
+
+    void rotateOnUpGlobal(float degrees) override;
 };
