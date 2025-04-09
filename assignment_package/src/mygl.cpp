@@ -4,13 +4,14 @@
 #include <iostream>
 #include <QApplication>
 #include <QKeyEvent>
+#include <QDateTime>
 
 
 MyGL::MyGL(QWidget *parent)
     : OpenGLContext(parent),
-      m_worldAxes(this),
-      m_progLambert(this), m_progFlat(this), m_progInstanced(this),
-      m_terrain(this), m_player(glm::vec3(48.f, 129.f, 48.f), m_terrain)
+    m_worldAxes(this),
+    m_progLambert(this), m_progFlat(this), m_progInstanced(this),
+    m_terrain(this), m_player(glm::vec3(48.f, 150.f, 48.f), m_terrain)
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -56,16 +57,22 @@ void MyGL::initializeGL()
 
     // Create and set up the diffuse shader
     m_progLambert.create(":/glsl/lambert.vert.glsl", ":/glsl/lambert.frag.glsl");
+
     // Create and set up the flat lighting shader
     m_progFlat.create(":/glsl/flat.vert.glsl", ":/glsl/flat.frag.glsl");
     m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
-
 
     // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
     // using multiple VAOs, we can just bind one once.
     glBindVertexArray(vao);
 
     m_terrain.CreateTestScene();
+
+    m_progLambert.setUnifMat4("u_Model", glm::mat4());
+    m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
+    m_progLambert.setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
+
+    m_prevTime = QDateTime::currentMSecsSinceEpoch();
 }
 
 
@@ -84,13 +91,20 @@ void MyGL::resizeGL(int w, int h) {
     printGLErrorLog();
 }
 
-
+float MyGL::getDT() {
+    qint64 currTime = QDateTime::currentMSecsSinceEpoch();
+    float dT = (currTime - m_prevTime);  // Convert milliseconds to seconds
+    m_prevTime = currTime;  // Update previous time for next frame
+    return dT;
+}
 // MyGL's constructor links tick() to a timer that fires 60 times per second.
 // We're treating MyGL as our game engine class, so we're going to perform
 // all per-frame actions here, such as performing physics updates on all
 // entities in the scene.
 void MyGL::tick() {
+    m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
+    m_player.tick(getDT(), m_inputs);
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
 }
 
@@ -130,7 +144,17 @@ void MyGL::paintGL() {
 // terrain that surround the player (refer to Terrain::m_generatedTerrain
 // for more info)
 void MyGL::renderTerrain() {
-    m_terrain.draw(0, 64, 0, 64, &m_progInstanced);
+
+    // Changed to lambert because not using instanced drawable
+    // Want to use player radius
+    int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
+    int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
+    // Can change player radius
+    int playerRadius = 32;
+
+    // Clamping boundaries so we don't crash?
+    m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 256), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 256), &m_progLambert);
+    // m_terrain.draw(0, 64, 0, 64, &m_progLambert);
 }
 
 
@@ -147,36 +171,114 @@ void MyGL::keyPressEvent(QKeyEvent *e) {
     if (e->key() == Qt::Key_Escape) {
         QApplication::quit();
     } else if (e->key() == Qt::Key_Right) {
+        m_inputs.rightPressed = true;
         m_player.rotateOnUpGlobal(-amount);
     } else if (e->key() == Qt::Key_Left) {
+        m_inputs.leftPressed = true;
         m_player.rotateOnUpGlobal(amount);
     } else if (e->key() == Qt::Key_Up) {
+        m_inputs.upPressed = true;
         m_player.rotateOnRightLocal(-amount);
     } else if (e->key() == Qt::Key_Down) {
+        m_inputs.downPressed = true;
         m_player.rotateOnRightLocal(amount);
+
     } else if (e->key() == Qt::Key_W) {
-        m_player.moveForwardLocal(amount);
+        // m_player.moveForwardLocal(amount);
+        m_inputs.wPressed = true;
     } else if (e->key() == Qt::Key_S) {
-        m_player.moveForwardLocal(-amount);
+        // m_player.moveForwardLocal(-amount);
+        m_inputs.sPressed = true;
     } else if (e->key() == Qt::Key_D) {
-        m_player.moveRightLocal(amount);
+        // m_player.moveRightLocal(amount);
+        m_inputs.dPressed = true;
     } else if (e->key() == Qt::Key_A) {
-        m_player.moveRightLocal(-amount);
+        // m_player.moveRightLocal(-amount);
+        m_inputs.aPressed = true;
     } else if (e->key() == Qt::Key_Q) {
-        m_player.moveUpGlobal(-amount);
+        // m_player.moveUpGlobal(-amount);
+        m_inputs.qPressed = true;
     } else if (e->key() == Qt::Key_E) {
-        m_player.moveUpGlobal(amount);
+        // m_player.moveUpGlobal(amount);
+        m_inputs.ePressed = true;
+    } else if (e->key() == Qt::Key_Space) {
+        m_inputs.spacePressed = true;
+    } else if(e->key() == Qt::Key_Z) {
+        m_inputs.zPressed = true;
+    } else if (e->key() == Qt::Key_F) {
+        m_player.toggleFlight();
     }
 }
 
 void MyGL::keyReleaseEvent(QKeyEvent *e) {
-    ;
+    if (e->key() == Qt::Key_Escape) {
+        QApplication::quit();
+    } else if (e->key() == Qt::Key_Right) {
+        m_inputs.rightPressed = false;
+    } else if (e->key() == Qt::Key_Left) {
+        m_inputs.leftPressed = false;
+    } else if (e->key() == Qt::Key_Up) {
+        m_inputs.upPressed = false;
+    } else if (e->key() == Qt::Key_Down) {
+        m_inputs.downPressed = false;
+    } else if (e->key() == Qt::Key_W) {
+        m_inputs.wPressed = false;
+    } else if (e->key() == Qt::Key_S) {
+        m_inputs.sPressed = false;
+    } else if (e->key() == Qt::Key_D) {
+        m_inputs.dPressed = false;
+    } else if (e->key() == Qt::Key_A) {
+        m_inputs.aPressed = false;
+    } else if (e->key() == Qt::Key_Q) {
+        m_inputs.qPressed = false;
+    } else if (e->key() == Qt::Key_E) {
+        m_inputs.ePressed = false;
+    } else if (e->key() == Qt::Key_Space){
+        m_inputs.spacePressed = false;
+    } else if(e->key() == Qt::Key_Z) {
+        m_inputs.zPressed = false;
+    }
 }
 
 void MyGL::mouseMoveEvent(QMouseEvent *e) {
-    // TODO
+    m_inputs.mouseX = e->pos().x();
+    m_inputs.mouseY = e->pos().y();
+    moveMouseToCenter();
 }
 
 void MyGL::mousePressEvent(QMouseEvent *e) {
-    // TODO
+    glm::vec3 rayOrigin = m_player.mcr_camera.mcr_position;
+    //std::cout << "ray origin: " << rayOrigin.x << " " << rayOrigin.y << " " << rayOrigin.z << "\n";
+    glm::vec3 rayDirection = m_player.mcr_camera.getForward();
+    //std::cout << "ray direction" << rayDirection.x << " " << rayDirection.y << " " << rayDirection.z << "\n";
+    glm::vec3 out_blockHit;
+    float maxDistance = 3.f;
+    float out_dist;
+    if (e->buttons() & Qt::LeftButton ) {
+        glm::ivec3 faceNormal(0);
+
+        bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
+        // if (!hit) {
+        //     //std::cout <<"True \n";
+        // }
+        std::cout << hit << std::endl;
+        if (hit && out_dist <= maxDistance) {
+            std::cout << "delete block\n";
+            m_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
+
+        }
+    }
+    if (e->buttons() == Qt::RightButton) {
+        glm::ivec3 faceNormal(0);
+        bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
+        std::cout << "PLACE: " << hit << std::endl;
+        if (hit && out_dist <= maxDistance) {
+
+            glm::vec3 placementPos = out_blockHit + glm::vec3(faceNormal); // Go slightly forward from face
+            placementPos = glm::ceil(placementPos); // Snap to grid
+            m_terrain.setGlobalBlockAt(placementPos.x, placementPos.y, placementPos.z, DIRT);
+            std::cout << "place block\n";
+        }
+
+    }
 }

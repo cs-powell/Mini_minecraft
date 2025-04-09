@@ -50,12 +50,10 @@ private:
     // for every non-EMPTY block within its Chunks. This is horribly
     // inefficient, and will cause your game to run very slowly until
     // milestone 1's Chunk VBO setup is completed.
-    Cube m_geomCube;
 
     // Set this to "true" whenever you modify the blocks
     // in your terrain. NOT NEEDED ONCE MILESTONE 1's CHUNKING
     // IS IMPLEMENTED.
-    bool m_chunkVBOsNeedUpdating;
 
     OpenGLContext* mp_context;
 
@@ -93,4 +91,10 @@ public:
     // Initializes the Chunks that store the 64 x 256 x 64 block scene you
     // see when the base code is run.
     void CreateTestScene();
+
+    void addNewChunk(float x, float z);
+    void renderNewChunk(int x, int z);
+
+
+void populateChunk(int x, int z);
 };

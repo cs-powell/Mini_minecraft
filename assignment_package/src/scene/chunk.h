@@ -4,7 +4,7 @@
 #include <array>
 #include <unordered_map>
 #include <cstddef>
-
+#include "drawable.h"
 
 //using namespace std;
 
@@ -14,7 +14,7 @@
 // block types, but in the scope of this project we'll never get anywhere near that many.
 enum BlockType : unsigned char
 {
-    EMPTY, GRASS, DIRT, STONE, WATER
+    EMPTY, GRASS, DIRT, STONE, WATER, SNOW
 };
 
 // The six cardinal directions in 3D space
@@ -32,6 +32,51 @@ struct EnumHash {
     }
 };
 
+struct BlockNeighbor {
+    glm::ivec3 direction;
+    std::array<glm::vec4, 4> faceData;
+    glm::vec4 nor;
+
+    BlockNeighbor(glm::ivec3 d)
+        : direction(d)
+    {
+        // lower left is x = z = 0
+        if (direction.x != 0) { // change in x
+            faceData = {glm::vec4(direction, 1.f), glm::vec4(direction + glm::ivec3(0, 0, 1), 1.f),
+                        glm::vec4(direction + glm::ivec3(0, 1, 1), 1.f), glm::vec4(direction + glm::ivec3(0, 1, 0), 1.f)};
+        }
+        if (direction.y != 0) {
+            faceData = {glm::vec4(direction + glm::ivec3(0, 0, 1), 1.f), glm::vec4(direction, 1.f),
+                        glm::vec4(direction + glm::ivec3(1, 0, 0), 1.f), glm::vec4(direction + glm::ivec3(1, 0, 1), 1.f)};
+        }
+        if (direction.z != 0) {
+            faceData = {glm::vec4(direction, 1.f), glm::vec4(direction + glm::ivec3(1, 0, 0), 1.f),
+                        glm::vec4(direction + glm::ivec3(1, 1, 0), 1.f), glm::vec4(direction + glm::ivec3(0, 1, 0), 1.f)};
+        }
+
+        // have to handle negative directions because we don't actually want to subtract anything, just take the other side of the cube
+        if (direction.x == -1) {
+            for (int i = 0; i < 4; i++) {
+                faceData[i] += glm::vec4(1, 0, 0, 0);
+            }
+        }
+
+        if (direction.y == -1) {
+            for (int i = 0; i < 4; i++) {
+                faceData[i] += glm::vec4(0, 1, 0, 0);
+            }
+        }
+
+        if (direction.z == -1) {
+            for (int i = 0; i < 4; i++) {
+                faceData[i] += glm::vec4(0, 0, 1, 0);
+            }
+        }
+
+        nor = glm::vec4(direction, 0.f);
+    }
+};
+
 // One Chunk is a 16 x 256 x 16 section of the world,
 // containing all the Minecraft blocks in that area.
 // We divide the world into Chunks in order to make
@@ -40,7 +85,7 @@ struct EnumHash {
 // to render the world block by block.
 
 // TODO have Chunk inherit from Drawable
-class Chunk {
+class Chunk : public Drawable {
 private:
     // All of the blocks contained within this Chunk
     std::array<BlockType, 65536> m_blocks;
@@ -52,10 +97,15 @@ private:
     // These allow us to properly determine
     std::unordered_map<Direction, Chunk*, EnumHash> m_neighbors;
 
+    bool border(int x, int y, int z, int dx, int dy, int dz) const;
+    glm::vec3 getColor(BlockType b) const;
+    void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
+
 public:
-    Chunk(int x, int z);
+    Chunk(int x, int z, OpenGLContext* context);
     BlockType getLocalBlockAt(unsigned int x, unsigned int y, unsigned int z) const;
     BlockType getLocalBlockAt(int x, int y, int z) const;
     void setLocalBlockAt(unsigned int x, unsigned int y, unsigned int z, BlockType t);
     void linkNeighbor(uPtr<Chunk>& neighbor, Direction dir);
+    void createVBOdata() override;
 };

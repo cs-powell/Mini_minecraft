@@ -1,7 +1,9 @@
 #include "chunk.h"
 
 
-Chunk::Chunk(int x, int z) : m_blocks(), minX(x), minZ(z), m_neighbors{{XPOS, nullptr}, {XNEG, nullptr}, {ZPOS, nullptr}, {ZNEG, nullptr}}
+Chunk::Chunk(int x, int z, OpenGLContext* context) :
+    Drawable(context),
+    m_blocks(), minX(x), minZ(z), m_neighbors{{XPOS, nullptr}, {XNEG, nullptr}, {ZPOS, nullptr}, {ZNEG, nullptr}}
 {
     std::fill_n(m_blocks.begin(), 65536, EMPTY);
 }
@@ -36,4 +38,110 @@ void Chunk::linkNeighbor(uPtr<Chunk> &neighbor, Direction dir) {
         this->m_neighbors[dir] = neighbor.get();
         neighbor->m_neighbors[oppositeDirection.at(dir)] = this;
     }
+}
+
+void Chunk::createVBOdata() {
+    // only create VBO data for block faces that lie on the boundary between an EMPTY block and a filled block
+
+    // interleaved
+    std::vector<glm::vec4> posCol;
+    std::vector<GLuint> idx;
+
+    // iterates over block neighbors
+    std::array<BlockNeighbor, 6> blockNeighbors = {BlockNeighbor(glm::ivec3(1, 0, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, 1, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, 0, 1)),
+                                                   BlockNeighbor(glm::ivec3(-1, 0, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, -1, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, 0, -1))};
+
+    int minVerts = 0;
+    // colors will be hardcoded for testing
+    // For some reason I'm generating multiple layers... I should not be.
+    for (int x = 0; x < 16; ++x) {
+        for (int y = 130; y < 240; ++y) {
+            for (int z = 0; z < 16; ++z) {
+                // find faces of block
+
+                BlockType b = getLocalBlockAt(x, y, z);
+                // if block is empty, don't do anything
+                if (b != EMPTY) {
+
+                    for (const auto& blockNeighbor: blockNeighbors) {
+                        int dx = blockNeighbor.direction.x;
+                        int dy = blockNeighbor.direction.y;
+                        int dz = blockNeighbor.direction.z;
+
+                        // checks if block is on border of chunk or block is empty
+                        if (!border(x, y, z, dx, dy, dz) || this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
+                                glm::vec4 col = glm::vec4(getColor(b), 1.f);
+                                glm::vec4 nor = glm::vec4(blockNeighbor.direction, 0.f);
+                                for (int i = 0; i < 4; i++) {
+                                    posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
+                                    posCol.push_back(col);
+                                    posCol.push_back(nor);
+                                }
+
+                                // index of positions after parsed from interleaved
+                                for (int i = 0; i < 2; i++) {
+                                    idx.push_back(minVerts);
+                                    idx.push_back(minVerts + i + 1);
+                                    idx.push_back(minVerts + i + 2);
+                                }
+                                minVerts += 4;
+                        }
+
+                    }
+                }
+            }
+        }
+    }
+
+    buffer(posCol, idx);
+}
+
+// make sure that neighbors are not out of bounds
+bool Chunk::border(int x, int y, int z, int dx, int dy, int dz) const {
+    return (x + dx < 16 && x + dx >= 0
+            && y + dy < 256 && y + dy >= 0
+            && z + dz < 16 && z + dz >= 0);
+}
+
+// just for testing, hardcoding
+glm::vec3 Chunk::getColor(BlockType b) const {
+    switch(b) {
+    case GRASS:
+        return glm::vec3(95.f, 159.f, 53.f) / 255.f;
+        break;
+    case DIRT:
+        return glm::vec3(121.f, 85.f, 58.f) / 255.f;
+        break;
+    case STONE:
+        return glm::vec3(0.5f);
+        break;
+    case WATER:
+        return glm::vec3(0.f, 0.f, 0.75f);
+        break;
+    case SNOW:
+        return glm::vec3(1.f);
+        break;
+    default:
+        // Other block types are not yet handled, so we default to debug purple
+        return glm::vec3(1.f, 0.f, 1.f);
+    }
+}
+
+void Chunk::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx) {
+
+    // indices
+    generateBuffer(INDEX);
+    bindBuffer(INDEX);
+    mp_context->glBufferData(GL_ELEMENT_ARRAY_BUFFER, idx.size() * sizeof(GLuint), idx.data(), GL_STATIC_DRAW);
+
+    indexCounts[INDEX] = idx.size();
+
+    // interleaved VBOs
+    generateBuffer(INTERLEAVED);
+    bindBuffer(INTERLEAVED);
+    mp_context->glBufferData(GL_ARRAY_BUFFER, posCol.size() * sizeof(glm::vec4), posCol.data(), GL_STATIC_DRAW);
 }
