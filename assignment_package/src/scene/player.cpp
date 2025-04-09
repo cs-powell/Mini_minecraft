@@ -87,12 +87,14 @@ void Player::handleCollisions(glm::vec3& proposedMove, float dT, const Terrain &
     float minDistX = INFINITY;
     float minDistY = INFINITY;
     float minDistZ = INFINITY;
+    glm::ivec3 faceNormal(0);
     for (int i = 0; i < size; i++) {
         glm::vec3 ptsPos = m_collPts[i] + m_position;
         bool collX = false;
         float currDist;
+
         if (proposedMove.x != 0) collX = gridMarch(ptsPos, glm::vec3(proposedMove.x, 0, 0),
-                              terrain, &currDist, &out_blockHit);
+                              terrain, &currDist, &out_blockHit, &faceNormal);
 
         if (collX && currDist < minDistX) {
             minDistX = currDist;
@@ -103,7 +105,7 @@ void Player::handleCollisions(glm::vec3& proposedMove, float dT, const Terrain &
         glm::vec3 ptsPos = m_collPts[i] + m_position;
         float currDist;
         if (proposedMove.y != 0) {
-            bool feetY = gridMarch(ptsPos, glm::vec3(0, proposedMove.y, 0), terrain, &currDist, &out_blockHit);
+            bool feetY = gridMarch(ptsPos, glm::vec3(0, proposedMove.y, 0), terrain, &currDist, &out_blockHit,  &faceNormal);
             if (feetY && currDist < minDistY) {
                 minDistY = currDist;
                 m_onGround = true;
@@ -116,7 +118,7 @@ void Player::handleCollisions(glm::vec3& proposedMove, float dT, const Terrain &
         bool collZ = false;
         float currDist;
         if (proposedMove.z != 0) collZ = gridMarch(ptsPos, glm::vec3(0, 0, proposedMove.z),
-                              terrain, &currDist, &out_blockHit);
+                              terrain, &currDist, &out_blockHit, &faceNormal);
 
 
         if (collZ && currDist < minDistZ) {
@@ -217,7 +219,7 @@ void Player::inputsGround(InputBundle &inputs, float dT) {
 
 // public
 // collisions/ray
-bool Player::gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrain &terrain, float *out_dist, glm::vec3 *out_blockHit) {
+bool Player::gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrain &terrain, float *out_dist, glm::vec3 *out_blockHit, glm::ivec3 *out_blockFaceNormal) {
     float maxLen = glm::length(rayDirection); // Farthest we search
     glm::vec3 currCell = glm::vec3(glm::floor(rayOrigin));
     rayDirection = glm::normalize(rayDirection); // Now all t values represent world dist.
@@ -243,6 +245,7 @@ bool Player::gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrai
                 }
             }
         }
+
         if(interfaceAxis == -1) {
             //std::cout << "ERROR: interfaceAxis = -1, rayDirection: "<< rayDirection.x << ", " << rayDirection.y << ", " << rayDirection.z << std::endl;
             throw std::out_of_range("interfaceAxis was -1 after the for loop in gridMarch!");
@@ -264,6 +267,11 @@ bool Player::gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrai
             *out_blockHit = currCell;
             // //std::cout << "HERE out_blockHit " << out_blockHit->x << " " << out_blockHit->y << " " << out_blockHit->z << "\n";
             *out_dist = glm::min(maxLen, curr_t);
+            if (out_blockFaceNormal) {
+                glm::ivec3 faceNormal(0);
+                faceNormal[interfaceAxis] = -glm::sign(rayDirection[interfaceAxis]);
+                *out_blockFaceNormal = faceNormal;
+            }
             return true;
         }
     }

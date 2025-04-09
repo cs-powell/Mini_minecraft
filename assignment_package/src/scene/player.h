@@ -50,7 +50,7 @@ public:
     const Camera& mcr_camera;
 
     // collisions/ray
-    bool gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrain &terrain, float *out_dist, glm::vec3 *out_blockHit);
+    bool gridMarch(glm::vec3 rayOrigin, glm::vec3 rayDirection, const Terrain &terrain, float *out_dist, glm::vec3 *out_blockHit, glm::ivec3 *out_blockFaceNormal);
 
     // setters
     void setCameraWidthHeight(unsigned int w, unsigned int h);

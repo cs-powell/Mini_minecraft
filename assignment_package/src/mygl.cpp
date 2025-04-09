@@ -57,10 +57,10 @@ void MyGL::initializeGL()
 
     // Create and set up the diffuse shader
     m_progLambert.create(":/glsl/lambert.vert.glsl", ":/glsl/lambert.frag.glsl");
+
     // Create and set up the flat lighting shader
     m_progFlat.create(":/glsl/flat.vert.glsl", ":/glsl/flat.frag.glsl");
     m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
-
 
     // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
     // using multiple VAOs, we can just bind one once.
@@ -150,10 +150,10 @@ void MyGL::renderTerrain() {
     int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
     int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
     // Can change player radius
-    int playerRadius = 16;
+    int playerRadius = 32;
 
     // Clamping boundaries so we don't crash?
-    m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 64), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 64), &m_progLambert);
+    m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 256), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 256), &m_progLambert);
     // m_terrain.draw(0, 64, 0, 64, &m_progLambert);
 }
 
@@ -255,24 +255,29 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
     float maxDistance = 3.f;
     float out_dist;
     if (e->buttons() & Qt::LeftButton ) {
+        glm::ivec3 faceNormal(0);
 
-        bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit);
+        bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
         // if (!hit) {
         //     //std::cout <<"True \n";
         // }
+        std::cout << hit << std::endl;
         if (hit && out_dist <= maxDistance) {
-            //std::cout << "delete block\n";
+            std::cout << "delete block\n";
             m_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
 
         }
     }
     if (e->buttons() == Qt::RightButton) {
-        bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit);
+        glm::ivec3 faceNormal(0);
+        bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
+        std::cout << "PLACE: " << hit << std::endl;
         if (hit && out_dist <= maxDistance) {
-            glm::vec3 placementPos = out_blockHit + glm::normalize(rayDirection) * 0.01f; // Go slightly forward from face
-            placementPos = glm::floor(placementPos); // Snap to grid
+
+            glm::vec3 placementPos = out_blockHit + glm::vec3(faceNormal); // Go slightly forward from face
+            placementPos = glm::ceil(placementPos); // Snap to grid
             m_terrain.setGlobalBlockAt(placementPos.x, placementPos.y, placementPos.z, DIRT);
-            //std::cout << "place block\n";
+            std::cout << "place block\n";
         }
 
     }
