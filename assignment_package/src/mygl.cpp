@@ -258,12 +258,7 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
         glm::ivec3 faceNormal(0);
 
         bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
-        // if (!hit) {
-        //     //std::cout <<"True \n";
-        // }
-        std::cout << hit << std::endl;
         if (hit && out_dist <= maxDistance) {
-            std::cout << "delete block\n";
             m_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
 
         }
@@ -271,13 +266,11 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
     if (e->buttons() == Qt::RightButton) {
         glm::ivec3 faceNormal(0);
         bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
-        std::cout << "PLACE: " << hit << std::endl;
         if (hit && out_dist <= maxDistance) {
 
             glm::vec3 placementPos = out_blockHit + glm::vec3(faceNormal); // Go slightly forward from face
             placementPos = glm::ceil(placementPos); // Snap to grid
             m_terrain.setGlobalBlockAt(placementPos.x, placementPos.y, placementPos.z, DIRT);
-            std::cout << "place block\n";
         }
 
     }
