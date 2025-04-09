@@ -30,7 +30,7 @@ Player::~Player()
 // helpers
 // handle physics
 void Player::computePhysics(float dT, const Terrain &terrain) {
-    m_velocity += m_acceleration * dT;
+    m_velocity += (m_acceleration * dT);
     m_velocity *= (1.0f - m_drag * dT); // Apply drag
     // Proposed movement
     glm::vec3 proposedMove = m_velocity * dT;

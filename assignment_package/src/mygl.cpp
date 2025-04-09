@@ -61,16 +61,18 @@ void MyGL::initializeGL()
     m_progFlat.create(":/glsl/flat.vert.glsl", ":/glsl/flat.frag.glsl");
     m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
 
-    m_progLambert.setUnifMat4("u_Model", glm::mat4());
-    m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
-    m_progLambert.setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
-
 
     // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
     // using multiple VAOs, we can just bind one once.
     glBindVertexArray(vao);
 
     m_terrain.CreateTestScene();
+
+    m_progLambert.setUnifMat4("u_Model", glm::mat4());
+    m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
+    m_progLambert.setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
+
+    m_prevTime = QDateTime::currentMSecsSinceEpoch();
 }
 
 
@@ -151,7 +153,7 @@ void MyGL::renderTerrain() {
     int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
     int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
     // Can change player radius
-    int playerRadius = 64;
+    int playerRadius = 16;
 
     // Clamping boundaries so we don't crash?
     // m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 64), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 64), &m_progLambert);

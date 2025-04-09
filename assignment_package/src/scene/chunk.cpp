@@ -75,21 +75,23 @@ void Chunk::createVBOdata() {
                         glm::vec3 col = getColor(b);
                         // checks if block is on border of chunk or block is empty
                         if (!border(x, y, z, dx, dy, dz) || this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
+                                for (int i = 0; i < 4; i++) {
+                                    posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
+                                    posCol.push_back(glm::vec4(col, 1.f));
+                                    posCol.push_back(blockNeighbor.nor);
+                                }
 
-                            for (int i = 0; i < 4; i++) {
-                                posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
-                                posCol.push_back(glm::vec4(col, 1.f));
-                                posCol.push_back(blockNeighbor.nor);
+                                // index of positions after parsed from interleaved
+                                for (int i = 0; i < 2; i++) {
+                                    idx.push_back(minVerts);
+                                    idx.push_back(minVerts + i + 1);
+                                    idx.push_back(minVerts + i + 2);
+                                }
+
+                                minVerts = posCol.size() / 3;
+
                             }
 
-                            // index of positions after parsed from interleaved
-                            for (int i = 0; i < 2; i++) {
-                                idx.push_back(minVerts);
-                                idx.push_back(minVerts + i + 1);
-                                idx.push_back(minVerts + i + 2);
-                            }
-
-                            minVerts = posCol.size() / 3;
                         }
                     }
                 }
