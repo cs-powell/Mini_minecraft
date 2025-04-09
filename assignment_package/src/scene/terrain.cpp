@@ -3,6 +3,8 @@
 #include <stdexcept>
 #include <iostream>
 
+
+
 Terrain::Terrain(OpenGLContext *context)
     : m_chunks(), m_generatedTerrain(), m_geomCube(context),
       m_chunkVBOsNeedUpdating(true), mp_context(context)
@@ -164,7 +166,7 @@ void Terrain::addNewChunk(glm::vec3 pPos, ShaderProgram *shaderProgram) {
     // const auto& c = getChunkAt(pPos.x, pPos.z);
     // std::array<Direction, 4> dir = {XPOS, XNEG, ZPOS, ZNEG};
 
-    std::cout << "Xfloor: " << xFloor << " Zfloor: " << zFloor << std::endl;
+    //std::cout << "Xfloor: " << xFloor << " Zfloor: " << zFloor << std::endl;
 
     if (!hasChunkAt(xFloor + 16, zFloor)) {
         renderNewChunk(xFloor + 16, zFloor, shaderProgram);
@@ -205,9 +207,6 @@ void Terrain::addNewChunk(glm::vec3 pPos, ShaderProgram *shaderProgram) {
 
 
 
-
-
-
 glm::vec2 random2( glm::vec2 p ) {
     return glm::normalize(2.f * glm::fract(  glm::sin(  glm::vec2(  glm::dot(p,glm::vec2(127.1,311.7)),  glm::dot(p,glm::vec2(269.5,183.3)) ))*43758.5453f) - 1.f);
 }
@@ -222,16 +221,16 @@ float surflet(glm::vec2 P, glm::vec2 gridPoint)
 
     // Get the random vector for the grid point
     glm::vec2 gradient = random2(gridPoint);
-    // std::cout << "gradient: " << gradient[0] << "," << gradient[1] << std::endl;
+    // //std::cout << "gradient: " << gradient[0] << "," << gradient[1] << std::endl;
 
     // Get the vector from the grid point to P
     glm::vec2 diff = P - gridPoint;
-    // std::cout << "Diff: " << diff[0] << "," << diff[1] << std::endl;
+    // //std::cout << "Diff: " << diff[0] << "," << diff[1] << std::endl;
 
     // Get the value of our height field by dotting grid->P with our gradient
     float height = glm::dot(diff, gradient);
-    // std::cout << "Height(surflet): " << height << std::endl;
-    // std::cout << "tX,tY" << tX << "," << tY << std::endl;
+    // //std::cout << "Height(surflet): " << height << std::endl;
+    // //std::cout << "tX,tY" << tX << "," << tY << std::endl;
 
 
     // Scale our height field (i.e. reduce it) by our polynomial falloff function
@@ -335,12 +334,12 @@ bool isBlockStone(int x, int y, int z,float denom){
 
     // h = glm::smoothstep(0.5f,0.9f,h);
 
-    // std::cout << "H(Worley): " << h << std::endl;
+    // //std::cout << "H(Worley): " << h << std::endl;
 
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
-    // std::cout << "yLimit: " << h << std::endl;
+    // //std::cout << "yLimit: " << h << std::endl;
 
     return (y <= yLimit);
 }
@@ -359,14 +358,14 @@ float returnBlockStone(int x, int z,float denom){
 
     // h = glm::smoothstep(0.5f,0.9f,h);
 
-    // std::cout << "H(Worley): " << h << std::endl;
+    // //std::cout << "H(Worley): " << h << std::endl;
 
     // h = (glm::smoothstep(0.5f,0.6f,h) * 0.9f + (0.1f*h));
 
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
-    // std::cout << "yLimit: " << h << std::endl;
+    // //std::cout << "yLimit: " << h << std::endl;
 
     return yLimit;
 }
@@ -379,12 +378,12 @@ bool isBlockDirt(int x, int y, int z,float denom){
     float scalar = 20.f;
     float amp = 0.5;
 
-    // std::cout << "H(Worley): " << h << std::endl;
+    // //std::cout << "H(Worley): " << h << std::endl;
 
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
-    // std::cout << "yLimit: " << h << std::endl;
+    // //std::cout << "yLimit: " << h << std::endl;
 
     return (y <= yLimit);
 }
@@ -395,12 +394,12 @@ float returnBlockDirt(int x, int z,float denom){
     float scalar = 20.f;
     float amp = 0.5;
 
-    // std::cout << "H(Worley): " << h << std::endl;
+    // //std::cout << "H(Worley): " << h << std::endl;
 
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
-    // std::cout << "yLimit: " << h << std::endl;
+    // //std::cout << "yLimit: " << h << std::endl;
 
     return yLimit;
 }
@@ -410,16 +409,17 @@ float biomeBlender(int x, int z, float denom) {
 }
 
 void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
+    std::cout << "CALL POPULATE CHUNK" << std::endl;
     //Archipelago
-    int biomeDenom = 300;
-    int mountainDenom = 30;
-    int grassDenom = 30;
+    // int biomeDenom = 300;
+    // int mountainDenom = 30;
+    // int grassDenom = 30;
 
 
     //Bigger
-    // int biomeDenom = 100;
-    // int mountainDenom = 100;
-    // int grassDenom = 100;
+    int biomeDenom = 100;
+    int mountainDenom = 100;
+    int grassDenom = 100;
 
 
     for(int blockX = x; blockX< x+16; blockX++){
@@ -435,19 +435,19 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             t = glm::smoothstep(0.5f,0.6f,t);
             float adjustH = glm::mix(grassH,mountainH,t);
             adjustH = glm::floor(adjustH);
-            // std::cout << "T(Biome): " << t << std::endl;
+            // //std::cout << "T(Biome): " << t << std::endl;
             for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
 
 
                 int currY = blockY;
-                // std::cout << "AdjustH: " << adjustH << std::endl;
+                // //std::cout << "AdjustH: " << adjustH << std::endl;
                 //Work with the current values
                 if(currY >= 0 && currY <= 128){ //STONE 0 - 128
                     setGlobalBlockAt(currX, currY, currZ, STONE);
                 } else if(currY> 128 && currY<=255) { //Parse other Block Types
-                    // std::cout << "Before currY: " << currY << std::endl;
+                    // //std::cout << "Before currY: " << currY << std::endl;
 
-                    // std::cout << "After currY: " << currY << std::endl;
+                    // //std::cout << "After currY: " << currY << std::endl;
                     // currY*=adjustH;
                     // currY = adjustH;
                     if(t > 0.5 ) {
@@ -464,7 +464,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                         }
                     } else if(t <= 0.5) {
                         //isBlockDirt(currX,currY,currZ,30)
-                        // std::cout << "Compare:" << currY << ", " << grassH << std::endl;
+                        // //std::cout << "Compare:" << currY << ", " << grassH << std::endl;
                         if(currY == adjustH) {
                             if(currY <138) {
                                 setGlobalBlockAt(currX, currY, currZ, DIRT);
@@ -491,8 +491,8 @@ void Terrain::CreateTestScene()
     // Create the Chunks that will
     // store the blocks for our
     // initial world space
-    for(int x = 0; x < 64; x += 16) {
-        for(int z = 0; z < 64; z += 16) {
+    for(int x = 0; x < 128; x += 16) {
+        for(int z = 0; z < 128; z += 16) {
             instantiateChunkAt(x, z);
         }
     }
@@ -527,15 +527,16 @@ void Terrain::CreateTestScene()
 
 void Terrain::renderNewChunk(int x, int z, ShaderProgram *shaderProgram) {
     Chunk* c = instantiateChunkAt(x, z);
-    std::cout << "X: " << x << " Z: " << z << std::endl;
+    //std::cout << "X: " << x << " Z: " << z << std::endl;
     // for testing
-    for (int dx = 0; dx < 16; ++dx) {
-        for (int dz = 0; dz < 16; ++dz) {
-            setGlobalBlockAt(x + dx, 129, z + dz, WATER);
-        }
-    }
+
+    // for (int dx = 0; dx < 16; ++dx) {
+    //     for (int dz = 0; dz < 16; ++dz) {
+    //         setGlobalBlockAt(x + dx, 129, z + dz, WATER);
+    //     }
+    // }
+
     c->createVBOdata();
     // breaks on draw interleaved call when moving?
     // don't draw here, draw should take in a player radius
-    // shaderProgram->drawInterleaved(*c);
 }
