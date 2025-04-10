@@ -260,6 +260,7 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
         bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
         // if (!hit) {
         //     //std::cout <<"True \n";
+
         // }
         std::cout << hit << std::endl;
         if (hit && out_dist <= maxDistance) {
