@@ -1,3 +1,4 @@
+//MILESTONE 1 COMPLETE
 #include <mainwindow.h>
 
 #include <QApplication>
