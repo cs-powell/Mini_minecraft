@@ -59,29 +59,27 @@ void Chunk::createVBOdata() {
     // colors will be hardcoded for testing
     // For some reason I'm generating multiple layers... I should not be.
     for (int x = 0; x < 16; ++x) {
-        for (int y = 130; y < 240; ++y) {
+        for (int y = 100; y < 240; ++y) {
             for (int z = 0; z < 16; ++z) {
                 // find faces of block
 
                 BlockType b = getLocalBlockAt(x, y, z);
                 // if block is empty, don't do anything
                 if (b != EMPTY) {
-
                     for (const auto& blockNeighbor: blockNeighbors) {
                         int dx = blockNeighbor.direction.x;
                         int dy = blockNeighbor.direction.y;
                         int dz = blockNeighbor.direction.z;
-
                         // checks if block is on border of chunk or block is empty
                         if (!border(x, y, z, dx, dy, dz) || this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
                                 glm::vec4 col = glm::vec4(getColor(b), 1.f);
                                 glm::vec4 nor = glm::vec4(blockNeighbor.direction, 0.f);
+
                                 for (int i = 0; i < 4; i++) {
                                     posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
                                     posCol.push_back(col);
                                     posCol.push_back(nor);
                                 }
-
                                 // index of positions after parsed from interleaved
                                 for (int i = 0; i < 2; i++) {
                                     idx.push_back(minVerts);
@@ -90,7 +88,6 @@ void Chunk::createVBOdata() {
                                 }
                                 minVerts += 4;
                         }
-
                     }
                 }
             }

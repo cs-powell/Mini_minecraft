@@ -150,10 +150,10 @@ void MyGL::renderTerrain() {
     int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
     int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
     // Can change player radius
-    int playerRadius = 32;
+    int playerRadius = 64;
 
     // Clamping boundaries so we don't crash?
-    m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 256), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 256), &m_progLambert);
+    m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 64), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 64), &m_progLambert);
     // m_terrain.draw(0, 64, 0, 64, &m_progLambert);
 }
 

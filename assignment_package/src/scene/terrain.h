@@ -97,4 +97,5 @@ public:
 
 
 void populateChunk(int x, int z);
+    void populateChunkEmpty(int x, int z);
 };

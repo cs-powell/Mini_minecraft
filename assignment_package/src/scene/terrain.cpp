@@ -135,7 +135,21 @@ Chunk* Terrain::instantiateChunkAt(int x, int z) {
         auto &chunkWest = m_chunks[toKey(x - 16, z)];
         cPtr->linkNeighbor(chunkWest, XNEG);
     }
+
+    //ORIGINAL:
     populateChunk(x, z);
+
+
+
+    //TESTING:
+
+    // if(x<=16 && z <=16){
+    //     populateChunk(x, z);
+    // } else {
+    //     populateChunkEmpty(x, z);
+    // }
+
+
 
     return cPtr;
     return cPtr;
@@ -175,6 +189,15 @@ void Terrain::addNewChunk(float x, float z) {
     }
 }
 
+
+/*
+ *
+ *
+ * 2D NOISE FUNCTIONS
+ *
+ *
+ */
+
 glm::vec2 random2( glm::vec2 p ) {
     return glm::normalize(2.f * glm::fract(  glm::sin(  glm::vec2(  glm::dot(p,glm::vec2(127.1,311.7)),  glm::dot(p,glm::vec2(269.5,183.3)) ))*43758.5453f) - 1.f);
 }
@@ -200,8 +223,6 @@ float surflet(glm::vec2 P, glm::vec2 gridPoint)
     float result = height * tX * tY;
     return result;
 }
-
-
 
 float PerlinNoise(glm::vec2 uv)
 {
@@ -269,6 +290,53 @@ float fbm(glm::vec2 xz) {
     return total;
 }
 
+/*
+ *
+ *
+ * 3D NOISE FUNCTIONS
+ *
+ *
+ */
+glm::vec3 random3(glm::vec3 p ) {
+    return glm::fract(glm::sin(glm::vec3(glm::dot(p,glm::vec3(127.1, 311.7,245.5)),
+                          glm::dot(p,glm::vec3(269.5, 183.3,245.5)),
+                          glm::dot(p,glm::vec3(420.6, 631.2,245.5))
+                          )) * 43758.5453f);
+}
+
+
+float surflet(glm::vec3 p, glm::vec3 gridPoint) {
+    // Compute the distance between p and the grid point along each axis, and warp it with a
+    // quintic function so we can smooth our cells
+    glm::vec3 t2 = glm::abs(p - gridPoint);
+    glm::vec3 t = glm::vec3(1.f) - 6.f * glm::pow(t2, glm::vec3(5.f)) + 15.f * glm::pow(t2, glm::vec3(4.f)) - 10.f * glm::pow(t2, glm::vec3(3.f));
+    // Get the random vector for the grid point (assume we wrote a function random2
+    // that returns a vec2 in the range [0, 1])
+    glm::vec3 gradient = random3(gridPoint) * 2.f - glm::vec3(1., 1., 1.);
+    // Get the vector from the grid point to P
+    glm::vec3 diff = p - gridPoint;
+    // Get the value of our height field by dotting grid->P with our gradient
+    float height = glm::dot(diff, gradient);
+    // Scale our height field (i.e. reduce it) by our polynomial falloff function
+    return height * t.x * t.y * t.z;
+}
+
+
+float perlinNoise3D(glm::vec3 p) {
+    float surfletSum = 0.f;
+    // Iterate over the four integer corners surrounding uv
+    for(int dx = 0; dx <= 1; ++dx) {
+        for(int dy = 0; dy <= 1; ++dy) {
+            for(int dz = 0; dz <= 1; ++dz) {
+                surfletSum += surflet(p, glm::floor(p) + glm::vec3(dx, dy, dz));
+            }
+        }
+    }
+    return surfletSum;
+}
+
+
+
 bool isBlockStone(int x, int y, int z,float denom){
     float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
     float scalar = 100.f;
@@ -292,8 +360,6 @@ float returnBlockStone(int x, int z,float denom){
 
     return yLimit;
 }
-
-
 
 
 bool isBlockDirt(int x, int y, int z,float denom){
@@ -321,6 +387,23 @@ float returnBlockDirt(int x, int z,float denom){
     return yLimit;
 }
 
+
+
+float returnCave(int x, int y, int z,float denom){
+    float h = perlinNoise3D((glm::vec3(float(x),float(y),float(z))/denom)); // In Range 0 to 1
+    float scalar = 64.f;
+    float amp = 0.5;
+
+    float hScaled = h * scalar;
+    float bottomOffset = 100.f; //
+    float yLimit = hScaled + bottomOffset;
+
+    return yLimit;
+}
+
+
+
+
 float biomeBlender(int x, int z, float denom) {
     return fbm((glm::vec2(float(x),float(z))/denom));
 }
@@ -337,9 +420,8 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
     // int mountainDenom = 100;
     // int grassDenom = 100;
 
-
-    for(int blockX = x; blockX< x+16; blockX++){
-        for(int blockZ = z; blockZ< z+16; blockZ++){
+    for(int blockX = x; blockX< x+16; blockX++) {
+        for(int blockZ = z; blockZ< z+16; blockZ++) {
             //Do magic
             int currX = blockX;
             int currZ = blockZ;
@@ -348,16 +430,42 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             mountainH = floor(mountainH);
             float grassH = returnBlockDirt(currX,currZ,grassDenom);
             grassH = floor(grassH);
+
+
+
             t = glm::smoothstep(0.5f,0.6f,t);
             float adjustH = glm::mix(grassH,mountainH,t);
             adjustH = glm::floor(adjustH);
             for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
-
                 int currY = blockY;
-
+                float caveSample = returnCave(currX,currY,currZ,20.f);
                 //Work with the current values
                 if(currY >= 0 && currY <= 128){ //STONE 0 - 128
-                    setGlobalBlockAt(currX, currY, currZ, STONE);
+                    /*
+                     *
+                     *
+                     * Cave Creation
+                     *
+                     *
+                     *
+                     */
+                    if(currY >= 90 && currY <150){
+                        if(t >0.01 && currY< caveSample){
+                            setGlobalBlockAt(currX, currY, currZ, EMPTY);
+                            // std::cout << caveSample << std::endl;
+                        }
+                    } else {
+                        setGlobalBlockAt(currX, currY, currZ, STONE);
+                    }
+                    /*
+                     *
+                     *
+                     * Cave Creation
+                     *
+                     *
+                     *
+                     */
+
                 } else if(currY> 128 && currY<=255) { //Parse other Block Types
                     if(t > 0.5 ) {
                         if(currY <= adjustH) { //STONE
@@ -392,13 +500,33 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
 
 }
 
+
+
+
+
+
+
+void Terrain::populateChunkEmpty(int x, int z){ //CUSTOM METHOD
+    for(int blockX = x; blockX< x+16; blockX++) {
+        for(int blockZ = z; blockZ< z+16; blockZ++) {
+            for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
+                int currX = blockX;
+                int currZ = blockZ;
+                int currY = blockY;
+                setGlobalBlockAt(currX, currY, currZ, EMPTY);
+            }
+        }
+    }
+
+}
+
 void Terrain::CreateTestScene()
 {
     // Create the Chunks that will
     // store the blocks for our
     // initial world space
-    for(int x = 0; x < 256; x += 16) {
-        for(int z = 0; z < 256; z += 16) {
+    for(int x = 0; x < 64; x += 16) {
+        for(int z = 0; z < 64; z += 16) {
             instantiateChunkAt(x, z);
         }
     }
