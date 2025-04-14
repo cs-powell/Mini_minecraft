@@ -14,7 +14,7 @@
 // block types, but in the scope of this project we'll never get anywhere near that many.
 enum BlockType : unsigned char
 {
-    EMPTY, GRASS, DIRT, STONE, WATER, SNOW
+    EMPTY, GRASS, DIRT, STONE, WATER, SNOW, LAVA, ICE, BEDROCK
 };
 
 // The six cardinal directions in 3D space
@@ -23,6 +23,10 @@ enum Direction : unsigned char
     XPOS, XNEG, YPOS, YNEG, ZPOS, ZNEG
 };
 
+static glm::ivec3 directionToVev(Direction d);
+
+
+static Direction vecToDirection(const glm::ivec3& offset);
 // Lets us use any enum class as the key of a
 // std::unordered_map
 struct EnumHash {
@@ -101,7 +105,9 @@ private:
     glm::vec3 getColor(BlockType b) const;
     void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
 
+    glm::vec2 getUVStartCoord(const BlockType b, const Direction dir) const;
 public:
+    const float UV_TILE_SIZE = 1.f / 16.f;
     Chunk(int x, int z, OpenGLContext* context);
     BlockType getLocalBlockAt(unsigned int x, unsigned int y, unsigned int z) const;
     BlockType getLocalBlockAt(int x, int y, int z) const;

@@ -5,6 +5,23 @@
 #include <QApplication>
 #include <QKeyEvent>
 #include <QDateTime>
+#include <QDir>
+
+// NEW
+QString getCurrentPath() {
+    QString path = QDir::currentPath();
+    path = path.left(path.lastIndexOf("/"));
+
+    path = path.left(path.lastIndexOf("/"));
+    path = path.left(path.lastIndexOf("/"));
+#ifdef __APPLE__
+    path = path.left(path.lastIndexOf("/"));
+    path = path.left(path.lastIndexOf("/"));
+    path = path.left(path.lastIndexOf("/"));
+#endif
+    return path;
+}
+
 
 
 MyGL::MyGL(QWidget *parent)
@@ -60,7 +77,7 @@ void MyGL::initializeGL()
 
     // Create and set up the flat lighting shader
     m_progFlat.create(":/glsl/flat.vert.glsl", ":/glsl/flat.frag.glsl");
-    m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
+    // m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
 
     // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
     // using multiple VAOs, we can just bind one once.
@@ -71,8 +88,50 @@ void MyGL::initializeGL()
     m_progLambert.setUnifMat4("u_Model", glm::mat4());
     m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
     m_progLambert.setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
+    // m_progLambert.setUnifFloat("u_Time", float);
+
+
+    // NEW bind texture handle
+    glGenTextures(1, &m_textureHandle);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, m_textureHandle);
+
+    m_progLambert.m_textureHandle = m_textureHandle;
+
+    // NEW get texture file
+    QString texturePath = getCurrentPath() + "/textures/minecraft_textures_all.png";
+    QImage img(texturePath.toStdString().c_str());
+    img = img.convertToFormat(QImage::Format_RGBA8888);
+    img = img.mirrored();
+    m_texWidth = img.width();
+    m_texHeight = img.height();
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_texWidth, m_texHeight, 0,
+                 GL_RGBA, GL_UNSIGNED_BYTE, img.bits());
+
+    // NEW set up textures
+    glUseProgram(m_progLambert.prog);
+    int unifSampler = glGetUniformLocation(m_progLambert.prog, "textureSampler");
+    glUniform1i(unifSampler, 0);
+    // m_progLambert.setUnifInt("textureSampler", 0);
+
+    // NEW flags to handle sampling
+    // out of bound UV coords
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
+
+    // NEWcoords that do not fit neatly into one pixel
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
+    // alpha  handling NEW
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+
 
     m_prevTime = QDateTime::currentMSecsSinceEpoch();
+    m_startTime = QDateTime::currentMSecsSinceEpoch();
+    moveMouseToCenter();
 }
 
 
@@ -106,6 +165,8 @@ void MyGL::tick() {
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     m_player.tick(getDT(), m_inputs);
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
+     m_progLambert.setUnifFloat("u_Time", QDateTime::currentMSecsSinceEpoch() - m_startTime);
+
 }
 
 void MyGL::sendPlayerDataToGUI() const {
@@ -132,12 +193,19 @@ void MyGL::paintGL() {
     m_progFlat.setUnifMat4("u_ViewProj", viewproj);
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
 
+    // set time
+    float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
+    m_progLambert.setUnifFloat("", elapsedSec);
+
     renderTerrain();
 
     glDisable(GL_DEPTH_TEST);
     m_progFlat.setUnifMat4("u_Model", glm::mat4());
     m_progFlat.draw(m_worldAxes);
     glEnable(GL_DEPTH_TEST);
+
+
+    // GLuint texUniform = glGetUniformLocation(m_progLambert, "u_Texture");
 }
 
 // TODO: Change this so it renders the nine zones of generated

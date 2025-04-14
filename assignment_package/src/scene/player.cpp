@@ -11,11 +11,11 @@ Player::Player(glm::vec3 pos, const Terrain &terrain)
     m_inHangTime(false), m_hangTimer(0.f), m_hangDuration(100.f),
     m_flight(true), m_camera(pos + glm::vec3(0, 1.5f, 0)), mcr_terrain(terrain), mcr_camera(m_camera)
 {
-    float playerSize = 0.5f;
+    float playerSize = 0.49f;
     for (int i = 0; i < 3; i++) {
         float y = static_cast<float>(i);
         if (i > 0) {
-            y -= 0.001f;
+            y -= 0.01f;
         }
         m_collPts.push_back(glm::vec3(-playerSize, y, -playerSize));
         m_collPts.push_back(glm::vec3(playerSize, y, -playerSize));

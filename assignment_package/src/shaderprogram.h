@@ -22,6 +22,9 @@ public:
 
     bool m_isReloading;
 
+    // NEW
+    GLuint m_textureHandle;
+
 public:
     ShaderProgram(OpenGLContext* context);
     // Sets up the requisite GL data and shaders from the given .glsl files

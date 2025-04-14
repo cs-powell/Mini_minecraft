@@ -207,11 +207,10 @@ void ShaderProgram::draw(Drawable &d) {
         context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 0, nullptr);
     }
 
-    if ((handle = m_attribs["vs_Col"]) != -1 && d.bindBuffer(COLOR)) {
+    if ((handle = m_attribs["vs_UV"]) != -1 && d.bindBuffer(UV)) { // NEW
         context->glEnableVertexAttribArray(handle);
         context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 0, nullptr);
     }
-
     // Bind the index buffer and then draw shapes from it.
     // This invokes the shader program, which accesses the vertex buffers.
     d.bindBuffer(INDEX);
@@ -219,7 +218,7 @@ void ShaderProgram::draw(Drawable &d) {
 
     if (m_attribs["vs_Pos"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Pos"]);
     if (m_attribs["vs_Nor"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Nor"]);
-    if (m_attribs["vs_Col"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Col"]);
+    if (m_attribs["vs_UV"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_UV"]); // NEW
 
     context->printGLErrorLog();
 }
@@ -232,6 +231,9 @@ void ShaderProgram::drawInterleaved(Drawable &d) {
     }
     useMe();
 
+    context->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
+    context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
+    context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 0);
     d.bindBuffer(INTERLEAVED);
     int handle;
     if ((handle = m_attribs["vs_Pos"]) != -1) {
@@ -240,7 +242,7 @@ void ShaderProgram::drawInterleaved(Drawable &d) {
         context->printGLErrorLog();
     }
 
-    if ((handle = m_attribs["vs_Col"]) != -1) {
+    if ((handle = m_attribs["vs_UV"]) != -1) {// NEW
         context->glEnableVertexAttribArray(handle);
         context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 3 * sizeof(glm::vec4), (void*)(sizeof(glm::vec4)));
         context->printGLErrorLog();
@@ -263,7 +265,7 @@ void ShaderProgram::drawInterleaved(Drawable &d) {
 
     if (m_attribs["vs_Pos"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Pos"]);
     if (m_attribs["vs_Nor"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Nor"]);
-    if (m_attribs["vs_Col"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Col"]);
+    if (m_attribs["vs_UV"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_UV"]); // NEW
 
     context->printGLErrorLog();
 }
