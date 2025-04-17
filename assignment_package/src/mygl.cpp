@@ -21,6 +21,7 @@ MyGL::MyGL(QWidget *parent)
 
     setMouseTracking(true); // MyGL will track the mouse's movements even if a mouse button is not pressed
     setCursor(Qt::BlankCursor); // Make the cursor invisible
+    currTime = 0;
 }
 
 MyGL::~MyGL() {
@@ -111,6 +112,9 @@ float MyGL::getDT() {
 // all per-frame actions here, such as performing physics updates on all
 // entities in the scene.
 void MyGL::tick() {
+    m_progLambert.setUnifFloat("u_Time", currTime); //ADDED BY CHRIS
+    currTime++;
+    std::cout << currTime << std::endl;
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     m_player.tick(getDT(), m_inputs);
@@ -137,7 +141,6 @@ void MyGL::paintGL() {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     GLuint status = filterWaterCheck();
-    std::cout << status << std::endl;
     glm::vec4 statusVec = glm::vec4(status,0,0,0);
 
     m_progLambert.setUnifVec4("water",statusVec);

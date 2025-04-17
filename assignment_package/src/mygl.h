@@ -60,6 +60,7 @@ public:
     // Calls Terrain::draw().
     void renderTerrain();
     GLuint filterWaterCheck(); //ADDED BY CHRIS
+    int currTime; //ADDED BY CHRIS
 
 protected:
     // Automatically invoked when the user

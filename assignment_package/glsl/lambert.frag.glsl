@@ -22,8 +22,35 @@ in vec4 fs_Col;
 
 uniform vec4 water;
 
+uniform int u_Time;
+
+
 out vec4 out_Col; // This is the final output color that you will see on your
 // screen for the pixel that is currently being processed.
+vec2 random2(vec2 p) {
+    return fract(sin(vec2(dot(p, vec2(127.1, 311.7)),
+                 dot(p, vec2(269.5,183.3))))
+                 * 43758.5453);
+}
+
+
+float kernel[121] = float[](0.006849, 0.007239, 0.007559, 0.007795, 0.007941, 0.00799, 0.007941, 0.007795, 0.007559, 0.007239, 0.006849,
+                            0.007239, 0.007653, 0.00799, 0.00824, 0.008394, 0.008446, 0.008394, 0.00824, 0.00799, 0.007653, 0.007239,
+                            0.007559, 0.00799, 0.008342, 0.008604, 0.008764, 0.008819, 0.008764, 0.008604, 0.008342, 0.00799, 0.007559,
+                            0.007795, 0.00824, 0.008604, 0.008873, 0.009039, 0.009095, 0.009039, 0.008873, 0.008604, 0.00824, 0.007795,
+                            0.007941, 0.008394, 0.008764, 0.009039, 0.009208, 0.009265, 0.009208, 0.009039, 0.008764, 0.008394, 0.007941,
+                            0.00799, 0.008446, 0.008819, 0.009095, 0.009265, 0.009322, 0.009265, 0.009095, 0.008819, 0.008446, 0.00799,
+                            0.007941, 0.008394, 0.008764, 0.009039, 0.009208, 0.009265, 0.009208, 0.009039, 0.008764, 0.008394, 0.007941,
+                            0.007795, 0.00824, 0.008604, 0.008873, 0.009039, 0.009095, 0.009039, 0.008873, 0.008604, 0.00824, 0.007795,
+                            0.007559, 0.00799, 0.008342, 0.008604, 0.008764, 0.008819, 0.008764, 0.008604, 0.008342, 0.00799, 0.007559,
+                            0.007239, 0.007653, 0.00799, 0.00824, 0.008394, 0.008446, 0.008394, 0.00824, 0.00799, 0.007653, 0.007239,
+                            0.006849, 0.007239, 0.007559, 0.007795, 0.007941, 0.00799, 0.007941, 0.007795, 0.007559, 0.007239, 0.006849);
+
+const int radius = 5;
+const int dim = 11;
+
+vec3 col;
+vec4 beforeBlur;
 
 void main()
 {
@@ -51,10 +78,30 @@ void main()
     // Compute final shaded color
     // out_Col = vec4(diffuseColor.rgb * lightIntensity, diffuseColor.a);
 
-    if(water[0] == 1) {
-        out_Col = water;
-    } else {
-        out_Col = fs_Col;
 
+    // vec3 p = vec3(fs_UV,u_Time*0.0005);
+
+
+    //FOR BLUR
+    vec3 avg = vec3(0.);
+    vec3 blueFilter = vec3(1,1,2);
+
+    vec4 beforeBlur = vec4(diffuseColor.rgb * lightIntensity * blueFilter, diffuseColor.a);
+
+    for(int i = -radius ; i<radius+1 ; i++){
+        for(int j = -radius ; j< radius+1 ; j++){
+            ivec2 coord = ivec2(gl_FragCoord.x+i,gl_FragCoord.y+j);
+            col = vec3(beforeBlur[0],beforeBlur[1],beforeBlur[2]);
+            avg += col * kernel[i + radius + dim*(j+radius)];
+        }
+    }
+
+
+    if(water[0] == 1) {
+       vec4 afterBlur = vec4(avg,diffuseColor.a);
+        out_Col = afterBlur;
+        // out_Col = vec4(diffuseColor.rgb * lightIntensity * blueFilter * noise, diffuseColor.a);
+    } else {
+        out_Col = vec4(diffuseColor.rgb * lightIntensity, diffuseColor.a);
     }
 }

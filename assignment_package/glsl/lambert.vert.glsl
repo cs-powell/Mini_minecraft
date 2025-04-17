@@ -22,6 +22,8 @@ uniform mat4 u_ViewProj;    // The matrix that defines the camera's transformati
 
 uniform vec4 u_Color;       // When drawing the cube instance, we'll set our uniform color to represent different block types.
 
+uniform int u_Time;
+
 in vec4 vs_Pos;             // The array of vertex positions passed to the shader
 
 in vec4 vs_Nor;             // The array of vertex normals passed to the shader
@@ -39,11 +41,62 @@ out vec4 fs_Water;
 const vec4 lightDir = normalize(vec4(0.5, 1, 0.75, 0));  // The direction of our virtual light, which is used to compute the shading of
                                         // the geometry in the fragment shader.
 
+
+vec3 random3( vec3 p3) {
+    // return fract(sin(vec3(dot(p,vec2(127.1, 311.7)),
+    //                       dot(p,vec2(269.5, 183.3)),
+    //                       dot(p, vec2(420.6, 631.2))
+    //                 )) * 43758.5453);
+
+    vec3 p = fract(p3 * vec3(.1031,.11369,.13787));
+   p += dot(p, p.yxz+19.19);
+   return -1.0 + 2.0 * fract(vec3((p.x + p.y)*p.z, (p.x+p.z)*p.y, (p.y+p.z)*p.x));
+}
+
+
+float WorleyNoise(vec3 fsPos) {
+    fsPos *= 25.0; // Now the space is 10x10 instead of 1x1. Change this to any number you want.
+    vec3 uvInt = floor(fsPos);
+    vec3 uvFract = fract(fsPos);
+
+    float minDist = 1.0; // Minimum distance initialized to max.
+    for(int y = -1; y <= 1; ++y) {
+        for(int x = -1; x <= 1; ++x) {
+            for(int z = -1; z<= 1;++z){
+
+                vec3 neighbor = vec3(float(x), float(y),float(z)); // Direction in which neighbor cell lies
+                vec3 point = random3(uvInt + neighbor); // Get the Voronoi centerpoint for the neighboring cell
+
+                vec3 diff = neighbor + point - uvFract; // Distance between fragment coord and neighbor’s Voronoi point
+                float dist = dot(diff,diff);
+                minDist = min(minDist, dist);
+            }
+
+
+        }
+    }
+    return 1-minDist;
+}
+
 void main()
 {
     fs_Water = water;
 
-    fs_Pos = vs_Pos;
+
+    if(water[0] == 1){
+        int time = int(u_Time);
+        float timePerturb = (time % 500) + 20;
+        vec3 noise = vec3(WorleyNoise((vs_Pos.xyz * timePerturb)*2.0-1.0));
+        // vec3 noise = vec3(WorleyNoise((vs_Pos.xyz * u_Time*0.005)*2.0-1.0));
+        fs_Pos = vs_Pos * vec4(noise,noise[2]);
+
+        // fs_Pos = vs_Pos / vec4(u_Time%40*0.2,u_Time%40*0.3,u_Time%40*0.4,u_Time%40*0.5);
+    } else {
+        fs_Pos = vs_Pos;
+    }
+
+
+    fs_Pos = vs_Pos; // ORIGINAL LINE
     fs_Col = vs_Col;                         // Pass the vertex colors to the fragment shader for interpolation
 
     mat3 invTranspose = mat3(u_ModelInvTr);
