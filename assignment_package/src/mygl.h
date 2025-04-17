@@ -59,6 +59,7 @@ public:
     // Called from paintGL().
     // Calls Terrain::draw().
     void renderTerrain();
+    GLuint filterWaterCheck(); //ADDED BY CHRIS
 
 protected:
     // Automatically invoked when the user

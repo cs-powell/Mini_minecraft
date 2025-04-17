@@ -20,34 +20,41 @@ in vec4 fs_Nor;
 in vec4 fs_LightVec;
 in vec4 fs_Col;
 
+uniform vec4 water;
+
 out vec4 out_Col; // This is the final output color that you will see on your
 // screen for the pixel that is currently being processed.
 
 void main()
 {
-    // // Material base color (before shading)
-    // vec4 diffuseColor = fs_Col;
+    // Material base color (before shading)
+    vec4 diffuseColor = fs_Col;
 
-    // // Add black lines between blocks (REMOVE WHEN YOU APPLY TEXTURES)
-    // bool xBound = fract(fs_Pos.x) < 0.0125 || fract(fs_Pos.x) > 0.9875;
-    // bool yBound = fract(fs_Pos.y) < 0.0125 || fract(fs_Pos.y) > 0.9875;
-    // bool zBound = fract(fs_Pos.z) < 0.0125 || fract(fs_Pos.z) > 0.9875;
-    // if((xBound && yBound) || (xBound && zBound) || (yBound && zBound)) {
-    //     diffuseColor.rgb = vec3(0,0,0);
-    // }
+    // Add black lines between blocks (REMOVE WHEN YOU APPLY TEXTURES)
+    bool xBound = fract(fs_Pos.x) < 0.0125 || fract(fs_Pos.x) > 0.9875;
+    bool yBound = fract(fs_Pos.y) < 0.0125 || fract(fs_Pos.y) > 0.9875;
+    bool zBound = fract(fs_Pos.z) < 0.0125 || fract(fs_Pos.z) > 0.9875;
+    if((xBound && yBound) || (xBound && zBound) || (yBound && zBound)) {
+        diffuseColor.rgb = vec3(0,0,0);
+    }
 
-    // // Calculate the diffuse term for Lambert shading
-    // float diffuseTerm = dot(normalize(fs_Nor), normalize(fs_LightVec));
-    // // Avoid negative lighting values
-    // diffuseTerm = clamp(diffuseTerm, 0, 1);
+    // Calculate the diffuse term for Lambert shading
+    float diffuseTerm = dot(normalize(fs_Nor), normalize(fs_LightVec));
+    // Avoid negative lighting values
+    diffuseTerm = clamp(diffuseTerm, 0, 1);
 
-    // float ambientTerm = 0.2;
-    // float lightIntensity = diffuseTerm + ambientTerm;   //Add a small float value to the color multiplier
-    // //to simulate ambient lighting. This ensures that faces that are not
-    // //lit by our point light are not completely black.
+    float ambientTerm = 0.2;
+    float lightIntensity = diffuseTerm + ambientTerm;   //Add a small float value to the color multiplier
+    //to simulate ambient lighting. This ensures that faces that are not
+    //lit by our point light are not completely black.
 
-    // // Compute final shaded color
+    // Compute final shaded color
     // out_Col = vec4(diffuseColor.rgb * lightIntensity, diffuseColor.a);
-    out_Col = fs_Col;
 
+    if(water[0] == 1) {
+        out_Col = water;
+    } else {
+        out_Col = fs_Col;
+
+    }
 }

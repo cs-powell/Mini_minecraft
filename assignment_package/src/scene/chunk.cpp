@@ -122,6 +122,9 @@ glm::vec3 Chunk::getColor(BlockType b) const {
     case SNOW:
         return glm::vec3(1.f);
         break;
+    case LAVA:
+        return glm::vec3(1.f,0.f,0.f);
+        break;
     default:
         // Other block types are not yet handled, so we default to debug purple
         return glm::vec3(1.f, 0.f, 1.f);
