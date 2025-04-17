@@ -341,7 +341,7 @@ float surflet(glm::vec3 p, glm::vec3 gridPoint) {
 float perlinNoise3D(glm::vec3 p) {
     float surfletSum = 0.f;
     // Iterate over the four integer corners surrounding uv
-    for(int dx = 0; dx <= 1; ++dx) {
+    for(int dx = 0; dx <= 2; ++dx) {
         for(int dy = 0; dy <= 1; ++dy) {
             for(int dz = 0; dz <= 1; ++dz) {
                 surfletSum += surflet(p, glm::floor(p) + glm::vec3(dx, dy, dz));
@@ -355,17 +355,18 @@ float perlinNoise3D(glm::vec3 p) {
 
 float returnCave(int x, int y, int z,float denom) {
     float noiseOffset = 1.0f;
+    float fract = fbm(glm::vec2(x,z));
     float h1 = perlinNoise3D((glm::vec3(float(x)*noiseOffset,float(y)*noiseOffset,float(z)*noiseOffset)/denom)); // In Range 0 to 1
     float h = (h1+1.0)/2.0;
-    float scalar = 300.f;
+    float scalar = 255.f;
     float amp = 0.5;
     float hScaled = h * scalar;
     float bottomOffset = 0.f;
-    float yLimit = hScaled + bottomOffset;
+    float yLimit = hScaled + bottomOffset * fract;
     return yLimit;
 }
 
-bool isBlockStone(int x, int y, int z,float denom){
+bool isBlockStone(int x, int y, int z,float denom) {
     // float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
     // float h = WorleyNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
     float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
@@ -389,7 +390,7 @@ bool isBlockStone(int x, int y, int z,float denom){
     return (y <= yLimit);
 }
 
-float returnBlockStone(int x, int z,float denom){
+float returnBlockStone(int x, int z,float denom) {
     // float h = PerlinNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
     // float h = WorleyNoise(glm::vec2(float(x),float(z))); // In Range 0 to 1
     float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
@@ -418,7 +419,7 @@ float returnBlockStone(int x, int z,float denom){
 
 
 
-bool isBlockDirt(int x, int y, int z,float denom){
+bool isBlockDirt(int x, int y, int z,float denom) {
     float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
     float scalar = 20.f;
     float amp = 0.5;
@@ -434,7 +435,7 @@ bool isBlockDirt(int x, int y, int z,float denom){
 }
 
 
-float returnBlockDirt(int x, int z,float denom){
+float returnBlockDirt(int x, int z,float denom) {
     float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
     float scalar = 20.f;
     float amp = 0.5;
@@ -452,6 +453,14 @@ float returnBlockDirt(int x, int z,float denom){
 float biomeBlender(int x, int z, float denom) {
     return fbm((glm::vec2(float(x),float(z))/denom));
 }
+
+
+float perlinWorm(int x, int y, int z) {
+    float oct1 = perlinNoise3D(glm::vec3(x,y,z));
+    float oct2 = perlinNoise3D(glm::vec3(x,y,z));
+    float oct3 = perlinNoise3D(glm::vec3(x,y,z));
+}
+
 
 void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
     //Archipelago
