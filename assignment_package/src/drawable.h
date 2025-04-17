@@ -6,9 +6,9 @@
 #define dict std::unordered_map
 
 enum BufferType : unsigned char {
-    INDEX,
-    POSITION, NORMAL, COLOR, UV,
-    INTERLEAVED,
+    INDEX, INDEX_OPAQUE, INDEX_TRANS,
+    POSITION, NORMAL, COLOR, UV, INTERLEAVED,
+    INTERLEAVED_OPAQUE, INTERLEAVED_TRANS,
     INSTANCED_OFFSET
 };
 

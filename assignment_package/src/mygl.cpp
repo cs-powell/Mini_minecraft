@@ -196,6 +196,7 @@ void MyGL::paintGL() {
     // set time
     float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
     m_progLambert.setUnifFloat("", elapsedSec);
+    printGLErrorLog();
 
     renderTerrain();
 
@@ -326,7 +327,7 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
         glm::ivec3 faceNormal(0);
 
         bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
-        if (hit && out_dist <= maxDistance) {
+        if (hit && out_dist <= maxDistance && m_terrain.getGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z) != WATER) {
             m_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
 
         }

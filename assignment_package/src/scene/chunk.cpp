@@ -81,6 +81,189 @@ void Chunk::createVBOdata() {
                                                    BlockNeighbor(glm::ivec3(0, -1, 0)),
                                                    BlockNeighbor(glm::ivec3(0, 0, -1))};
 
+    int minVertsOpaque = 0;
+    int minVertsTrans = 0;
+    // colors will be hardcoded for testing
+    // For some reason I'm generating multiple layers... I should not be.
+
+    // These represent (0,0), (1,0), (1,1), (0,1) scaled by tile size
+    std::array<glm::vec2, 4> uvOffsets = {
+        glm::vec2(0, 0),
+        glm::vec2(UV_TILE_SIZE, 0),
+        glm::vec2(UV_TILE_SIZE, UV_TILE_SIZE),
+        glm::vec2(0, UV_TILE_SIZE)
+    };
+
+    for (int x = 0; x < 16; ++x) {
+        for (int y = 100; y < 240; ++y) {
+            for (int z = 0; z < 16; ++z) {
+                // find faces of block
+
+                BlockType b = getLocalBlockAt(x, y, z);
+                // if block is empty, don't do anything
+                if (b != EMPTY) {
+
+                    for (const auto& blockNeighbor: blockNeighbors) {
+                        int dx = blockNeighbor.direction.x;
+                        int dy = blockNeighbor.direction.y;
+                        int dz = blockNeighbor.direction.z;
+
+                        // for opaque check if face is not border and get local block is EMPTY or Transparent
+                        // for water check if neighbor is not water
+
+                        // checks if block is on border of chunk or block is empty
+                        if (!border(x, y, z, dx, dy, dz) || this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
+                            Direction dir = vecToDirection(glm::ivec3(dx, dy, dz));
+                            glm::vec2 uvStart = getUVStartCoord(b, dir);
+
+                            glm::vec4 nor = glm::vec4(blockNeighbor.direction, 0.f);
+                            if (b == WATER || b == ICE) { // transparent
+
+                                for (int i = 0; i < 4; i++) {
+                                    glm::vec4 uv = glm::vec4(uvStart + uvOffsets[i], 0, 0);
+                                    if (b == WATER) {
+                                        uv.z = 1.f;
+                                    }
+                                    posColTransparent.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
+                                    posColTransparent.push_back(uv);
+                                    posColTransparent.push_back(nor);
+
+                                }
+                                for (int i = 0; i < 2; i++) {
+                                    idxTransparent.push_back(minVertsTrans);
+                                    idxTransparent.push_back(minVertsTrans + i + 1);
+                                    idxTransparent.push_back(minVertsTrans + i + 2);
+                                }
+                                minVertsTrans += 4;
+
+                            } else { // opaque
+                                    for (int i = 0; i < 4; i++) {
+                                        glm::vec4 uv = glm::vec4(uvStart + uvOffsets[i], 0, 0);
+
+                                        if (b == LAVA) {
+                                            uv.z = 1.f;
+                                        }
+                                        posColOpaque.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
+                                        posColOpaque.push_back(uv);
+                                        posColOpaque.push_back(nor);
+
+                                    }
+                                    // index of positions after parsed from interleaved
+                                    // Two separate buffers for idx
+                                    for (int i = 0; i < 2; i++) {
+                                        idxOpaque.push_back(minVertsOpaque);
+                                        idxOpaque.push_back(minVertsOpaque + i + 1);
+                                        idxOpaque.push_back(minVertsOpaque + i + 2);
+                                    }
+                                    minVertsOpaque += 4;
+                            }
+                        }
+
+                    }
+                }
+            }
+        }
+    }
+
+    buffer(posColOpaque, idxOpaque, true);
+    buffer(posColTransparent, idxTransparent, false);
+}
+
+
+void Chunk::createVBOdataOpaque() {
+    // only create VBO data for block faces that lie on the boundary between an EMPTY block and a filled block
+
+    // interleaved
+    std::vector<glm::vec4> posCol;
+    std::vector<GLuint> idx;
+
+    // iterates over block neighbors
+    std::array<BlockNeighbor, 6> blockNeighbors = {BlockNeighbor(glm::ivec3(1, 0, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, 1, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, 0, 1)),
+                                                   BlockNeighbor(glm::ivec3(-1, 0, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, -1, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, 0, -1))};
+
+    int minVerts = 0;
+    // colors will be hardcoded for testing
+    // For some reason I'm generating multiple layers... I should not be.
+
+    // These represent (0,0), (1,0), (1,1), (0,1) scaled by tile size
+    std::array<glm::vec2, 4> uvOffsets = {
+        glm::vec2(0, 0),
+        glm::vec2(UV_TILE_SIZE, 0),
+        glm::vec2(UV_TILE_SIZE, UV_TILE_SIZE),
+        glm::vec2(0, UV_TILE_SIZE)
+    };
+
+    for (int x = 0; x < 16; ++x) {
+        for (int y = 130; y < 240; ++y) {
+            for (int z = 0; z < 16; ++z) {
+                // find faces of block
+
+                BlockType b = getLocalBlockAt(x, y, z);
+                // if block is empty, don't do anything
+                if (b != EMPTY) {
+
+                    for (const auto& blockNeighbor: blockNeighbors) {
+                        int dx = blockNeighbor.direction.x;
+                        int dy = blockNeighbor.direction.y;
+                        int dz = blockNeighbor.direction.z;
+
+                        // checks if block is on border of chunk or block is empty
+                        if (!border(x, y, z, dx, dy, dz) || this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY || this->getLocalBlockAt(x + dx, y + dy, z + dz) == WATER) {
+                            Direction dir = vecToDirection(glm::ivec3(dx, dy, dz));
+                            glm::vec2 uvStart = getUVStartCoord(b, dir);
+
+                            glm::vec4 nor = glm::vec4(blockNeighbor.direction, 0.f);
+                            if (!(b == WATER || b == ICE) ) {
+                                for (int i = 0; i < 4; i++) {
+                                    glm::vec4 uv = glm::vec4(uvStart + uvOffsets[i], 0, 0);
+
+                                    if (b == LAVA || b == WATER) {
+                                        uv.z = 1.f;
+                                    }
+                                    posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
+                                    posCol.push_back(uv);
+                                    posCol.push_back(nor);
+
+                                }
+                                // index of positions after parsed from interleaved
+                                // Two separate buffers for idx
+                                for (int i = 0; i < 2; i++) {
+                                    idx.push_back(minVerts);
+                                    idx.push_back(minVerts + i + 1);
+                                    idx.push_back(minVerts + i + 2);
+                                }
+                                minVerts += 4;
+                        }
+                        }
+
+                    }
+                }
+            }
+        }
+    }
+
+    buffer(posCol, idx, true);
+}
+
+void Chunk::createVBOdataTrans() {
+    // only create VBO data for block faces that lie on the boundary between an EMPTY block and a filled block
+
+    // interleaved
+    std::vector<glm::vec4> posCol;
+    std::vector<GLuint> idx;
+
+    // iterates over block neighbors
+    std::array<BlockNeighbor, 6> blockNeighbors = {BlockNeighbor(glm::ivec3(1, 0, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, 1, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, 0, 1)),
+                                                   BlockNeighbor(glm::ivec3(-1, 0, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, -1, 0)),
+                                                   BlockNeighbor(glm::ivec3(0, 0, -1))};
+
     int minVerts = 0;
     // colors will be hardcoded for testing
     // For some reason I'm generating multiple layers... I should not be.
@@ -111,63 +294,30 @@ void Chunk::createVBOdata() {
                         if (!border(x, y, z, dx, dy, dz) || this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
                             Direction dir = vecToDirection(glm::ivec3(dx, dy, dz));
                             glm::vec2 uvStart = getUVStartCoord(b, dir);
+                            if (b == WATER && !border(x, y, z, dx, dy, dz) && chunkNeigborExists(dir)) continue;
 
                             glm::vec4 nor = glm::vec4(blockNeighbor.direction, 0.f);
-                            // if (b == WATER || b == ICE) {
-                            //     for (int i = 0; i < 4; i++) {
-                            //         glm::vec4 uv = glm::vec4(uvStart + uvOffsets[i], 0, 0);
+                            if (b == WATER || b == ICE) {
+                                for (int i = 0; i < 4; i++) {
+                                    glm::vec4 uv = glm::vec4(uvStart + uvOffsets[i], 0, 0);
 
-                            //         posColTransparent.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
-                            //         posColTransparent.push_back(uv);
-                            //         posColTransparent.push_back(nor);
+                                    if (b == LAVA || b == WATER) {
+                                        uv.z = 1.f;
+                                    }
+                                    posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
+                                    posCol.push_back(uv);
+                                    posCol.push_back(nor);
 
-                            //     }
-                            //     for (int i = 0; i < 2; i++) {
-                            //         idxTransparent.push_back(minVerts);
-                            //         idxTransparent.push_back(minVerts + i + 1);
-                            //         idxTransparent.push_back(minVerts + i + 2);
-                            //     }
-                            //     minVerts += 4;
-
-                            // } else {
-                            //         for (int i = 0; i < 4; i++) {
-                            //             glm::vec4 uv = glm::vec4(uvStart + uvOffsets[i], 0, 0);
-
-                            //             posColOpaque.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
-                            //             posColOpaque.push_back(uv);
-                            //             posColOpaque.push_back(nor);
-
-                            //         }
-                            //         // index of positions after parsed from interleaved
-                            //         // Two separate buffers for idx
-                            //         for (int i = 0; i < 2; i++) {
-                            //             idxOpaque.push_back(minVerts);
-                            //             idxOpaque.push_back(minVerts + i + 1);
-                            //             idxOpaque.push_back(minVerts + i + 2);
-                            //         }
-                            //         minVerts += 4;
-                            // }
-                            for (int i = 0; i < 4; i++) {
-                                // 3rd dimension is animation flag
-                                glm::vec4 uv = glm::vec4(uvStart + uvOffsets[i], 0, 0);
-                                if (b == WATER || b == LAVA) {
-                                    uv.z = 1.f;
                                 }
-
-                                // std::cout << uv.x << " " << uv.y << "\n";
-                                posColOpaque.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
-                                posColOpaque.push_back(uv);
-                                posColOpaque.push_back(nor);
-
+                                // index of positions after parsed from interleaved
+                                // Two separate buffers for idx
+                                for (int i = 0; i < 2; i++) {
+                                    idx.push_back(minVerts);
+                                    idx.push_back(minVerts + i + 1);
+                                    idx.push_back(minVerts + i + 2);
+                                }
+                                minVerts += 4;
                             }
-                            // index of positions after parsed from interleaved
-                            // Two separate buffers for idx
-                            for (int i = 0; i < 2; i++) {
-                                idxOpaque.push_back(minVerts);
-                                idxOpaque.push_back(minVerts + i + 1);
-                                idxOpaque.push_back(minVerts + i + 2);
-                            }
-                            minVerts += 4;
                         }
 
                     }
@@ -176,8 +326,7 @@ void Chunk::createVBOdata() {
         }
     }
 
-    buffer(posColOpaque, idxOpaque);
-    // buffer(posColTransparent, idxTransparent);
+    buffer(posCol, idx, false);
 }
 
 // make sure that neighbors are not out of bounds
@@ -185,6 +334,10 @@ bool Chunk::border(int x, int y, int z, int dx, int dy, int dz) const {
     return (x + dx < 16 && x + dx >= 0
             && y + dy < 256 && y + dy >= 0
             && z + dz < 16 && z + dz >= 0);
+}
+
+bool Chunk::chunkNeigborExists(Direction dir) const {
+    return m_neighbors.find(dir) != m_neighbors.end();
 }
 
 // just for testing, hardcoding
@@ -257,17 +410,27 @@ glm::vec2 Chunk::getUVStartCoord(const BlockType b, const Direction dir) const {
 }
 
 
-void Chunk::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx) {
+void Chunk::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx, bool isOpaque) {
 
     // indices
-    generateBuffer(INDEX);
-    bindBuffer(INDEX);
+    BufferType bufIdx = isOpaque ? INDEX_OPAQUE: INDEX_TRANS;
+    // BufferType bufIdx = INDEX;
+    generateBuffer(bufIdx);
+    mp_context->printGLErrorLog();
+    bindBuffer(bufIdx);
+    mp_context->printGLErrorLog();
     mp_context->glBufferData(GL_ELEMENT_ARRAY_BUFFER, idx.size() * sizeof(GLuint), idx.data(), GL_STATIC_DRAW);
+    mp_context->printGLErrorLog();
 
-    indexCounts[INDEX] = idx.size();
+    indexCounts[bufIdx] = idx.size();
+
+    BufferType bufInter = isOpaque ? INTERLEAVED_OPAQUE: INTERLEAVED_TRANS;
 
     // interleaved VBOs
-    generateBuffer(INTERLEAVED);
-    bindBuffer(INTERLEAVED);
-    mp_context->glBufferData(GL_ARRAY_BUFFER, posCol.size() * sizeof(glm::vec4), posCol.data(), GL_STATIC_DRAW);    
+    generateBuffer(bufInter);
+    mp_context->printGLErrorLog();
+    bindBuffer(bufInter);
+    mp_context->printGLErrorLog();
+    mp_context->glBufferData(GL_ARRAY_BUFFER, posCol.size() * sizeof(glm::vec4), posCol.data(), GL_STATIC_DRAW);
+    mp_context->printGLErrorLog();
 }

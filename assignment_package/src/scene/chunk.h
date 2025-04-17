@@ -93,6 +93,7 @@ class Chunk : public Drawable {
 private:
     // All of the blocks contained within this Chunk
     std::array<BlockType, 65536> m_blocks;
+
     // The coordinates of the chunk's lower-left corner in world space
     int minX, minZ;
     // This Chunk's four neighbors to the north, south, east, and west
@@ -102,10 +103,13 @@ private:
     std::unordered_map<Direction, Chunk*, EnumHash> m_neighbors;
 
     bool border(int x, int y, int z, int dx, int dy, int dz) const;
+    bool chunkNeigborExists(Direction dir) const;
     glm::vec3 getColor(BlockType b) const;
-    void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
+    void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx, bool isOpaque);
 
     glm::vec2 getUVStartCoord(const BlockType b, const Direction dir) const;
+
+    glm::ivec3 globalToLocalCoords(const glm::ivec3 &pos, Direction dir) const;
 public:
     const float UV_TILE_SIZE = 1.f / 16.f;
     Chunk(int x, int z, OpenGLContext* context);
@@ -114,4 +118,6 @@ public:
     void setLocalBlockAt(unsigned int x, unsigned int y, unsigned int z, BlockType t);
     void linkNeighbor(uPtr<Chunk>& neighbor, Direction dir);
     void createVBOdata() override;
+    void createVBOdataOpaque();
+    void createVBOdataTrans();
 };

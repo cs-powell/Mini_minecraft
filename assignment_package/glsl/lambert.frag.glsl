@@ -45,6 +45,9 @@ void main()
 
     // Get Texture COLOR, NEW
     vec4 diffuseColor = texture(textureSampler, vec2(u, v));
+    if (diffuseColor.a == 0.f) {
+        discard;
+    }
 
     // // Add black lines between blocks (REMOVE WHEN YOU APPLY TEXTURES)
     // bool xBound = fract(fs_Pos.x) < 0.0125 || fract(fs_Pos.x) > 0.9875;

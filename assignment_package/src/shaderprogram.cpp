@@ -223,21 +223,32 @@ void ShaderProgram::draw(Drawable &d) {
     context->printGLErrorLog();
 }
 
-void ShaderProgram::drawInterleaved(Drawable &d) {
-    if(d.elemCount(INDEX) < 0) {
+void ShaderProgram::drawInterleaved(Drawable &d, bool isOpaque) {
+    context->printGLErrorLog();
+    BufferType bufInter = isOpaque ? INTERLEAVED_OPAQUE: INTERLEAVED_TRANS;
+    BufferType bufIdx = isOpaque ? INDEX_OPAQUE: INDEX_TRANS;
+    // BufferType bufIdx = INDEX;
+    if(d.elemCount(bufIdx) < 0) {
         throw std::invalid_argument(
             "Attempting to draw a Drawable that has not initialized its count variable! Remember to set it to the length of your index array in create()."
             );
     }
     useMe();
+    context->printGLErrorLog();
 
     context->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
+    context->printGLErrorLog();
     context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
+    context->printGLErrorLog();
     context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 0);
-    d.bindBuffer(INTERLEAVED);
+
+    context->printGLErrorLog();
+    d.bindBuffer(bufInter);
+    context->printGLErrorLog();
     int handle;
     if ((handle = m_attribs["vs_Pos"]) != -1) {
         context->glEnableVertexAttribArray(handle);
+        context->printGLErrorLog();
         context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 3 * sizeof(glm::vec4), (void*)0);
         context->printGLErrorLog();
     }
@@ -256,10 +267,14 @@ void ShaderProgram::drawInterleaved(Drawable &d) {
 
     // Bind the index buffer and then draw shapes from it.
     // This invokes the shader program, which accesses the vertex buffers.
-    d.bindBuffer(INDEX);
+    d.bindBuffer(bufIdx);
     // //std::cout << "index count: " << d.elemCount(INDEX) << std::endl;
-    if (d.elemCount(INDEX) > 0) {
-        context->glDrawElements(d.drawMode(), d.elemCount(INDEX), GL_UNSIGNED_INT, 0);
+    if (d.elemCount(bufIdx) > 0) {
+        if (isOpaque) {
+            context->glDrawElements(d.drawMode(), d.elemCount(bufIdx), GL_UNSIGNED_INT, 0);
+        } else {
+            context->glDrawElements(d.drawMode(), d.elemCount(bufIdx), GL_UNSIGNED_INT, 0);
+        }
     }
     context->printGLErrorLog();
 

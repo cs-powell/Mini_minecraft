@@ -53,7 +53,7 @@ public:
     void draw(Drawable &d);
 
     // using interleaved
-    void drawInterleaved(Drawable &d);
+    void drawInterleaved(Drawable &d, bool isOpaque);
 
     void drawInstanced(InstancedDrawable &d);
     // Utility function used in create()
