@@ -219,16 +219,16 @@ float surflet(glm::vec2 P, glm::vec2 gridPoint)
 
     // Get the random vector for the grid point
     glm::vec2 gradient = random2(gridPoint);
-    // std::cout << "gradient: " << gradient[0] << "," << gradient[1] << std::endl;
+    //  //std::cout << "gradient: " << gradient[0] << "," << gradient[1] << std::endl;
 
     // Get the vector from the grid point to P
     glm::vec2 diff = P - gridPoint;
-    // std::cout << "Diff: " << diff[0] << "," << diff[1] << std::endl;
+    //  //std::cout << "Diff: " << diff[0] << "," << diff[1] << std::endl;
 
     // Get the value of our height field by dotting grid->P with our gradient
     float height = glm::dot(diff, gradient);
-    // std::cout << "Height(surflet): " << height << std::endl;
-    // std::cout << "tX,tY" << tX << "," << tY << std::endl;
+    //  //std::cout << "Height(surflet): " << height << std::endl;
+    //  //std::cout << "tX,tY" << tX << "," << tY << std::endl;
 
 
     // Scale our height field (i.e. reduce it) by our polynomial falloff function
@@ -338,10 +338,10 @@ float surflet(glm::vec3 p, glm::vec3 gridPoint) {
 }
 
 
-float perlinNoise3D(glm::vec3 p) {
+float perlinNoise3D(glm::vec3 p) { //BIG HOLE NOISE
     float surfletSum = 0.f;
     // Iterate over the four integer corners surrounding uv
-    for(int dx = 0; dx <= 2; ++dx) {
+    for(int dx = 0; dx <= 1; ++dx) {
         for(int dy = 0; dy <= 1; ++dy) {
             for(int dz = 0; dz <= 1; ++dz) {
                 surfletSum += surflet(p, glm::floor(p) + glm::vec3(dx, dy, dz));
@@ -349,6 +349,69 @@ float perlinNoise3D(glm::vec3 p) {
         }
     }
     return surfletSum;
+}
+
+
+/*
+ * SMALL HOLE NOISE
+ * */
+glm::vec2 GetGradient(glm::vec2 intPos, float t) {
+
+    // Uncomment for calculated rand
+    //float rand = fract(sin(dot(intPos, vec2(12.9898, 78.233))) * 43758.5453);;
+
+    // Texture-based rand (a bit faster on my GPU)
+    // float rand = texture(iChannel0, intPos / 64.0).r;
+    float rand = noise2D(intPos);
+
+
+    // Rotate gradient: random starting rotation, random rotation rate
+    float angle = 6.283185 * rand + 4.0 * t * rand;
+
+    return glm::vec2(cos(angle), sin(angle));
+}
+
+
+float Pseudo3dNoise(glm::vec3 pos) {
+    glm::vec2 i = glm::vec2(floor(pos.x),floor(pos.y));
+    glm::vec2 f = glm::vec2(pos.x,pos.y) - i;
+    glm::vec2 blend = f * f * ((3.0f - 2.0f) * f);
+
+    // glm::vec2 testVal =
+    //     glm::mix(
+    //     glm::dot(GetGradient(glm::vec2(0, 0), pos.z), f - glm::vec2(0, 0)),
+    //     glm::dot(GetGradient(glm::vec2(1, 0), pos.z), f - glm::vec2(1, 0)),
+    //     blend.x);
+
+    float noiseVal =
+        glm::mix(
+            glm::mix(
+                glm::dot(GetGradient(i+ glm::vec2(0, 0), pos.z), f - glm::vec2(0, 0)),
+                glm::dot(GetGradient(i+ glm::vec2(1, 0), pos.z), f - glm::vec2(1, 0)),
+                blend.x),
+            glm::mix(
+                glm::dot(GetGradient(i+glm::vec2(0, 1), pos.z), f - glm::vec2(0, 1)),
+                glm::dot(GetGradient(i+glm::vec2(1, 1), pos.z), f - glm::vec2(1, 1)),
+                blend.x),
+            blend.y
+            );
+    // std::cout <<"NOISE VAL" << noiseVal << std::endl;
+    // std::cout <<"TEST VAL" << testVal[0] << std::endl;
+
+
+    noiseVal = abs(noiseVal);
+    glm::vec2 a = glm::vec2(noiseVal,1);
+    glm::vec2 b = glm::vec2(0.1,1);
+
+    // glm::lessThan(1,2);
+    // if(noiseVal < 0.3f){
+    //     noiseVal = noiseVal;
+    // } else {
+    //     noiseVal = 1.f;
+    // }
+    noiseVal = noiseVal;
+    // noiseVal = glm::step(0.1f,noiseVal);
+    return noiseVal / 0.7f; // normalize to about [-1..1]
 }
 
 
@@ -380,12 +443,12 @@ bool isBlockStone(int x, int y, int z,float denom) {
 
     // h = glm::smoothstep(0.5f,0.9f,h);
 
-    // std::cout << "H(Worley): " << h << std::endl;
+    //  //std::cout << "H(Worley): " << h << std::endl;
 
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
-    // std::cout << "yLimit: " << h << std::endl;
+    //  //std::cout << "yLimit: " << h << std::endl;
 
     return (y <= yLimit);
 }
@@ -404,14 +467,14 @@ float returnBlockStone(int x, int z,float denom) {
 
     // h = glm::smoothstep(0.5f,0.9f,h);
 
-    // std::cout << "H(Worley): " << h << std::endl;
+    //  //std::cout << "H(Worley): " << h << std::endl;
 
     // h = (glm::smoothstep(0.5f,0.6f,h) * 0.9f + (0.1f*h));
 
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
-    // std::cout << "yLimit: " << h << std::endl;
+    //  //std::cout << "yLimit: " << h << std::endl;
 
     return yLimit;
 }
@@ -424,12 +487,12 @@ bool isBlockDirt(int x, int y, int z,float denom) {
     float scalar = 20.f;
     float amp = 0.5;
 
-    // std::cout << "H(Worley): " << h << std::endl;
+    //  //std::cout << "H(Worley): " << h << std::endl;
 
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
-    // std::cout << "yLimit: " << h << std::endl;
+    //  //std::cout << "yLimit: " << h << std::endl;
 
     return (y <= yLimit);
 }
@@ -440,12 +503,12 @@ float returnBlockDirt(int x, int z,float denom) {
     float scalar = 20.f;
     float amp = 0.5;
 
-    // std::cout << "H(Worley): " << h << std::endl;
+    //  //std::cout << "H(Worley): " << h << std::endl;
 
     float hScaled = h * scalar;
     float bottomOffset = 128.f; //
     float yLimit = hScaled + bottomOffset;
-    // std::cout << "yLimit: " << h << std::endl;
+    //  //std::cout << "yLimit: " << h << std::endl;
 
     return yLimit;
 }
@@ -489,39 +552,40 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             float adjustH = glm::mix(grassH,mountainH,t);
             adjustH = glm::floor(adjustH);
 
-            // std::cout << "T(Biome): " << t << std::endl;
+            //  //std::cout << "T(Biome): " << t << std::endl;
             for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
                 int currY = blockY;
                 float caveH = returnCave(currX,currY,currZ,30.f);
                 caveH = floor(caveH);
-                // std::cout << "AdjustH: " << adjustH << std::endl;
+                //  //std::cout << "AdjustH: " << adjustH << std::endl;
                 //Work with the current values
                 if(currY >= 0 && currY <= 128) { //STONE 0 - 128
 
-
                     if(currY >= 10 && currY <= 128) {
-                        std::cout << caveH << std::endl;
-                        if(currY > caveH) {
-                            setGlobalBlockAt(currX, currY, currZ, EMPTY);
-                        } else if(currY == caveH){
-                            setGlobalBlockAt(currX, currY, currZ, SNOW);
-                        } else {
-                            setGlobalBlockAt(currX, currY, currZ, STONE);
+                         //std::cout << caveH << std::endl;
 
-                        }
+
+                        //CAVE GEN 1
+                        // if(currY > caveH) {
+                        //     setGlobalBlockAt(currX, currY, currZ, EMPTY);
+                        // } else if(currY == caveH){
+                        //     setGlobalBlockAt(currX, currY, currZ, SNOW);
+                        // } else {
+                        //     setGlobalBlockAt(currX, currY, currZ, STONE);
+                        // }
+
+                        setGlobalBlockAt(currX, currY, currZ, STONE);
+
+
                     } else if(currY <= 128) {
                         setGlobalBlockAt(currX, currY, currZ, STONE);
                     }
-
-
-
                 }
 
                 else if(currY> 128 && currY<=255) { //Parse other Block Types
-                    // std::cout << "After currY: " << currY << std::endl;
+                    //  //std::cout << "After currY: " << currY << std::endl;
                     // currY*=adjustH;
                     // currY = adjustH;
-                    ///CAVE ENTRANCE GENERATION:
 
 
                     if(t > 0.5 ) {
@@ -538,7 +602,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                         }
                     } else if(t <= 0.5) {
                         //isBlockDirt(currX,currY,currZ,30)
-                        // std::cout << "Compare:" << currY << ", " << grassH << std::endl;
+                        //  //std::cout << "Compare:" << currY << ", " << grassH << std::endl;
                         if(currY == adjustH) {
                             if(currY <138) {
                                 setGlobalBlockAt(currX, currY, currZ, DIRT);
@@ -553,6 +617,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                         }
                     }
 
+                    ///CAVE ENTRANCE GENERATION:
                     if(currY > caveH){
                         setGlobalBlockAt(currX, currY, currZ, EMPTY);
                     }
@@ -560,6 +625,25 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
 
             }
         }
+    }
+
+
+
+    //CARVE
+    for(int blockX = x; blockX< x+16; blockX++){
+        for(int blockZ = z; blockZ< z+16; blockZ++){
+            for(int blockY = 0; blockY< 128; blockY++){
+                float offset = fbm(glm::vec2(float(blockX),float(blockZ)));
+                float noise =  0.5 + 0.5 * Pseudo3dNoise(glm::vec3(float(blockX+0.3f),float(blockY+0.3f),float(blockZ+0.3f))/40.f);
+                std::cout<< "NOISE: " << noise << std::endl;
+                if(noise < 0.6) {
+                    setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+                } else {
+                    // setGlobalBlockAt(blockX, blockY, blockZ, STONE);
+                    // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+                }
+        }
+     }
     }
 
 }
