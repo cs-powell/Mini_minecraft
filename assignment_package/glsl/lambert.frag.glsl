@@ -25,6 +25,7 @@ in vec4 fs_LightVec;
 // in vec4 fs_Col;
 
 in vec4 fs_UV; // NEW
+uniform vec4 water; // ADDED BY CHRIS
 
 out vec4 out_Col; // This is the final output color that you will see on your
 // screen for the pixel that is currently being processed.
@@ -68,5 +69,16 @@ void main()
     //lit by our point light are not completely black.
 
     // Compute final shaded color
-    out_Col = vec4(diffuseColor.rgb * lightIntensity, diffuseColor.a);
+
+
+    vec3 blueFilter = vec3(1,1,2);
+    vec3 redFilter = vec3(2,1,1);
+
+    if(water[0] == 1) {
+        out_Col = vec4(diffuseColor.rgb * lightIntensity * blueFilter, diffuseColor.a);
+    } else if(water[0] == 2){
+        out_Col = vec4(diffuseColor.rgb * lightIntensity * redFilter, diffuseColor.a);
+    } else {
+        out_Col = vec4(diffuseColor.rgb * lightIntensity, diffuseColor.a);
+    }
 }
