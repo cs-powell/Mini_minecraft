@@ -65,6 +65,8 @@ public:
     // Calls Terrain::draw().
     void renderTerrain();
 
+    // NEW
+    GLuint filterWaterCheck();
 protected:
     // Automatically invoked when the user
     // presses a key on the keyboard
