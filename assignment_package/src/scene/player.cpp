@@ -32,6 +32,14 @@ Player::~Player()
 void Player::computePhysics(float dT, const Terrain &terrain) {
     m_velocity += (m_acceleration * dT);
     m_velocity *= (1.0f - m_drag * dT); // Apply drag
+
+    if(terrain.getGlobalBlockAt(glm::floor(this->mcr_position.x),glm::floor(this->mcr_position.y-1),glm::floor(this->mcr_position.z)) == LAVA){//ADDED BY CHRIS
+
+        m_velocity = m_velocity * 0.66f;
+
+    }
+
+
     // Proposed movement
     glm::vec3 proposedMove = m_velocity * dT;
 

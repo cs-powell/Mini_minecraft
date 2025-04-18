@@ -399,10 +399,10 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                         } else if(currY > 128 && currY<=138){ //WATER:
                             //If block has not been set yet, and is within y = 128-138, set to water
 
-                            if(testVar%5 == 0){
+                            if(testVar%5 < 3){
                                 setGlobalBlockAt(currX, currY, currZ, LAVA);
                             } else {
-                                setGlobalBlockAt(currX, currY, currZ, WATER);
+                                setGlobalBlockAt(currX, currY, currZ, LAVA);
                             }
                             testVar++;
                             // setGlobalBlockAt(currX, currY, currZ, WATER); //ORIGINAL LINE
