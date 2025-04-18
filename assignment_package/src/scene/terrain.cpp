@@ -404,12 +404,12 @@ float Pseudo3dNoise(glm::vec3 pos) {
     glm::vec2 b = glm::vec2(0.1,1);
 
     // glm::lessThan(1,2);
-    // if(noiseVal < 0.3f){
-    //     noiseVal = noiseVal;
-    // } else {
-    //     noiseVal = 1.f;
-    // }
-    noiseVal = noiseVal;
+    if(noiseVal < 0.3f){
+        noiseVal = noiseVal;
+    } else {
+        noiseVal = 1.f;
+    }
+    // noiseVal = noiseVal;
     // noiseVal = glm::step(0.1f,noiseVal);
     return noiseVal / 0.7f; // normalize to about [-1..1]
 }
@@ -618,9 +618,9 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                     }
 
                     ///CAVE ENTRANCE GENERATION:
-                    if(currY > caveH){
-                        setGlobalBlockAt(currX, currY, currZ, EMPTY);
-                    }
+                    // if(currY > caveH){
+                    //     setGlobalBlockAt(currX, currY, currZ, EMPTY);
+                    // }
                 }
 
             }
@@ -634,9 +634,11 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
         for(int blockZ = z; blockZ< z+16; blockZ++){
             for(int blockY = 0; blockY< 128; blockY++){
                 float offset = fbm(glm::vec2(float(blockX),float(blockZ)));
-                float noise =  0.5 + 0.5 * Pseudo3dNoise(glm::vec3(float(blockX+0.3f),float(blockY+0.3f),float(blockZ+0.3f))/40.f);
+                // float noise =  0.5 + 0.5 * Pseudo3dNoise(glm::vec3(float(blockX+0.3f)/2.f,float(blockY+0.3f)/2.f,float(blockZ+0.3f))/40.f);
+                float noise = perlinNoise3D(glm::vec3(float(blockX+0.3f)/2.f,float(blockY+0.3f)/2.f,float(blockZ+0.3f))/20.f);
+                noise = abs(noise);
                 std::cout<< "NOISE: " << noise << std::endl;
-                if(noise < 0.6) {
+                if(noise > 0.2) {
                     setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
                 } else {
                     // setGlobalBlockAt(blockX, blockY, blockZ, STONE);
@@ -656,8 +658,8 @@ void Terrain::CreateTestScene()
     // Create the Chunks that will
     // store the blocks for our
     // initial world space
-    for(int x = 0; x < 128; x += 16) {
-        for(int z = 0; z < 128; z += 16) {
+    for(int x = 0; x < 512; x += 16) {
+        for(int z = 0; z < 512; z += 16) {
             instantiateChunkAt(x, z);
         }
     }
