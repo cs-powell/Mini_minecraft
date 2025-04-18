@@ -135,6 +135,19 @@ void MyGL::initializeGL()
 }
 
 
+
+GLuint MyGL::filterWaterCheck() {
+    BlockType currBlock = m_terrain.getGlobalBlockAt(glm::floor(m_player.mcr_camera.mcr_position.x),glm::floor(m_player.mcr_camera.mcr_position.y),glm::floor(m_player.mcr_camera.mcr_position.z));
+    if(currBlock == WATER) {
+        return 1;
+    } else if(currBlock == LAVA) {
+        return 2;
+    } else {
+        return 0;
+    }
+}
+
+
 void MyGL::resizeGL(int w, int h) {
     //This code sets the concatenated view and perspective projection matrices used for
     //our scene's camera view.
@@ -187,6 +200,11 @@ void MyGL::sendPlayerDataToGUI() const {
 void MyGL::paintGL() {
     // Clear the screen so that we only see newly drawn images
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+
+    GLuint status = filterWaterCheck();
+    glm::vec4 statusVec = glm::vec4(status,0,0,0);
+    m_progLambert.setUnifVec4("water",statusVec);
 
     glm::mat4 viewproj = m_player.mcr_camera.getViewProj();
     m_progLambert.setUnifMat4("u_ViewProj", viewproj);
