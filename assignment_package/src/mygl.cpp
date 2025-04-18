@@ -66,7 +66,8 @@ void MyGL::initializeGL()
     // using multiple VAOs, we can just bind one once.
     glBindVertexArray(vao);
 
-    m_terrain.CreateTestScene();
+    m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
+    // m_terrain.CreateTestScene();
 
     m_progLambert.setUnifMat4("u_Model", glm::mat4());
     m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());

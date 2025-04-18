@@ -3,7 +3,8 @@
 
 Chunk::Chunk(int x, int z, OpenGLContext* context) :
     Drawable(context),
-    m_blocks(), minX(x), minZ(z), m_neighbors{{XPOS, nullptr}, {XNEG, nullptr}, {ZPOS, nullptr}, {ZNEG, nullptr}}
+    m_blocks(), minX(x), minZ(z), m_neighbors{{XPOS, nullptr}, {XNEG, nullptr}, {ZPOS, nullptr}, {ZNEG, nullptr}},
+    hasVBO(false)
 {
     std::fill_n(m_blocks.begin(), 65536, EMPTY);
 }
@@ -98,6 +99,8 @@ void Chunk::createVBOdata() {
     }
 
     buffer(posCol, idx);
+
+    hasVBO = true;
 }
 
 // make sure that neighbors are not out of bounds
@@ -144,4 +147,12 @@ void Chunk::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx) {
     generateBuffer(INTERLEAVED);
     bindBuffer(INTERLEAVED);
     mp_context->glBufferData(GL_ARRAY_BUFFER, posCol.size() * sizeof(glm::vec4), posCol.data(), GL_STATIC_DRAW);
+}
+
+int Chunk::getMinX() {
+    return minX;
+}
+
+int Chunk::getMinZ() {
+    return minZ;
 }

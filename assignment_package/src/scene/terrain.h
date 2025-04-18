@@ -7,7 +7,9 @@
 #include <unordered_set>
 #include "shaderprogram.h"
 #include "cube.h"
-
+#include "blocktypeworker.h"
+#include <QThreadPool>
+#include "vboworker.h"
 
 //using namespace std;
 
@@ -57,6 +59,8 @@ private:
 
     OpenGLContext* mp_context;
 
+    int64_t prevZone;
+
 public:
     Terrain(OpenGLContext *context);
     ~Terrain();
@@ -96,5 +100,7 @@ public:
     void renderNewChunk(int x, int z);
 
 
-void populateChunk(int x, int z);
+    void populateChunk(int x, int z);
+
+    void setZone(float x, float z);
 };

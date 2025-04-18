@@ -23,6 +23,12 @@ enum Direction : unsigned char
     XPOS, XNEG, YPOS, YNEG, ZPOS, ZNEG
 };
 
+// will need to modify struct to hold opaque/translucent buffers
+struct ChunkVBOData {
+    std::vector<glm::vec4> vertData;
+    std::vector<GLuint> indexData;
+};
+
 // Lets us use any enum class as the key of a
 // std::unordered_map
 struct EnumHash {
@@ -108,4 +114,9 @@ public:
     void setLocalBlockAt(unsigned int x, unsigned int y, unsigned int z, BlockType t);
     void linkNeighbor(uPtr<Chunk>& neighbor, Direction dir);
     void createVBOdata() override;
+
+    int getMinX();
+    int getMinZ();
+
+    bool hasVBO;
 };
