@@ -184,6 +184,9 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
                                 case SNOW:
                                     colors.push_back(glm::vec3(1.f,1.f,1.f));
                                     break;
+                                case LAVA:
+                                    colors.push_back(glm::vec3(1.f,0.f,0.f));
+                                    break;
                                 default:
                                     // Other block types are not yet handled, so we default to debug purple
                                     colors.push_back(glm::vec3(1.f, 0.f, 1.f));
@@ -518,6 +521,9 @@ float biomeBlender(int x, int z, float denom) {
 }
 
 
+
+
+
 float perlinWorm(int x, int y, int z) {
     float oct1 = perlinNoise3D(glm::vec3(x,y,z));
     float oct2 = perlinNoise3D(glm::vec3(x,y,z));
@@ -549,6 +555,8 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             float grassH = returnBlockDirt(currX,currZ,grassDenom);
             grassH = floor(grassH);
             t = glm::smoothstep(0.5f,0.6f,t);
+            //FORCE T
+            t = 0.f;
             float adjustH = glm::mix(grassH,mountainH,t);
             adjustH = glm::floor(adjustH);
 
@@ -632,17 +640,56 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
     //CARVE
     for(int blockX = x; blockX< x+16; blockX++){
         for(int blockZ = z; blockZ< z+16; blockZ++){
-            for(int blockY = 0; blockY< 128; blockY++){
+            for(int blockY = 0; blockY<= 138; blockY++){
                 float offset = fbm(glm::vec2(float(blockX),float(blockZ)));
-                // float noise =  0.5 + 0.5 * Pseudo3dNoise(glm::vec3(float(blockX+0.3f)/2.f,float(blockY+0.3f)/2.f,float(blockZ+0.3f))/40.f);
-                float noise = perlinNoise3D(glm::vec3(float(blockX+0.3f)/2.f,float(blockY+0.3f)/2.f,float(blockZ+0.3f))/20.f);
-                noise = abs(noise);
-                std::cout<< "NOISE: " << noise << std::endl;
-                if(noise > 0.2) {
-                    setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+
+                if(blockY > 128){
+                    float noise = perlinNoise3D(glm::vec3(blockX,blockY,blockZ) / 90.f);
+                    if(noise > 0.05) {
+                        setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+                    } else {
+
+                    }
                 } else {
-                    // setGlobalBlockAt(blockX, blockY, blockZ, STONE);
-                    // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+                    // float noise =  0.5 + 0.5 * Pseudo3dNoise(glm::vec3(float(blockX+0.3f)/2.f,float(blockY+0.3f)/2.f,float(blockZ+0.3f))/40.f);
+
+                    // METHOD 2: Best so far
+                    float noise1 = perlinNoise3D(glm::vec3(float(blockX+0.3f),float(blockZ+0.3f),float(blockY+0.3f)*5.f) / 40.f);
+
+                    //METHOD 3
+                    // float tempDenom = 1000.f;
+                    // float newX = WorleyNoise(glm::vec2(blockX+0.3f,blockZ+0.3f)/tempDenom);
+                    // float newY = WorleyNoise(glm::vec2(blockZ+0.3f,blockY+0.3f)/tempDenom);
+                    // float newZ = WorleyNoise(glm::vec2(blockZ+0.3f,blockX+0.3f)/tempDenom);
+
+                    // float noise = perlinNoise3D(glm::vec3(newX*blockX,newZ*blockZ,newY*blockY) / 400.f);
+
+                    //METHOD 4: SECOND BEST
+                    // float noise2 = perlinNoise3D(glm::vec3(blockX,blockZ,blockY) / 25.f);
+
+
+                    float noise2 = perlinNoise3D(glm::vec3(blockX,blockY,blockZ) / 25.f);
+
+
+
+                    float noise = noise2*0.2/noise1;
+
+
+                    noise = abs(noise);
+                    std::cout<< "NOISE: " << noise << std::endl;
+                    if(noise > 0.2) {
+                        if(blockY < 25){
+                            setGlobalBlockAt(blockX, blockY, blockZ, LAVA);
+
+                        } else {
+                            setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+
+                        }
+
+                    } else {
+                        // setGlobalBlockAt(blockX, blockY, blockZ, STONE);
+                        // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+                    }
                 }
         }
      }
@@ -658,8 +705,8 @@ void Terrain::CreateTestScene()
     // Create the Chunks that will
     // store the blocks for our
     // initial world space
-    for(int x = 0; x < 512; x += 16) {
-        for(int z = 0; z < 512; z += 16) {
+    for(int x = 0; x < 128; x += 16) {
+        for(int z = 0; z < 128; z += 16) {
             instantiateChunkAt(x, z);
         }
     }
