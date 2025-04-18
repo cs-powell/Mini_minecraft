@@ -352,7 +352,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
     // int mountainDenom = 100;
     // int grassDenom = 100;
 
-
+    int testVar = 0;
     for(int blockX = x; blockX< x+16; blockX++){
         for(int blockZ = z; blockZ< z+16; blockZ++){
             //Do magic
@@ -364,6 +364,8 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             float grassH = returnBlockDirt(currX,currZ,grassDenom);
             grassH = floor(grassH);
             t = glm::smoothstep(0.5f,0.6f,t);
+            //FORCE TERRAIN TO GRASS
+            t = 0.f;
             float adjustH = glm::mix(grassH,mountainH,t);
             adjustH = glm::floor(adjustH);
             for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
@@ -396,7 +398,15 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                                 setGlobalBlockAt(currX, currY, currZ, DIRT);
                         } else if(currY > 128 && currY<=138){ //WATER:
                             //If block has not been set yet, and is within y = 128-138, set to water
-                            setGlobalBlockAt(currX, currY, currZ, WATER);
+
+                            if(testVar%5 == 0){
+                                setGlobalBlockAt(currX, currY, currZ, LAVA);
+                            } else {
+                                setGlobalBlockAt(currX, currY, currZ, WATER);
+                            }
+                            testVar++;
+                            // setGlobalBlockAt(currX, currY, currZ, WATER); //ORIGINAL LINE
+
                         }
                     }
                 }
