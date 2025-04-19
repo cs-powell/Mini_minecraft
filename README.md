@@ -5,6 +5,9 @@ In order to implement caves, perlin noise was used as a basis. 3D Perlin noise b
 
 I chose to use perlin noise in two variations, then multiplied by a scaling factor and divided by each other, in order to get caves that were cavernous, yet still had a large horizontal expanse. 
 
+Filter's for water and lava were applied based on a checked performed for player position that allowed for the filter to be applied in the shader (based on the lambertian shader).
+The movement speed and "swimming" were implemented in a collaboration between the expertise of the milestone 1 terrain team member and milestone 1 physics team member in order to scale the movement appropriately based on the block type. 
+
 <img width="1392" alt="Screenshot 2025-04-18 at 6 39 02 PM" src="https://github.com/user-attachments/assets/b4b08380-d9ed-417c-a0df-052ba19084d9" />
 
 ### Difficulties
