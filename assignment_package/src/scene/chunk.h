@@ -28,15 +28,17 @@ class Chunk;
 // will need to modify struct to hold opaque/translucent buffers
 struct ChunkVBOData {
     Chunk* representedChunk;
-    std::vector<glm::vec4> vertData;
-    std::vector<GLuint> indexData;
+    std::vector<glm::vec4> opaqueVert;
+    std::vector<GLuint> opaqueIndex;
+    std::vector<glm::vec4> transVert;
+    std::vector<GLuint> transIndex;
 
     ChunkVBOData(Chunk* c)
         : representedChunk(c)
     {}
 
     ChunkVBOData(Chunk* c, std::vector<glm::vec4>& vertData, std::vector<GLuint> indexData)
-        : representedChunk(c), vertData(vertData), indexData(indexData)
+        : representedChunk(c), opaqueVert(vertData), opaqueIndex(indexData)
     {}
 };
 

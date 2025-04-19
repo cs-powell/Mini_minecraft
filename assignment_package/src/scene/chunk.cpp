@@ -191,8 +191,6 @@ glm::vec3 Chunk::getColor(BlockType b) const {
 
 void Chunk::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx) {
 
-    // std::cout << "BUFFERING: " << minX << minZ << std::endl;
-
     // indices
     generateBuffer(INDEX);
     bindBuffer(INDEX);
@@ -348,8 +346,6 @@ void Chunk::populateChunk() {
 }
 
 void Chunk::buffer() {
-
-    std::cout << "BUFFERING NO ARGS: " << minX << minZ << std::endl;
 
     if (idx.size() > 0) {
         // indices

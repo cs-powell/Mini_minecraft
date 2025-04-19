@@ -5,11 +5,11 @@ VBOWorker::VBOWorker()
 {}
 
 VBOWorker::VBOWorker(Chunk* c, std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx)
-    : QRunnable(), chunk(c), vert(posCol), index(idx)
+    : QRunnable(), chunk(c), opaqueVert(posCol), opaqueIndex(idx)
 {}
 
 VBOWorker::VBOWorker(QMutex* m, Chunk* c)
-    : QRunnable(), mutex(m), chunk(c), vert(), index()
+    : QRunnable(), mutex(m), chunk(c), opaqueVert(), opaqueIndex()
 {}
 
 /* VBOWorker::VBOWorker(QMutex* m, Chunk* c, std::vector<ChunkVBOData>& output)
@@ -21,11 +21,8 @@ VBOWorker::VBOWorker(QMutex* m, Chunk* c, std::vector<ChunkVBOData>* output)
 {}
 
 void VBOWorker::run() {
-    chunk->createVBODataInThread(vert, index);
+    chunk->createVBODataInThread(opaqueVert, opaqueIndex);
     mutex->lock();
-    output->push_back(ChunkVBOData(chunk, vert, index));
-    // std::cout << "OUTPUT SIZE: " << output->size() << std::endl;
+    output->push_back(ChunkVBOData(chunk, opaqueVert, opaqueIndex));
     mutex->unlock();
-
-    // chunk->createVBODataInThread(vert, index);
 }

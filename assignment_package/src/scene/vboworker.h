@@ -8,9 +8,12 @@ class VBOWorker : public QRunnable
 private:
     QMutex* mutex;
     std::vector<ChunkVBOData>* output;
-    std::vector<glm::vec4> vert;
-    std::vector<GLuint> index;
+    std::vector<glm::vec4> opaqueVert;
+    std::vector<GLuint> opaqueIndex;
+    std::vector<glm::vec4> transVert;
+    std::vector<GLuint> transIndex;
     Chunk* chunk;
+
 public:
     VBOWorker();
     VBOWorker(QMutex* m, Chunk* c);
