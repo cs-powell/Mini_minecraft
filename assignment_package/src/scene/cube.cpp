@@ -129,15 +129,46 @@ void createCubeIndices(GLuint (&cub_idx)[CUB_IDX_COUNT])
     }
 }
 
+// void createCubeVertexUV(glm::vec4 (&cub_vert_nor)[CUB_VERT_COUNT])
+// {
+//     int idx = 0;
+//     //Front
+//     for(int i = 0; i < 4; i++){
+//         cub_vert_nor[idx++] = glm::vec4(0,0,1,0);
+//     }
+//     //Right
+//     for(int i = 0; i < 4; i++){
+//         cub_vert_nor[idx++] = glm::vec4(1,0,0,0);
+//     }
+//     //Left
+//     for(int i = 0; i < 4; i++){
+//         cub_vert_nor[idx++] = glm::vec4(-1,0,0,0);
+//     }
+//     //Back
+//     for(int i = 0; i < 4; i++){
+//         cub_vert_nor[idx++] = glm::vec4(0,0,-1,0);
+//     }
+//     //Top
+//     for(int i = 0; i < 4; i++){
+//         cub_vert_nor[idx++] = glm::vec4(0,1,0,0);
+//     }
+//     //Bottom
+//     for(int i = 0; i < 4; i++){
+//         cub_vert_nor[idx++] = glm::vec4(0,-1,0,0);
+//     }
+// }
+
 void Cube::createVBOdata()
 {
     GLuint sph_idx[CUB_IDX_COUNT];
     glm::vec4 sph_vert_pos[CUB_VERT_COUNT];
     glm::vec4 sph_vert_nor[CUB_VERT_COUNT];
+    glm::vec4 sph_vert_uv[CUB_VERT_COUNT];
 
     createCubeVertexPositions(sph_vert_pos);
     createCubeVertexNormals(sph_vert_nor);
     createCubeIndices(sph_idx);
+    // createCubeVertexUV(sph_vert_uv);
 
     indexCounts[INDEX] = CUB_IDX_COUNT;
 

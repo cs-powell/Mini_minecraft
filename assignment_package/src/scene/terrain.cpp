@@ -154,9 +154,7 @@ Chunk* Terrain::instantiateChunkAt(int x, int z) {
 // it draws each Chunk with the given ShaderProgram
 void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shaderProgram) {
 
-    // std::cout << "DRAWING" << std::endl;
-
-    for(int x = minX; x < maxX; x += 16) {
+    /* for(int x = minX; x < maxX; x += 16) {
         for(int z = minZ; z < maxZ; z += 16) {
             const uPtr<Chunk> &chunk = getChunkAt(x, z);
             // std::cout << "chunk " << chunk->hasVBO << std::endl;
@@ -166,6 +164,34 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
                 // std::cout << "AT CHUNK: " << x << z << std::endl;
                 shaderProgram->drawInterleaved(*chunk);
             }
+            // chunk->destroyVBOdata();
+        }
+    } */
+    mp_context->printGLErrorLog();
+    // draw opaque
+    for(int x = minX; x < maxX; x += 16) {
+        for(int z = minZ; z < maxZ; z += 16) {
+            const uPtr<Chunk> &chunk = getChunkAt(x, z);
+            // chunk->createVBOdataOpaque();
+            mp_context->printGLErrorLog();
+            if (chunk->hasVBO) {
+                shaderProgram->drawInterleaved(*chunk, true);
+            }
+            mp_context->printGLErrorLog();
+            // chunk->destroyVBOdata();
+        }
+    }
+
+    // draw transparent
+    for(int x = minX; x < maxX; x += 16) {
+        for(int z = minZ; z < maxZ; z += 16) {
+            const uPtr<Chunk> &chunk = getChunkAt(x, z);
+            // chunk->createVBOdataTrans();
+            mp_context->printGLErrorLog();
+            if (chunk->hasVBO) { // might need to change for trans?
+                shaderProgram->drawInterleaved(*chunk, false);
+            }
+            mp_context->printGLErrorLog();
             // chunk->destroyVBOdata();
         }
     }
@@ -202,10 +228,10 @@ void Terrain::addNewChunk(float x, float z) {
         init = true;
         prevZone = currZone;
 
-        /* std::cout << "in Zone: " << currZone << std::endl;
+        std::cout << "in Zone: " << currZone << std::endl;
         std::cout << "prev zone same: " << prevZone << std::endl;
         std::cout << "zones equal? " << (currZone == prevZone) << std::endl;
-        std::cout << "prev zone null? " << (prevZone == NULL) << std::endl; */
+        std::cout << "prev zone null? " << (prevZone == NULL) << std::endl;
 
         // std::cout << "prev zone: " << prevZone << std::endl;
 
@@ -263,7 +289,6 @@ void Terrain::addNewChunk(float x, float z) {
             // ChunkVBOData data(vboMutex, c, vboWorkerOutput);
             VBOWorker* w = new VBOWorker(&outputMutex, c, &vboWorkerOutput);
             QThreadPool::globalInstance()->start(w);
-            // c->buffer();
             // c->destroyVBOdata();
             // maybe deallocate?
         }
@@ -282,7 +307,8 @@ void Terrain::bufferVBOOutput() {
     outputMutex.lock();
 
     for (auto& vboData: vboWorkerOutput) {
-        vboData.representedChunk->buffer(vboData.opaqueVert, vboData.opaqueIndex);
+        vboData.representedChunk->buffer(vboData.opaqueVert, vboData.opaqueIndex, true);
+        vboData.representedChunk->buffer(vboData.transVert, vboData.transIndex, false);
     }
 
     vboWorkerOutput.clear();
@@ -348,7 +374,7 @@ float WorleyNoise(glm::vec2 uv) {
 
 float noise2D(glm::vec2 p ) {
     return glm::fract(glm::sin(glm::dot(p, glm::vec2(127.1, 311.7))) *
-                 43758.5453);
+                      43758.5453);
 }
 
 
@@ -452,7 +478,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
     // int mountainDenom = 100;
     // int grassDenom = 100;
 
-
+    int testVar = 0;
     for(int blockX = x; blockX< x+16; blockX++){
         for(int blockZ = z; blockZ< z+16; blockZ++){
             //Do magic
@@ -464,6 +490,8 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             float grassH = returnBlockDirt(currX,currZ,grassDenom);
             grassH = floor(grassH);
             t = glm::smoothstep(0.5f,0.6f,t);
+            //FORCE TERRAIN TO GRASS
+            t = 0.f;
             float adjustH = glm::mix(grassH,mountainH,t);
             adjustH = glm::floor(adjustH);
             for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
@@ -493,10 +521,18 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                                 setGlobalBlockAt(currX, currY, currZ, GRASS);
                             }
                         } else if(currY < adjustH){ //DIRT & GRASS
-                                setGlobalBlockAt(currX, currY, currZ, DIRT);
+                            setGlobalBlockAt(currX, currY, currZ, DIRT);
                         } else if(currY > 128 && currY<=138){ //WATER:
                             //If block has not been set yet, and is within y = 128-138, set to water
-                            setGlobalBlockAt(currX, currY, currZ, WATER);
+
+                            if(testVar%5 < 3){
+                                setGlobalBlockAt(currX, currY, currZ, LAVA);
+                            } else {
+                                setGlobalBlockAt(currX, currY, currZ, LAVA);
+                            }
+                            testVar++;
+                            // setGlobalBlockAt(currX, currY, currZ, WATER); //ORIGINAL LINE
+
                         }
                     }
                 }

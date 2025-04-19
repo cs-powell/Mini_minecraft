@@ -1,4 +1,5 @@
-#version 150
+#version 330
+// ORIGINALLY 150
 // ^ Change this to version 130 if you have compatibility issues
 
 //This is a vertex shader. While it is called a "shader" due to outdated conventions, this file
@@ -7,6 +8,7 @@
 //If it were run on your CPU, each vertex would have to be processed in a FOR loop, one at a time.
 //This simultaneous transformation allows your program to run much faster, especially when rendering
 //geometry with millions of vertices.
+
 
 uniform mat4 u_Model;       // The matrix that defines the transformation of the
                             // object we're rendering. In this assignment,
@@ -25,13 +27,18 @@ uniform vec4 u_Color;       // When drawing the cube instance, we'll set our uni
 in vec4 vs_Pos;             // The array of vertex positions passed to the shader
 
 in vec4 vs_Nor;             // The array of vertex normals passed to the shader
+// in vec4 vs_Col;             // The array of vertex colors passed to the shader.
 
-in vec4 vs_Col;             // The array of vertex colors passed to the shader.
+in vec4 vs_UV;             // NEW
+
+
 
 out vec4 fs_Pos;
 out vec4 fs_Nor;            // The array of normals that has been transformed by u_ModelInvTr. This is implicitly passed to the fragment shader.
 out vec4 fs_LightVec;       // The direction in which our virtual light lies, relative to each vertex. This is implicitly passed to the fragment shader.
-out vec4 fs_Col;            // The color of each vertex. This is implicitly passed to the fragment shader.
+// out vec4 fs_Col;            // The color of each vertex. This is implicitly passed to the fragment shader.
+
+out vec4 fs_UV;
 
 const vec4 lightDir = normalize(vec4(0.5, 1, 0.75, 0));  // The direction of our virtual light, which is used to compute the shading of
                                         // the geometry in the fragment shader.
@@ -39,7 +46,9 @@ const vec4 lightDir = normalize(vec4(0.5, 1, 0.75, 0));  // The direction of our
 void main()
 {
     fs_Pos = vs_Pos;
-    fs_Col = vs_Col;                         // Pass the vertex colors to the fragment shader for interpolation
+    // fs_Col = vs_Col;                         // Pass the vertex colors to the fragment shader for interpolation
+    // NEW
+    fs_UV = vs_UV;
 
     mat3 invTranspose = mat3(u_ModelInvTr);
     fs_Nor = vec4(invTranspose * vec3(vs_Nor), 0);          // Pass the vertex normals to the fragment shader for interpolation.

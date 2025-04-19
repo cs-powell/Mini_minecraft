@@ -21,8 +21,9 @@ VBOWorker::VBOWorker(QMutex* m, Chunk* c, std::vector<ChunkVBOData>* output)
 {}
 
 void VBOWorker::run() {
-    chunk->createVBODataInThread(opaqueVert, opaqueIndex);
+    chunk->createVBODataInThreadOpaque(opaqueVert, opaqueIndex);
+    chunk->createVBODataInThreadTrans(transVert, transIndex);
     mutex->lock();
-    output->push_back(ChunkVBOData(chunk, opaqueVert, opaqueIndex));
+    output->push_back(ChunkVBOData(chunk, opaqueVert, opaqueIndex, transVert, transIndex));
     mutex->unlock();
 }

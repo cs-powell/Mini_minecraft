@@ -11,11 +11,11 @@ Player::Player(glm::vec3 pos, const Terrain &terrain)
     m_inHangTime(false), m_hangTimer(0.f), m_hangDuration(100.f),
     m_flight(true), m_camera(pos + glm::vec3(0, 1.5f, 0)), mcr_terrain(terrain), mcr_camera(m_camera)
 {
-    float playerSize = 0.5f;
+    float playerSize = 0.49f;
     for (int i = 0; i < 3; i++) {
         float y = static_cast<float>(i);
         if (i > 0) {
-            y -= 0.001f;
+            y -= 0.01f;
         }
         m_collPts.push_back(glm::vec3(-playerSize, y, -playerSize));
         m_collPts.push_back(glm::vec3(playerSize, y, -playerSize));
@@ -26,6 +26,24 @@ Player::Player(glm::vec3 pos, const Terrain &terrain)
 
 Player::~Player()
 {}
+
+void Player::setInBlock() {
+    switch(m_inBlock) {
+        case WATER:
+            m_drag = 0.0225;
+            m_jumping = false;
+            break;
+        case LAVA:
+            m_drag = 0.0225;
+            m_jumping = false;
+            break;
+        default:
+            m_drag = 0.015f;
+            m_jumping = false;
+            break;
+
+    }
+}
 
 // helpers
 // handle physics
@@ -96,7 +114,10 @@ void Player::handleCollisions(glm::vec3& proposedMove, float dT, const Terrain &
         if (proposedMove.x != 0) collX = gridMarch(ptsPos, glm::vec3(proposedMove.x, 0, 0),
                               terrain, &currDist, &out_blockHit, &faceNormal);
 
-        if (collX && currDist < minDistX) {
+        BlockType currBlock = terrain.getGlobalBlockAt(out_blockHit);
+        if (currBlock == WATER || currBlock == LAVA) {
+            m_inBlock = terrain.getGlobalBlockAt(out_blockHit);
+        } else if (collX && currDist < minDistX) {
             minDistX = currDist;
         }
     }
@@ -106,7 +127,10 @@ void Player::handleCollisions(glm::vec3& proposedMove, float dT, const Terrain &
         float currDist;
         if (proposedMove.y != 0) {
             bool feetY = gridMarch(ptsPos, glm::vec3(0, proposedMove.y, 0), terrain, &currDist, &out_blockHit,  &faceNormal);
-            if (feetY && currDist < minDistY) {
+            BlockType currBlock = terrain.getGlobalBlockAt(out_blockHit);
+            if (currBlock == WATER || currBlock == LAVA) {
+                m_inBlock = terrain.getGlobalBlockAt(out_blockHit);
+            }else if (feetY && currDist < minDistY) {
                 minDistY = currDist;
                 m_onGround = true;
             }
@@ -119,9 +143,10 @@ void Player::handleCollisions(glm::vec3& proposedMove, float dT, const Terrain &
         float currDist;
         if (proposedMove.z != 0) collZ = gridMarch(ptsPos, glm::vec3(0, 0, proposedMove.z),
                               terrain, &currDist, &out_blockHit, &faceNormal);
-
-
-        if (collZ && currDist < minDistZ) {
+        BlockType currBlock = terrain.getGlobalBlockAt(out_blockHit);
+        if (currBlock == WATER || currBlock == LAVA) {
+            m_inBlock = terrain.getGlobalBlockAt(out_blockHit);
+        } else if (collZ && currDist < minDistZ) {
             minDistZ = currDist;
         }
     }
@@ -213,6 +238,9 @@ void Player::inputsGround(InputBundle &inputs, float dT) {
         m_jumping = false;
     }
 
+    if (inputs.spacePressed && (m_inBlock == WATER || m_inBlock == LAVA)) {
+        m_acceleration.y += 0.0015f;
+    }
 
     handleGravityHang();
 }
