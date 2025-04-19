@@ -1,10 +1,12 @@
 # Milestone 2:
 ## Caves -- Christopher Powell
-In order to implement caves, perlin noise was used as a basis. 3D Perlin noise based on the current x, y, and z, coordinate was used in order to create perlin noise in 
 ### Explanation
+In order to implement caves, perlin noise was used as a basis. 3D Perlin noise based on the current x, y, and z, coordinate was used in order to create perlin noise.
 
+I chose to use perlin noise in two variations, then multiplied by a scaling factor and divided by each other, in order to get caves that were cavernous, yet still had a large horizontal expanse. 
 
 ### Difficulties
+Difficulties were in large part understanding 3d perlin noise and sampling the correct values. Following that, it was mainly a matter of finding the right balance of scaling parameters to make the caves not to expansive, yet also not so narrow that a player could not fit.
 
 ## Multithreading -- Trini Feng
 ### Explanation
