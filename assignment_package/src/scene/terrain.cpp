@@ -248,7 +248,7 @@ void Terrain::addNewChunk(float x, float z) {
             }
         }
 
-        std::cout << "processed chunks needing block data" << std::endl;
+        // std::cout << "processed chunks needing block data" << std::endl;
 
         // spawn BlockTypeWorker
         for (Chunk* chunk: chunksNeedingBlockData) {
@@ -257,7 +257,7 @@ void Terrain::addNewChunk(float x, float z) {
         }
         // BLOCKTYPE WORKING
 
-        std::cout << "blocktype workers" << std::endl;
+        // std::cout << "blocktype workers" << std::endl;
 
         // VBO data
 
@@ -271,7 +271,7 @@ void Terrain::addNewChunk(float x, float z) {
             // c->destroyVBOdata();
             // maybe deallocate?
         }
-        std::cout << "VBO data: " << chunksWithCompletedBlockData.size() << std::endl;
+        // std::cout << "VBO data: " << chunksWithCompletedBlockData.size() << std::endl;
         chunksWithCompletedBlockData.clear();
 
         vboMutex.unlock();
@@ -280,7 +280,7 @@ void Terrain::addNewChunk(float x, float z) {
 
     }
 
-    std::cout << "output size: " << vboWorkerOutput.size() << std::endl;
+    // std::cout << "output size: " << vboWorkerOutput.size() << std::endl;
 
 }
 
@@ -289,7 +289,7 @@ void Terrain::bufferVBOOutput() {
 
     outputMutex.lock();
 
-    std::cout << "buffering: " << vboWorkerOutput.size() << std::endl;
+    // std::cout << "buffering: " << vboWorkerOutput.size() << std::endl;
 
     for (auto& vboData: vboWorkerOutput) {
         vboData.representedChunk->buffer(vboData.vertData, vboData.indexData);

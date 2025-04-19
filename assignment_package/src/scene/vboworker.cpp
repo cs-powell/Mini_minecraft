@@ -24,7 +24,7 @@ void VBOWorker::run() {
     chunk->createVBODataInThread(vert, index);
     mutex->lock();
     output->push_back(ChunkVBOData(chunk, vert, index));
-    std::cout << "OUTPUT SIZE: " << output->size() << std::endl;
+    // std::cout << "OUTPUT SIZE: " << output->size() << std::endl;
     mutex->unlock();
 
     // chunk->createVBODataInThread(vert, index);
