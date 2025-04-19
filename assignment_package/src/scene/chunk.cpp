@@ -36,7 +36,7 @@ static Direction vecToDirection(const glm::ivec3& offset) {
     throw std::invalid_argument("Invalid offset: not a cardinal direction");
 }
 
-static glm::ivec3 directionToVev(Direction d) {
+static glm::ivec3 directionToVec(Direction d) {
     switch (d) {
     case XPOS: return glm::ivec3(1, 0, 0);
     case XNEG: return glm::ivec3(-1, 0, 0);
@@ -290,35 +290,46 @@ void Chunk::createVBOdataTrans() {
                         int dy = blockNeighbor.direction.y;
                         int dz = blockNeighbor.direction.z;
 
-                        // checks if block is on border of chunk or block is empty
-                        if (!border(x, y, z, dx, dy, dz) || this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
-                            Direction dir = vecToDirection(glm::ivec3(dx, dy, dz));
-                            glm::vec2 uvStart = getUVStartCoord(b, dir);
-                            if (b == WATER && !border(x, y, z, dx, dy, dz) && chunkNeigborExists(dir)) continue;
+                        Direction dir = vecToDirection(glm::ivec3(dx, dy, dz));
+                        glm::vec2 uvStart = getUVStartCoord(b, dir);
 
-                            glm::vec4 nor = glm::vec4(blockNeighbor.direction, 0.f);
-                            if (b == WATER || b == ICE) {
-                                for (int i = 0; i < 4; i++) {
-                                    glm::vec4 uv = glm::vec4(uvStart + uvOffsets[i], 0, 0);
-
-                                    if (b == LAVA || b == WATER) {
-                                        uv.z = 1.f;
-                                    }
-                                    posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
-                                    posCol.push_back(uv);
-                                    posCol.push_back(nor);
-
-                                }
-                                // index of positions after parsed from interleaved
-                                // Two separate buffers for idx
-                                for (int i = 0; i < 2; i++) {
-                                    idx.push_back(minVerts);
-                                    idx.push_back(minVerts + i + 1);
-                                    idx.push_back(minVerts + i + 2);
-                                }
-                                minVerts += 4;
-                            }
+                        BlockType neighborType;
+                        if (!border(x, y, z, dx, dy, dz)) {
+                            neighborType = getBlockNextChunk(glm::ivec3(x, y,z), dir);
+                        } else {
+                            neighborType = getLocalBlockAt(x + dx, y + dy, z + dz);
                         }
+
+                        if (!isTransparentBlock(b)) continue;
+
+                        if (b == WATER && neighborType == WATER) continue;
+
+                        glm::vec4 nor = glm::vec4(blockNeighbor.direction, 0.f);
+
+                            for (int i = 0; i < 4; i++) {
+                                glm::vec4 uv = glm::vec4(uvStart + uvOffsets[i], 0, 0);
+
+                                if (b == LAVA || b == WATER) {
+                                    uv.z = 1.f;
+                                }
+                                posCol.push_back(glm::vec4(minX + x, y, minZ + z, 0) + blockNeighbor.faceData[i]);
+                                posCol.push_back(uv);
+                                posCol.push_back(nor);
+
+                            }
+                            // index of positions after parsed from interleaved
+                            // Two separate buffers for idx
+                            for (int i = 0; i < 2; i++) {
+                                idx.push_back(minVerts);
+                                idx.push_back(minVerts + i + 1);
+                                idx.push_back(minVerts + i + 2);
+                            }
+                            minVerts += 4;
+
+                        // checks if block is on border of chunk or block is empty
+                        // if (!border(x, y, z, dx, dy, dz) || this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
+
+                        // }
 
                     }
                 }
@@ -328,6 +339,25 @@ void Chunk::createVBOdataTrans() {
 
     buffer(posCol, idx, false);
 }
+
+bool Chunk::isTransparentBlock(BlockType b) const{
+    return b == WATER || b == LAVA;
+}
+
+BlockType Chunk::getBlockNextChunk(glm::ivec3 pos, Direction dir) const {
+    Chunk* c = m_neighbors.at(dir);
+    glm::ivec3 neighborVec = directionToVec(dir);
+    glm::ivec3 neighbor = pos;
+    for (int i = 0; i < 2; i++) {
+        if (neighborVec[i] == -1) {
+            neighbor[i] = 15;
+        } else if (neighborVec[i] == -1) {
+            neighbor[i] = 0;
+        }
+    }
+    return c->getLocalBlockAt(neighbor.x, neighbor.y, neighbor.z);
+}
+
 
 // make sure that neighbors are not out of bounds
 bool Chunk::border(int x, int y, int z, int dx, int dy, int dz) const {

@@ -23,7 +23,7 @@ enum Direction : unsigned char
     XPOS, XNEG, YPOS, YNEG, ZPOS, ZNEG
 };
 
-static glm::ivec3 directionToVev(Direction d);
+static glm::ivec3 directionToVec(Direction d);
 
 
 static Direction vecToDirection(const glm::ivec3& offset);
@@ -104,12 +104,14 @@ private:
 
     bool border(int x, int y, int z, int dx, int dy, int dz) const;
     bool chunkNeigborExists(Direction dir) const;
+    BlockType getBlockNextChunk(glm::ivec3 pos, Direction dir) const;
     glm::vec3 getColor(BlockType b) const;
     void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx, bool isOpaque);
 
     glm::vec2 getUVStartCoord(const BlockType b, const Direction dir) const;
 
     glm::ivec3 globalToLocalCoords(const glm::ivec3 &pos, Direction dir) const;
+    bool isTransparentBlock(BlockType b) const;
 public:
     const float UV_TILE_SIZE = 1.f / 16.f;
     Chunk(int x, int z, OpenGLContext* context);
