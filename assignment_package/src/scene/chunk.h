@@ -23,10 +23,21 @@ enum Direction : unsigned char
     XPOS, XNEG, YPOS, YNEG, ZPOS, ZNEG
 };
 
+class Chunk;
+
 // will need to modify struct to hold opaque/translucent buffers
 struct ChunkVBOData {
+    Chunk* representedChunk;
     std::vector<glm::vec4> vertData;
     std::vector<GLuint> indexData;
+
+    ChunkVBOData(Chunk* c)
+        : representedChunk(c)
+    {}
+
+    ChunkVBOData(Chunk* c, std::vector<glm::vec4>& vertData, std::vector<GLuint> indexData)
+        : representedChunk(c), vertData(vertData), indexData(indexData)
+    {}
 };
 
 // Lets us use any enum class as the key of a
@@ -105,7 +116,9 @@ private:
 
     bool border(int x, int y, int z, int dx, int dy, int dz) const;
     glm::vec3 getColor(BlockType b) const;
-    void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
+
+    std::vector<glm::vec4> posCol;
+
 
 public:
     Chunk(int x, int z, OpenGLContext* context);
@@ -119,4 +132,21 @@ public:
     int getMinZ();
 
     bool hasVBO;
+
+    void populateChunk();
+
+    float noise2D(glm::vec2 p);
+    float interpNoise2D(float x, float y);
+    float fbm(glm::vec2 xz);
+    float returnBlockDirt(int x, int z, float denom);
+    float biomeBlender(int x, int z, float denom);
+    float returnBlockStone(int x, int z, float denom);
+
+    void createVBODataInThread(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
+
+    void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
+
+    void buffer();
+
+    std::vector<GLuint> idx;
 };

@@ -66,8 +66,8 @@ void MyGL::initializeGL()
     // using multiple VAOs, we can just bind one once.
     glBindVertexArray(vao);
 
-    m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
     // m_terrain.CreateTestScene();
+    m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
 
     m_progLambert.setUnifMat4("u_Model", glm::mat4());
     m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
@@ -104,6 +104,7 @@ float MyGL::getDT() {
 // entities in the scene.
 void MyGL::tick() {
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
+    m_terrain.bufferVBOOutput();
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     m_player.tick(getDT(), m_inputs);
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
@@ -154,7 +155,8 @@ void MyGL::renderTerrain() {
     int playerRadius = 32;
 
     // Clamping boundaries so we don't crash?
-    m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 256), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 256), &m_progLambert);
+    m_terrain.draw(16 * xFloor - playerRadius, 16 * xFloor + playerRadius, 16 * zFloor - playerRadius, 16 * zFloor + playerRadius, &m_progLambert);
+    // m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 256), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 256), &m_progLambert);
     // m_terrain.draw(0, 64, 0, 64, &m_progLambert);
 }
 

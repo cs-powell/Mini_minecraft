@@ -4,7 +4,9 @@
 #include <iostream>
 
 Terrain::Terrain(OpenGLContext *context)
-    : m_chunks(), m_generatedTerrain(), mp_context(context)
+    : m_chunks(), m_generatedTerrain(), mp_context(context),
+    vboMutex(), blockMutex(), outputMutex(), vboWorkerOutput(),
+    chunksWithCompletedBlockData(), prevZone(NULL), init(false)
 {}
 
 Terrain::~Terrain() {
@@ -152,11 +154,18 @@ Chunk* Terrain::instantiateChunkAt(int x, int z) {
 // it draws each Chunk with the given ShaderProgram
 void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shaderProgram) {
 
+    // std::cout << "DRAWING" << std::endl;
+
     for(int x = minX; x < maxX; x += 16) {
         for(int z = minZ; z < maxZ; z += 16) {
             const uPtr<Chunk> &chunk = getChunkAt(x, z);
+            // std::cout << "chunk " << chunk->hasVBO << std::endl;
             // chunk->createVBOdata();
-            shaderProgram->drawInterleaved(*chunk);
+            // chunk->buffer();
+            if (chunk->hasVBO) { // if chunk has been buffered
+                // std::cout << "AT CHUNK: " << x << z << std::endl;
+                shaderProgram->drawInterleaved(*chunk);
+            }
             // chunk->destroyVBOdata();
         }
     }
@@ -187,12 +196,21 @@ void Terrain::addNewChunk(float x, float z) {
     // check if curr zone equals previous zone
     int64_t currZone = toKey(xFloor, zFloor);
 
-    if (currZone != prevZone) {
-        QMutex blockMutex;
-        QMutex vboMutex;
+
+    if (prevZone == NULL || currZone != prevZone) {
+
+        init = true;
+        prevZone = currZone;
+
+        /* std::cout << "in Zone: " << currZone << std::endl;
+        std::cout << "prev zone same: " << prevZone << std::endl;
+        std::cout << "zones equal? " << (currZone == prevZone) << std::endl;
+        std::cout << "prev zone null? " << (prevZone == NULL) << std::endl; */
+
+        // std::cout << "prev zone: " << prevZone << std::endl;
 
         std::vector<Chunk*> chunksNeedingBlockData;
-        std::vector<Chunk*> chunksWithCompletedBlockData;
+        // std::vector<Chunk*> chunksWithCompletedBlockData;
 
         for (int dx = -128; dx <= 128; dx += 64) {
             for (int dz = -128; dz <= 128; dz += 64) {
@@ -230,35 +248,56 @@ void Terrain::addNewChunk(float x, float z) {
             }
         }
 
+        std::cout << "processed chunks needing block data" << std::endl;
+
         // spawn BlockTypeWorker
         for (Chunk* chunk: chunksNeedingBlockData) {
-            chunksWithCompletedBlockData.push_back(chunk);
-            BlockTypeWorker* w = new BlockTypeWorker(&blockMutex, this, chunk->getMinX(), chunk->getMinZ());
+            BlockTypeWorker* w = new BlockTypeWorker(&vboMutex, chunk, &chunksWithCompletedBlockData);
             QThreadPool::globalInstance()->start(w);
         }
-        QThreadPool::globalInstance()->waitForDone();
+        // BLOCKTYPE WORKING
+
+        std::cout << "blocktype workers" << std::endl;
 
         // VBO data
-        std::vector<ChunkVBOData> vboWorkerOutput;
 
         vboMutex.lock();
 
         for (Chunk* c: chunksWithCompletedBlockData) {
-            VBOWorker* w = new VBOWorker(c);
+            // ChunkVBOData data(vboMutex, c, vboWorkerOutput);
+            VBOWorker* w = new VBOWorker(&outputMutex, c, &vboWorkerOutput);
             QThreadPool::globalInstance()->start(w);
+            // c->buffer();
+            // c->destroyVBOdata();
             // maybe deallocate?
         }
-        QThreadPool::globalInstance()->waitForDone();
+        std::cout << "VBO data: " << chunksWithCompletedBlockData.size() << std::endl;
         chunksWithCompletedBlockData.clear();
 
         vboMutex.unlock();
 
-        std::cout << "CURRENT ZONE: " << currZone << std::endl;
-        std::cout << "PREVIOUS ZONE: " << prevZone << std::endl;
-        prevZone = currZone;
+        // vboWorkerOutput.clear();
 
     }
 
+    std::cout << "output size: " << vboWorkerOutput.size() << std::endl;
+
+}
+
+void Terrain::bufferVBOOutput() {
+
+
+    outputMutex.lock();
+
+    std::cout << "buffering: " << vboWorkerOutput.size() << std::endl;
+
+    for (auto& vboData: vboWorkerOutput) {
+        vboData.representedChunk->buffer(vboData.vertData, vboData.indexData);
+    }
+
+    vboWorkerOutput.clear();
+
+    outputMutex.unlock();
 }
 
 glm::vec2 random2( glm::vec2 p ) {
