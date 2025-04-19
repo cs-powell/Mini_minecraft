@@ -19,6 +19,7 @@ private:
     // booleans
     bool m_flight;
     bool m_onGround;
+    BlockType m_inBlock;
 
     Camera m_camera;
     const Terrain &mcr_terrain;
@@ -31,6 +32,7 @@ private:
     void handleHangTimer(float dT);
     void handleCollisions(glm::vec3& proposedMove, float dT, const Terrain &terrain);
     void handleGravityHang();
+    void setInBlock();
 
     // process Inputs
     void processInputs(InputBundle &inputs, float dT);
