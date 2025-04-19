@@ -3,6 +3,32 @@ files changed:
 -chunk.cpp
 -chunk.h
 
+
+Milestone 2:
+
+Perlin Noise:
+https://gamedev.stackexchange.com/questions/33590/how-to-generate-caves-that-resemble-those-of-minecraft
+
+https://gamedev.stackexchange.com/questions/53400/cave-generation-with-perlin-worms?rq=1
+
+https://libnoise.sourceforge.net/examples/worms/index.html
+
+https://stackoverflow.com/questions/73177672/perlin-worm-between-two-specific-points-3d-or-how-to-generate-a-tunnel-between
+
+https://gamedev.stackexchange.com/questions/53400/cave-generation-with-perlin-worms
+
+https://www.gdcvault.com/play/1025191/Math-for-Game-Programmers-Digging
+
+https://stackoverflow.com/questions/70477601/perlin-worms-for-2d-cave-generation
+
+https://accidentalnoise.sourceforge.net/minecraftworlds.html
+
+https://forum.playboundless.com/t/having-the-hardest-time-with-cave-noise/2664/2
+
+
+
+
+Milestone 1: 
 2025-04-06 6:30pm: Enhanced for loop on unordered map https://stackoverflow.com/questions/6963894/how-to-use-range-based-for-loop-with-stdmap
 
 2025-04-08: Git Help for branches:
