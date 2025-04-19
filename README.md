@@ -8,12 +8,20 @@ In order to implement caves, perlin noise was used as a basis. 3D Perlin noise b
 
 ## Multithreading -- Trini Feng
 ### Explanation
+In this milestone, I implemented multithreading to more smoothly populate new blocks and generate VBO data. Most of this functionality took place in Terrain::addNewChunk(), which I called with every tick to expand new terrain generation zones and spawn new threads. First, we iterate through the 5x5 nearby zones (in both directions) and add chunks that need to be populated to a vector, while adding chunks that already exist but need re-generated VBO data to another vector.
+
+The method then is separated into a few parts. First, the chunks that need to be populated each spawn a BlockTypeWorker thread that populates the chunk and its BlockTypes. These chunks are also added to the vector of chunks that need VBO data after completion. Second, the chunks that need VBO data each spawn a VBOWorker to create VBO data and add it to another vector of VBO data. Finally, we iterate through the VBO data vector in another method to buffer this VBO data to the GPU.
+
+I chose to use QThreadPool, QRunnable, and QMutex as my basis for multithreading because Qt's built-in classes automatically deallocate each worker thread, so I would not have to handle this case by myself. I also chose to use a struct of VBO data as it would make it easier to iterate through when buffering the data to the GPU. Additionally, I added checks to the Terrain::draw() method to only draw a chunk when its VBO data was finally buffered.
 ### Difficulties
+My main difficulty was understanding the flow of logic through the different vectors and outputs. At first, I wasn't sure which properties and data was being handled concurrently and how we should wait (or not wait) for threads to finish. This also made it difficult to handle the order of certain events, especially buffering to OpenGL. I also had some difficulty in refactoring methods that we used in Milestone 1.
 
-
-## Textures -- Zach Rentala
+## Texturing -- Zach Rentala 
 ### Explanation
+In this milestone, I implemented texturing. First, I used the code from class to import the texture image and set up the sampler in the fragment shader. I then figured out how to pass in the UV coordinates instead of the colors for each fragment. I did so in my createVBOData function which, for each block, found the type of the block and determined the bottom left corner of the texture tile that correlates to that block. Then, for each vertex, I make its u v coordinate to be some combination of <u, v> and <u+1/16, v+1/16>. These get buffered into two separate index and PosUVNor buffers for opaque and transparent blocks. I use two different createVBOdata functions to make the boolean logic easier. In ShaderPointer's drawInterleaved, I make sure to flag if we are trying to render transparent or opaque objects to tell it what buffer to read from. In Terrain's draw call, I use two passes to draw the opaque blocks first then the transparent blocks after so the opaque blocks would be rendered underneath. We checked many isssues listed in the difficulties section to make sure the water would render correctly. Finally, to deal with texture animation, the z coordinate of the vec4 used to input UV values was used as a binary flag to indicate whether the texture should be animated. If so, a u coordinate offset was added to the u coord of the fragment which changed over time and circled back onto itself using the mod function to look like continuously running water or lava.
+
 ### Difficulties
+My only difficulty with this section was correctly rendering the water such that it only drew faces if the neighbor block is EMPTY. Originally, the borders of the chunks were visible because the water would render the faces since it did not detect the edge in the neighbor chunk. Initially, I checked whether the chunk neighbor existed and if so, it did not render it. This got rid of the borders, but would not render it if we are at the edge of our world. I then checked whether the neighboring block in the neighbor chunk was water and if so do not render the face. This seemed to have solved the issue.
 
 
 
@@ -50,11 +58,3 @@ Finally, for jump, I implemented a Mario-like hold-space-bar-for-variable-height
 
 ### Difficulties
 The primary difficulty for me was implementing collision detection because I misinterpreted the lectures and would break whenever a collision is deteceted instead of letting the for loop run and getting the min distance. Because of this, my character would erroneously collide with empty blocks and was 1 block too high.
-
-
-## Texturing -- Zach Rentala 
-### Explanation
-In this milestone, I implemented texturing. First, I used the code from class to import the texture image and set up the sampler in the fragment shader. I then figured out how to pass in the UV coordinates instead of the colors for each fragment. I did so in my createVBOData function which, for each block, found the type of the block and determined the bottom left corner of the texture tile that correlates to that block. Then, for each vertex, I make its u v coordinate to be some combination of <u, v> and <u+1/16, v+1/16>. These get buffered into two separate index and PosUVNor buffers for opaque and transparent blocks. I use two different createVBOdata functions to make the boolean logic easier. In ShaderPointer's drawInterleaved, I make sure to flag if we are trying to render transparent or opaque objects to tell it what buffer to read from. In Terrain's draw call, I use two passes to draw the opaque blocks first then the transparent blocks after so the opaque blocks would be rendered underneath. We checked many isssues listed in the difficulties section to make sure the water would render correctly. Finally, to deal with texture animation, the z coordinate of the vec4 used to input UV values was used as a binary flag to indicate whether the texture should be animated. If so, a u coordinate offset was added to the u coord of the fragment which changed over time and circled back onto itself using the mod function to look like continuously running water or lava.
-
-### Difficulties
-My only difficulty with this section was correctly rendering the water such that it only drew faces if the neighbor block is EMPTY. Originally, the borders of the chunks were visible because the water would render the faces since it did not detect the edge in the neighbor chunk. Initially, I checked whether the chunk neighbor existed and if so, it did not render it. This got rid of the borders, but would not render it if we are at the edge of our world. I then checked whether the neighboring block in the neighbor chunk was water and if so do not render the face. This seemed to have solved the issue.
