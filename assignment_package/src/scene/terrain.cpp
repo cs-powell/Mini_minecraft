@@ -284,6 +284,58 @@ float fbm(glm::vec2 xz) {
     return total;
 }
 
+
+glm::vec3 random3(glm::vec3 p ) {
+    return glm::fract(glm::sin(glm::vec3(glm::dot(p,glm::vec3(127.1, 311.7,245.5)),
+                                         glm::dot(p,glm::vec3(269.5, 183.3,245.5)),
+                                         glm::dot(p,glm::vec3(420.6, 631.2,245.5))
+                                         )) * 43758.5453f);
+}
+
+
+float surflet(glm::vec3 p, glm::vec3 gridPoint) {
+    // Compute the distance between p and the grid point along each axis, and warp it with a
+    // quintic function so we can smooth our cells
+    glm::vec3 t2 = glm::abs(p - gridPoint);
+    glm::vec3 t = glm::vec3(1.f) - 6.f * glm::pow(t2, glm::vec3(5.f)) + 15.f * glm::pow(t2, glm::vec3(4.f)) - 10.f * glm::pow(t2, glm::vec3(3.f));
+    // Get the random vector for the grid point (assume we wrote a function random2
+    // that returns a vec2 in the range [0, 1])
+    glm::vec3 gradient = random3(gridPoint) * 2.f - glm::vec3(1., 1., 1.);
+    // Get the vector from the grid point to P
+    glm::vec3 diff = p - gridPoint;
+    // Get the value of our height field by dotting grid->P with our gradient
+    float height = glm::dot(diff, gradient);
+    // Scale our height field (i.e. reduce it) by our polynomial falloff function
+    return height * t.x * t.y * t.z;
+}
+
+
+float perlinNoise3D(glm::vec3 p) { //BIG HOLE NOISE
+    float surfletSum = 0.f;
+    // Iterate over the four integer corners surrounding uv
+    for(int dx = 0; dx <= 1; ++dx) {
+        for(int dy = 0; dy <= 1; ++dy) {
+            for(int dz = 0; dz <= 1; ++dz) {
+                surfletSum += surflet(p, glm::floor(p) + glm::vec3(dx, dy, dz));
+            }
+        }
+    }
+    return surfletSum;
+}
+
+float returnCave(int x, int y, int z,float denom) {
+    float noiseOffset = 1.0f;
+    float fract = fbm(glm::vec2(x,z));
+    float h1 = perlinNoise3D((glm::vec3(float(x)*noiseOffset,float(y)*noiseOffset,float(z)*noiseOffset)/denom)); // In Range 0 to 1
+    float h = (h1+1.0)/2.0;
+    float scalar = 255.f;
+    float amp = 0.5;
+    float hScaled = h * scalar;
+    float bottomOffset = 0.f;
+    float yLimit = hScaled + bottomOffset * fract;
+    return yLimit;
+}
+
 bool isBlockStone(int x, int y, int z,float denom){
     float h = fbm((glm::vec2(float(x),float(z))/denom)); // In Range 0 to 1
     float scalar = 100.f;
@@ -352,7 +404,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
     // int mountainDenom = 100;
     // int grassDenom = 100;
 
-    int testVar = 0;
+
     for(int blockX = x; blockX< x+16; blockX++){
         for(int blockZ = z; blockZ< z+16; blockZ++){
             //Do magic
@@ -364,19 +416,49 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             float grassH = returnBlockDirt(currX,currZ,grassDenom);
             grassH = floor(grassH);
             t = glm::smoothstep(0.5f,0.6f,t);
-            //FORCE TERRAIN TO GRASS
+            //FORCE T
             t = 0.f;
             float adjustH = glm::mix(grassH,mountainH,t);
             adjustH = glm::floor(adjustH);
+
+            //  //std::cout << "T(Biome): " << t << std::endl;
             for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
-
                 int currY = blockY;
-
+                float caveH = returnCave(currX,currY,currZ,30.f);
+                caveH = floor(caveH);
+                //  //std::cout << "AdjustH: " << adjustH << std::endl;
                 //Work with the current values
-                if(currY >= 0 && currY <= 128){ //STONE 0 - 128
-                    setGlobalBlockAt(currX, currY, currZ, STONE);
-                } else if(currY> 128 && currY<=255) { //Parse other Block Types
+                if(currY >= 0 && currY <= 128) { //STONE 0 - 128
+
+                    if(currY >= 10 && currY <= 128) {
+                        //std::cout << caveH << std::endl;
+
+
+                        //CAVE GEN 1
+                        // if(currY > caveH) {
+                        //     setGlobalBlockAt(currX, currY, currZ, EMPTY);
+                        // } else if(currY == caveH){
+                        //     setGlobalBlockAt(currX, currY, currZ, SNOW);
+                        // } else {
+                        //     setGlobalBlockAt(currX, currY, currZ, STONE);
+                        // }
+
+                        setGlobalBlockAt(currX, currY, currZ, STONE);
+
+
+                    } else if(currY <= 128) {
+                        setGlobalBlockAt(currX, currY, currZ, STONE);
+                    }
+                }
+
+                else if(currY> 128 && currY<=255) { //Parse other Block Types
+                    //  //std::cout << "After currY: " << currY << std::endl;
+                    // currY*=adjustH;
+                    // currY = adjustH;
+
+
                     if(t > 0.5 ) {
+                        // isBlockStone(currX,currY,currZ,30)
                         if(currY <= adjustH) { //STONE
                             if(currY > 200) {
                                 setGlobalBlockAt(currX, currY, currZ, SNOW);
@@ -388,6 +470,8 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                             setGlobalBlockAt(currX, currY, currZ, WATER);
                         }
                     } else if(t <= 0.5) {
+                        //isBlockDirt(currX,currY,currZ,30)
+                        //  //std::cout << "Compare:" << currY << ", " << grassH << std::endl;
                         if(currY == adjustH) {
                             if(currY <138) {
                                 setGlobalBlockAt(currX, currY, currZ, DIRT);
@@ -395,22 +479,79 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                                 setGlobalBlockAt(currX, currY, currZ, GRASS);
                             }
                         } else if(currY < adjustH){ //DIRT & GRASS
-                                setGlobalBlockAt(currX, currY, currZ, DIRT);
+                            setGlobalBlockAt(currX, currY, currZ, DIRT);
                         } else if(currY > 128 && currY<=138){ //WATER:
                             //If block has not been set yet, and is within y = 128-138, set to water
-
-                            if(testVar%5 < 3){
-                                setGlobalBlockAt(currX, currY, currZ, LAVA);
-                            } else {
-                                setGlobalBlockAt(currX, currY, currZ, LAVA);
-                            }
-                            testVar++;
-                            // setGlobalBlockAt(currX, currY, currZ, WATER); //ORIGINAL LINE
-
+                            setGlobalBlockAt(currX, currY, currZ, WATER);
                         }
                     }
+
+                    ///CAVE ENTRANCE GENERATION:
+                    // if(currY > caveH){
+                    //     setGlobalBlockAt(currX, currY, currZ, EMPTY);
+                    // }
                 }
 
+            }
+        }
+    }
+
+
+
+    //CARVE
+    for(int blockX = x; blockX< x+16; blockX++){
+        for(int blockZ = z; blockZ< z+16; blockZ++){
+            for(int blockY = 0; blockY<= 138; blockY++){
+                float offset = fbm(glm::vec2(float(blockX),float(blockZ)));
+
+                if(blockY > 128){
+                    float noise = perlinNoise3D(glm::vec3(blockX,blockY,blockZ) / 90.f);
+                    if(noise > 0.05) {
+                        setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+                    } else {
+
+                    }
+                } else {
+                    // float noise =  0.5 + 0.5 * Pseudo3dNoise(glm::vec3(float(blockX+0.3f)/2.f,float(blockY+0.3f)/2.f,float(blockZ+0.3f))/40.f);
+
+                    // METHOD 2: Best so far
+                    float noise1 = perlinNoise3D(glm::vec3(float(blockX+0.3f),float(blockZ+0.3f),float(blockY+0.3f)*5.f) / 40.f);
+
+                    //METHOD 3
+                    // float tempDenom = 1000.f;
+                    // float newX = WorleyNoise(glm::vec2(blockX+0.3f,blockZ+0.3f)/tempDenom);
+                    // float newY = WorleyNoise(glm::vec2(blockZ+0.3f,blockY+0.3f)/tempDenom);
+                    // float newZ = WorleyNoise(glm::vec2(blockZ+0.3f,blockX+0.3f)/tempDenom);
+
+                    // float noise = perlinNoise3D(glm::vec3(newX*blockX,newZ*blockZ,newY*blockY) / 400.f);
+
+                    //METHOD 4: SECOND BEST
+                    // float noise2 = perlinNoise3D(glm::vec3(blockX,blockZ,blockY) / 25.f);
+
+
+                    float noise2 = perlinNoise3D(glm::vec3(blockX,blockY,blockZ) / 25.f);
+
+
+
+                    float noise = noise2*0.2/noise1;
+
+
+                    noise = abs(noise);
+                    std::cout<< "NOISE: " << noise << std::endl;
+                    if(noise > 0.2) {
+                        if(blockY < 25){
+                            setGlobalBlockAt(blockX, blockY, blockZ, LAVA);
+
+                        } else {
+                            setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+
+                        }
+
+                    } else {
+                        // setGlobalBlockAt(blockX, blockY, blockZ, STONE);
+                        // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+                    }
+                }
             }
         }
     }
