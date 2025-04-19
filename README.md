@@ -5,6 +5,8 @@ In order to implement caves, perlin noise was used as a basis. 3D Perlin noise b
 
 I chose to use perlin noise in two variations, then multiplied by a scaling factor and divided by each other, in order to get caves that were cavernous, yet still had a large horizontal expanse. 
 
+<img width="1392" alt="Screenshot 2025-04-18 at 6 39 02 PM" src="https://github.com/user-attachments/assets/b4b08380-d9ed-417c-a0df-052ba19084d9" />
+
 ### Difficulties
 Difficulties were in large part understanding 3d perlin noise and sampling the correct values. Following that, it was mainly a matter of finding the right balance of scaling parameters to make the caves not to expansive, yet also not so narrow that a player could not fit.
 
