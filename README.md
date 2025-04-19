@@ -1,3 +1,22 @@
+# Milestone 2:
+## Caves -- Christopher Powell
+In order to implement caves, perlin noise was used as a basis. 3D Perlin noise based on the current x, y, and z, coordinate was used in order to create perlin noise in 
+### Explanation
+
+
+### Difficulties
+
+## Multithreading -- Trini Feng
+### Explanation
+### Difficulties
+
+
+## Textures -- Zach Rentala
+### Explanation
+### Difficulties
+
+
+
 # Milestone 1:
 
 ## Procedural Terrain -- Christopher Powell 
