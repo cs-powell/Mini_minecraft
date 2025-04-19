@@ -28,13 +28,14 @@ MyGL::MyGL(QWidget *parent)
     : OpenGLContext(parent),
     m_worldAxes(this),
     m_progLambert(this), m_progFlat(this), m_progInstanced(this),
-    m_terrain(this), m_player(glm::vec3(16.f, 150.f, 16.f), m_terrain)
+    m_terrain(this), m_player(glm::vec3(48.f, 150.f, 48.f), m_terrain)
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
     // Tell the timer to redraw 60 times per second
     m_timer.start(16);
     setFocusPolicy(Qt::ClickFocus);
+
     setMouseTracking(true); // MyGL will track the mouse's movements even if a mouse button is not pressed
     setCursor(Qt::BlankCursor); // Make the cursor invisible
 }
@@ -236,7 +237,7 @@ void MyGL::renderTerrain() {
     int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
     int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
     // Can change player radius
-    int playerRadius = 16;
+    int playerRadius = 32;
 
     // Clamping boundaries so we don't crash?
     m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 256), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 256), &m_progLambert);
