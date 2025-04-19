@@ -261,7 +261,7 @@ void Chunk::createVBODataInThreadOpaque(std::vector<glm::vec4>& posCol, std::vec
         };
 
         for (int x = 0; x < 16; ++x) {
-            for (int y = 128; y < 256; ++y) {
+            for (int y = 0; y < 256; ++y) {
                 for (int z = 0; z < 16; ++z) {
                     // find faces of block
 
@@ -334,7 +334,7 @@ void Chunk::createVBODataInThreadTrans(std::vector<glm::vec4>& posCol, std::vect
     };
 
     for (int x = 0; x < 16; ++x) {
-        for (int y = 70; y < 240; ++y) {
+        for (int y = 0; y < 240; ++y) {
             for (int z = 0; z < 16; ++z) {
                 // find faces of block
 
@@ -874,11 +874,10 @@ void Chunk::populateChunk() {
     }
     //CARVE
     for(int blockX = 0; blockX< 16; blockX++) {
-        for(int blockZ = 0; blockZ< 16; blockZ++){
-            for(int blockY = 0; blockY<= 138; blockY++){
-                int currX = blockX + minX;
-                int currZ = blockZ + minZ;
-
+        for(int blockZ = 0; blockZ< 16; blockZ++) {
+            for(int blockY = 0; blockY<= 138; blockY++) {
+                int currX = blockX +minX;
+                int currZ = blockZ +minZ;
                 float offset = fbm(glm::vec2(float(currX),float(currZ)));
                 if(blockY > 128) {
                     float noise = perlinNoise3D(glm::vec3(currX,blockY,currZ) / 90.f);
@@ -886,6 +885,7 @@ void Chunk::populateChunk() {
                         // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
                     } else {
                     }
+
                 } else {
                     // float noise =  0.5 + 0.5 * Pseudo3dNoise(glm::vec3(float(blockX+0.3f)/2.f,float(blockY+0.3f)/2.f,float(blockZ+0.3f))/40.f);
                     // METHOD 2: Best so far
@@ -900,13 +900,13 @@ void Chunk::populateChunk() {
                     // float noise2 = perlinNoise3D(glm::vec3(blockX,blockZ,blockY) / 25.f);
                     float noise2 = perlinNoise3D(glm::vec3(currX,blockY,currZ) / 25.f);
                     float noise = noise2*0.2/noise1;
+
                     noise = abs(noise);
-                    // std::cout<< "NOISE: " << noise << std::endl;
                     if(noise > 0.2) {
-                        if(blockY < 25 && blockY > 0){
-                            setLocalBlockAt(blockX, blockY, blockZ, LAVA);
+                        if(blockY < 25 && blockY > 0) {
+                            this->setLocalBlockAt(blockX, blockY, blockZ, LAVA);
                         } else {
-                            setLocalBlockAt(blockX, blockY, blockZ, EMPTY);
+                            this->setLocalBlockAt(blockX, blockY, blockZ, EMPTY);
                         }
                     } else {
                         // setGlobalBlockAt(blockX, blockY, blockZ, STONE);
@@ -916,10 +916,11 @@ void Chunk::populateChunk() {
             }
         }
     }
+
     //Set Bedrock
     for(int blockX = minX; blockX< minX+16; blockX++){
         for(int blockZ = minZ; blockZ< minZ+16; blockZ++){
-            setLocalBlockAt(blockX - minX, 0, blockZ - minZ, BEDROCK);
+            this->setLocalBlockAt(blockX - minX, 0, blockZ - minZ, BEDROCK);
         }
     }
 }
