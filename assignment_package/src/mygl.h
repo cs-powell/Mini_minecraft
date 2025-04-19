@@ -29,7 +29,12 @@ private:
     Player m_player; // The entity controlled by the user. Contains a camera to display what it sees as well.
     InputBundle m_inputs; // A collection of variables to be updated in keyPressEvent, mouseMoveEvent, mousePressEvent, etc.
 
+    GLuint m_textureHandle;
+    int m_texWidth;
+    int m_texHeight;
+
     qint64 m_prevTime;
+    qint64 m_startTime;
 
     QTimer m_timer; // Timer linked to tick(). Fires approximately 60 times per second.
 
@@ -60,6 +65,8 @@ public:
     // Calls Terrain::draw().
     void renderTerrain();
 
+    // NEW
+    GLuint filterWaterCheck();
 protected:
     // Automatically invoked when the user
     // presses a key on the keyboard

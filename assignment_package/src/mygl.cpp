@@ -5,13 +5,30 @@
 #include <QApplication>
 #include <QKeyEvent>
 #include <QDateTime>
+#include <QDir>
+
+// NEW
+QString getCurrentPath() {
+    QString path = QDir::currentPath();
+    path = path.left(path.lastIndexOf("/"));
+
+    path = path.left(path.lastIndexOf("/"));
+    path = path.left(path.lastIndexOf("/"));
+#ifdef __APPLE__
+    path = path.left(path.lastIndexOf("/"));
+    path = path.left(path.lastIndexOf("/"));
+    path = path.left(path.lastIndexOf("/"));
+#endif
+    return path;
+}
+
 
 
 MyGL::MyGL(QWidget *parent)
     : OpenGLContext(parent),
     m_worldAxes(this),
     m_progLambert(this), m_progFlat(this), m_progInstanced(this),
-    m_terrain(this), m_player(glm::vec3(48.f, 150.f, 48.f), m_terrain)
+    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain)
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -51,28 +68,94 @@ void MyGL::initializeGL()
 
     // Create a Vertex Attribute Object
     glGenVertexArrays(1, &vao);
+    printGLErrorLog();
 
     //Create the instance of the world axes
-    m_worldAxes.createVBOdata();
+    // m_worldAxes.createVBOdata();
+    printGLErrorLog();
 
     // Create and set up the diffuse shader
     m_progLambert.create(":/glsl/lambert.vert.glsl", ":/glsl/lambert.frag.glsl");
+    printGLErrorLog();
 
     // Create and set up the flat lighting shader
     m_progFlat.create(":/glsl/flat.vert.glsl", ":/glsl/flat.frag.glsl");
-    m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
+    // m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
 
     // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
     // using multiple VAOs, we can just bind one once.
     glBindVertexArray(vao);
 
-    m_terrain.CreateTestScene();
+    printGLErrorLog();
+
+    // m_terrain.CreateTestScene();
 
     m_progLambert.setUnifMat4("u_Model", glm::mat4());
     m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
     m_progLambert.setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
+    // m_progLambert.setUnifFloat("u_Time", float);
+    printGLErrorLog();
+
+
+    // NEW bind texture handle
+    glGenTextures(1, &m_textureHandle);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, m_textureHandle);
+
+    m_progLambert.m_textureHandle = m_textureHandle;
+
+    // NEW get texture file
+    QString texturePath = getCurrentPath() + "/textures/minecraft_textures_all.png";
+    QImage img(texturePath.toStdString().c_str());
+    img = img.convertToFormat(QImage::Format_RGBA8888);
+    img = img.mirrored();
+    m_texWidth = img.width();
+    m_texHeight = img.height();
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_texWidth, m_texHeight, 0,
+                 GL_RGBA, GL_UNSIGNED_BYTE, img.bits());
+    printGLErrorLog();
+
+    // NEW set up textures
+    glUseProgram(m_progLambert.prog);
+    int unifSampler = glGetUniformLocation(m_progLambert.prog, "textureSampler");
+    glUniform1i(unifSampler, 0);
+    // m_progLambert.setUnifInt("textureSampler", 0);
+
+    // NEW flags to handle sampling
+    // out of bound UV coords
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
+    printGLErrorLog();
+
+    // NEWcoords that do not fit neatly into one pixel
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
+    // alpha  handling NEW
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    printGLErrorLog();
+
 
     m_prevTime = QDateTime::currentMSecsSinceEpoch();
+    m_startTime = QDateTime::currentMSecsSinceEpoch();
+    moveMouseToCenter();
+
+    m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
+}
+
+
+
+GLuint MyGL::filterWaterCheck() {
+    BlockType currBlock = m_terrain.getGlobalBlockAt(glm::floor(m_player.mcr_camera.mcr_position.x),glm::floor(m_player.mcr_camera.mcr_position.y),glm::floor(m_player.mcr_camera.mcr_position.z));
+    if(currBlock == WATER) {
+        return 1;
+    } else if(currBlock == LAVA) {
+        return 2;
+    } else {
+        return 0;
+    }
 }
 
 
@@ -103,9 +186,12 @@ float MyGL::getDT() {
 // entities in the scene.
 void MyGL::tick() {
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
+    m_terrain.bufferVBOOutput();
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     m_player.tick(getDT(), m_inputs);
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
+    m_progLambert.setUnifFloat("u_Time", QDateTime::currentMSecsSinceEpoch() - m_startTime);
+
 }
 
 void MyGL::sendPlayerDataToGUI() const {
@@ -127,17 +213,30 @@ void MyGL::paintGL() {
     // Clear the screen so that we only see newly drawn images
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+
+    GLuint status = filterWaterCheck();
+    glm::vec4 statusVec = glm::vec4(status,0,0,0);
+    m_progLambert.setUnifVec4("water",statusVec);
+
     glm::mat4 viewproj = m_player.mcr_camera.getViewProj();
     m_progLambert.setUnifMat4("u_ViewProj", viewproj);
     m_progFlat.setUnifMat4("u_ViewProj", viewproj);
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
 
+    // set time
+    float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
+    m_progLambert.setUnifFloat("", elapsedSec);
+    printGLErrorLog();
+
     renderTerrain();
 
     glDisable(GL_DEPTH_TEST);
     m_progFlat.setUnifMat4("u_Model", glm::mat4());
-    m_progFlat.draw(m_worldAxes);
+    // m_progFlat.draw(m_worldAxes);
     glEnable(GL_DEPTH_TEST);
+
+
+    // GLuint texUniform = glGetUniformLocation(m_progLambert, "u_Texture");
 }
 
 // TODO: Change this so it renders the nine zones of generated
@@ -150,10 +249,11 @@ void MyGL::renderTerrain() {
     int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
     int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
     // Can change player radius
-    int playerRadius = 32;
+    int playerRadius = 16;
 
     // Clamping boundaries so we don't crash?
-    m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 256), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 256), &m_progLambert);
+    m_terrain.draw(16 * xFloor - playerRadius, 16 * xFloor + playerRadius, 16 * zFloor - playerRadius, 16 * zFloor + playerRadius, &m_progLambert);
+    // m_terrain.draw(std::max(16 * xFloor - playerRadius, 0), std::min(16 * xFloor + playerRadius, 256), std::max(16 * zFloor - playerRadius, 0), std::min(16 * zFloor + playerRadius, 256), &m_progLambert);
     // m_terrain.draw(0, 64, 0, 64, &m_progLambert);
 }
 
@@ -258,7 +358,7 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
         glm::ivec3 faceNormal(0);
 
         bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
-        if (hit && out_dist <= maxDistance) {
+        if (hit && out_dist <= maxDistance && m_terrain.getGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z) != WATER) {
             m_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
 
         }

@@ -4,11 +4,20 @@
 #include <iostream>
 
 Terrain::Terrain(OpenGLContext *context)
-    : m_chunks(), m_generatedTerrain(), mp_context(context)
+    : m_chunks(), m_generatedTerrain(), mp_context(context),
+    vboMutex(), blockMutex(), outputMutex(), vboWorkerOutput(),
+    chunksWithCompletedBlockData(), prevZone(NULL), init(false)
 {}
 
 Terrain::~Terrain() {
 
+}
+
+void Terrain::setZone(float x, float z) {
+    int xFloor = static_cast<int>(glm::floor(x / 64.f)) * 64;
+    int zFloor = static_cast<int>(glm::floor(z / 64.f)) * 64;
+
+    prevZone = toKey(xFloor, zFloor);
 }
 
 // Combine two 32-bit ints into one 64-bit int
@@ -135,7 +144,7 @@ Chunk* Terrain::instantiateChunkAt(int x, int z) {
         auto &chunkWest = m_chunks[toKey(x - 16, z)];
         cPtr->linkNeighbor(chunkWest, XNEG);
     }
-    populateChunk(x, z);
+    // populateChunk(x, z);
 
     return cPtr;
     return cPtr;
@@ -145,12 +154,45 @@ Chunk* Terrain::instantiateChunkAt(int x, int z) {
 // it draws each Chunk with the given ShaderProgram
 void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shaderProgram) {
 
+    /* for(int x = minX; x < maxX; x += 16) {
+        for(int z = minZ; z < maxZ; z += 16) {
+            const uPtr<Chunk> &chunk = getChunkAt(x, z);
+            // std::cout << "chunk " << chunk->hasVBO << std::endl;
+            // chunk->createVBOdata();
+            // chunk->buffer();
+            if (chunk->hasVBO) { // if chunk has been buffered
+                // std::cout << "AT CHUNK: " << x << z << std::endl;
+                shaderProgram->drawInterleaved(*chunk);
+            }
+            // chunk->destroyVBOdata();
+        }
+    } */
+    mp_context->printGLErrorLog();
+    // draw opaque
     for(int x = minX; x < maxX; x += 16) {
         for(int z = minZ; z < maxZ; z += 16) {
             const uPtr<Chunk> &chunk = getChunkAt(x, z);
-            chunk->createVBOdata();
-            shaderProgram->drawInterleaved(*chunk);
-            chunk->destroyVBOdata();
+            // chunk->createVBOdataOpaque();
+            mp_context->printGLErrorLog();
+            if (chunk->hasVBO) {
+                shaderProgram->drawInterleaved(*chunk, true);
+            }
+            mp_context->printGLErrorLog();
+            // chunk->destroyVBOdata();
+        }
+    }
+
+    // draw transparent
+    for(int x = minX; x < maxX; x += 16) {
+        for(int z = minZ; z < maxZ; z += 16) {
+            const uPtr<Chunk> &chunk = getChunkAt(x, z);
+            // chunk->createVBOdataTrans();
+            mp_context->printGLErrorLog();
+            if (chunk->hasVBO) { // might need to change for trans?
+                shaderProgram->drawInterleaved(*chunk, false);
+            }
+            mp_context->printGLErrorLog();
+            // chunk->destroyVBOdata();
         }
     }
 }
@@ -158,21 +200,120 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
 // add new function to check if we should generate chunks
 // probably can't test until terrain generation
 void Terrain::addNewChunk(float x, float z) {
-    int xFloor = static_cast<int>(glm::floor(x / 16.f)) * 16;
-    int zFloor = static_cast<int>(glm::floor(z / 16.f)) * 16;
+    // int xFloor = static_cast<int>(glm::floor(x / 16.f)) * 16;
+    // int zFloor = static_cast<int>(glm::floor(z / 16.f)) * 16;
 
-    if (!hasChunkAt(xFloor + 16, zFloor)) {
-        renderNewChunk(xFloor + 16, zFloor);
+    // if (!hasChunkAt(xFloor + 16, zFloor)) {
+    //     renderNewChunk(xFloor + 16, zFloor);
+    // }
+    // if (!hasChunkAt(xFloor - 16, zFloor)) {
+    //     renderNewChunk(xFloor - 16, zFloor);
+    // }
+    // if (!hasChunkAt(xFloor, zFloor + 16)) {
+    //     renderNewChunk(xFloor, zFloor + 16);
+    // }
+    // if (!hasChunkAt(xFloor, zFloor - 16)) {
+    //     renderNewChunk(xFloor, zFloor - 16);
+    // }
+
+    int xFloor = static_cast<int>(glm::floor(x / 64.f)) * 64;
+    int zFloor = static_cast<int>(glm::floor(z / 64.f)) * 64;
+
+    // check if curr zone equals previous zone
+    int64_t currZone = toKey(xFloor, zFloor);
+
+
+    if (prevZone == NULL || currZone != prevZone) {
+
+        init = true;
+        prevZone = currZone;
+
+        std::cout << "in Zone: " << currZone << std::endl;
+        std::cout << "prev zone same: " << prevZone << std::endl;
+        std::cout << "zones equal? " << (currZone == prevZone) << std::endl;
+        std::cout << "prev zone null? " << (prevZone == NULL) << std::endl;
+
+        // std::cout << "prev zone: " << prevZone << std::endl;
+
+        std::vector<Chunk*> chunksNeedingBlockData;
+        // std::vector<Chunk*> chunksWithCompletedBlockData;
+
+        for (int dx = -128; dx <= 128; dx += 64) {
+            for (int dz = -128; dz <= 128; dz += 64) {
+                // if m_generatedterrain doesn't contain this zone
+                int64_t zone = toKey(xFloor + dx, zFloor + dz);
+                if (m_generatedTerrain.find(zone) == m_generatedTerrain.end()) {
+                    // spawn thread to populate chunks (BlockTypeWorker)
+                    for (int i = 0; i < 64; i += 16) {
+                        for (int j = 0; j < 64; j += 16) {
+                            instantiateChunkAt(xFloor + dx + i, zFloor + dz + j);
+
+                            // mutex
+                            blockMutex.lock();
+                            Chunk* chunk = getChunkAt(xFloor + dx + i, zFloor + dz + j).get();
+                            chunksNeedingBlockData.push_back(chunk);
+                            blockMutex.unlock();
+                        }
+                    }
+                    m_generatedTerrain.insert(zone);
+                } else { // check if chunks' VBO data needs to be regenerated
+                    for (int i = 0; i < 64; i += 16) {
+                        for (int j = 0; j < 64; j += 16) {
+
+                            // mutex - handle if already has vbo data how?
+                            // vboMutex.lock();
+                            Chunk* chunk = getChunkAt(xFloor + dx + i, zFloor + dz + j).get();
+                            if (!chunk->hasVBO) {
+                                vboMutex.lock();
+                                chunksWithCompletedBlockData.push_back(chunk);
+                                vboMutex.unlock();
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // spawn BlockTypeWorker
+        for (Chunk* chunk: chunksNeedingBlockData) {
+            BlockTypeWorker* w = new BlockTypeWorker(&vboMutex, chunk, &chunksWithCompletedBlockData);
+            QThreadPool::globalInstance()->start(w);
+        }
+        // BLOCKTYPE WORKING
+
+        // VBO data
+
+        vboMutex.lock();
+
+        for (Chunk* c: chunksWithCompletedBlockData) {
+            // ChunkVBOData data(vboMutex, c, vboWorkerOutput);
+            VBOWorker* w = new VBOWorker(&outputMutex, c, &vboWorkerOutput);
+            QThreadPool::globalInstance()->start(w);
+            // c->destroyVBOdata();
+            // maybe deallocate?
+        }
+        chunksWithCompletedBlockData.clear();
+
+        vboMutex.unlock();
+
+        // vboWorkerOutput.clear();
+
     }
-    if (!hasChunkAt(xFloor - 16, zFloor)) {
-        renderNewChunk(xFloor - 16, zFloor);
+
+}
+
+void Terrain::bufferVBOOutput() {
+
+    outputMutex.lock();
+
+    for (auto& vboData: vboWorkerOutput) {
+        vboData.representedChunk->buffer(vboData.opaqueVert, vboData.opaqueIndex, true);
+        vboData.representedChunk->buffer(vboData.transVert, vboData.transIndex, false);
     }
-    if (!hasChunkAt(xFloor, zFloor + 16)) {
-        renderNewChunk(xFloor, zFloor + 16);
-    }
-    if (!hasChunkAt(xFloor, zFloor - 16)) {
-        renderNewChunk(xFloor, zFloor - 16);
-    }
+
+    vboWorkerOutput.clear();
+
+    outputMutex.unlock();
 }
 
 glm::vec2 random2( glm::vec2 p ) {
@@ -233,7 +374,7 @@ float WorleyNoise(glm::vec2 uv) {
 
 float noise2D(glm::vec2 p ) {
     return glm::fract(glm::sin(glm::dot(p, glm::vec2(127.1, 311.7))) *
-                 43758.5453);
+                      43758.5453);
 }
 
 
@@ -337,7 +478,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
     // int mountainDenom = 100;
     // int grassDenom = 100;
 
-
+    int testVar = 0;
     for(int blockX = x; blockX< x+16; blockX++){
         for(int blockZ = z; blockZ< z+16; blockZ++){
             //Do magic
@@ -349,6 +490,8 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
             float grassH = returnBlockDirt(currX,currZ,grassDenom);
             grassH = floor(grassH);
             t = glm::smoothstep(0.5f,0.6f,t);
+            //FORCE TERRAIN TO GRASS
+            t = 0.f;
             float adjustH = glm::mix(grassH,mountainH,t);
             adjustH = glm::floor(adjustH);
             for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
@@ -378,10 +521,18 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                                 setGlobalBlockAt(currX, currY, currZ, GRASS);
                             }
                         } else if(currY < adjustH){ //DIRT & GRASS
-                                setGlobalBlockAt(currX, currY, currZ, DIRT);
+                            setGlobalBlockAt(currX, currY, currZ, DIRT);
                         } else if(currY > 128 && currY<=138){ //WATER:
                             //If block has not been set yet, and is within y = 128-138, set to water
-                            setGlobalBlockAt(currX, currY, currZ, WATER);
+
+                            if(testVar%5 < 3){
+                                setGlobalBlockAt(currX, currY, currZ, LAVA);
+                            } else {
+                                setGlobalBlockAt(currX, currY, currZ, LAVA);
+                            }
+                            testVar++;
+                            // setGlobalBlockAt(currX, currY, currZ, WATER); //ORIGINAL LINE
+
                         }
                     }
                 }
@@ -400,12 +551,17 @@ void Terrain::CreateTestScene()
     for(int x = 0; x < 256; x += 16) {
         for(int z = 0; z < 256; z += 16) {
             instantiateChunkAt(x, z);
+            populateChunk(x, z);
+
+            if (x % 64 == 0 && z % 64 == 0) {
+                m_generatedTerrain.insert(toKey(x, z));
+            }
         }
     }
     // Tell our existing terrain set that
     // the "generated terrain zone" at (0,0)
     // now exists.
-    m_generatedTerrain.insert(toKey(0, 0));
+    prevZone = toKey(0, 0);
 }
 
 void Terrain::renderNewChunk(int x, int z) {

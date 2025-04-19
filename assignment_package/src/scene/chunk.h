@@ -14,7 +14,7 @@
 // block types, but in the scope of this project we'll never get anywhere near that many.
 enum BlockType : unsigned char
 {
-    EMPTY, GRASS, DIRT, STONE, WATER, SNOW
+    EMPTY, GRASS, DIRT, STONE, WATER, SNOW, LAVA, ICE, BEDROCK
 };
 
 // The six cardinal directions in 3D space
@@ -23,6 +23,35 @@ enum Direction : unsigned char
     XPOS, XNEG, YPOS, YNEG, ZPOS, ZNEG
 };
 
+class Chunk;
+
+// will need to modify struct to hold opaque/translucent buffers
+struct ChunkVBOData {
+    Chunk* representedChunk;
+    std::vector<glm::vec4> opaqueVert;
+    std::vector<GLuint> opaqueIndex;
+    std::vector<glm::vec4> transVert;
+    std::vector<GLuint> transIndex;
+
+    ChunkVBOData(Chunk* c)
+        : representedChunk(c)
+    {}
+
+    ChunkVBOData(Chunk* c, std::vector<glm::vec4>& vertData, std::vector<GLuint> indexData)
+        : representedChunk(c), opaqueVert(vertData), opaqueIndex(indexData)
+    {}
+
+    ChunkVBOData(Chunk* c, std::vector<glm::vec4>& oVert, std::vector<GLuint> oIndex,
+                 std::vector<glm::vec4>& tVert, std::vector<GLuint>& tIndex)
+        : representedChunk(c), opaqueVert(oVert), opaqueIndex(oIndex),
+        transVert(tVert), transIndex(tIndex)
+    {}
+};
+
+static glm::ivec3 directionToVec(Direction d);
+
+
+static Direction vecToDirection(const glm::ivec3& offset);
 // Lets us use any enum class as the key of a
 // std::unordered_map
 struct EnumHash {
@@ -89,6 +118,7 @@ class Chunk : public Drawable {
 private:
     // All of the blocks contained within this Chunk
     std::array<BlockType, 65536> m_blocks;
+
     // The coordinates of the chunk's lower-left corner in world space
     int minX, minZ;
     // This Chunk's four neighbors to the north, south, east, and west
@@ -98,14 +128,55 @@ private:
     std::unordered_map<Direction, Chunk*, EnumHash> m_neighbors;
 
     bool border(int x, int y, int z, int dx, int dy, int dz) const;
+    bool chunkNeigborExists(Direction dir) const;
+    BlockType getBlockNextChunk(glm::ivec3 pos, Direction dir) const;
     glm::vec3 getColor(BlockType b) const;
-    void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
 
+    glm::vec2 getUVStartCoord(const BlockType b, const Direction dir) const;
+
+    glm::ivec3 globalToLocalCoords(const glm::ivec3 &pos, Direction dir) const;
+    bool isTransparentBlock(BlockType b) const;
 public:
+    const float UV_TILE_SIZE = 1.f / 16.f;
     Chunk(int x, int z, OpenGLContext* context);
     BlockType getLocalBlockAt(unsigned int x, unsigned int y, unsigned int z) const;
     BlockType getLocalBlockAt(int x, int y, int z) const;
     void setLocalBlockAt(unsigned int x, unsigned int y, unsigned int z, BlockType t);
     void linkNeighbor(uPtr<Chunk>& neighbor, Direction dir);
     void createVBOdata() override;
+
+    int getMinX();
+    int getMinZ();
+
+    bool hasVBO;
+
+    void populateChunk();
+
+    float noise2D(glm::vec2 p);
+    float interpNoise2D(float x, float y);
+    float fbm(glm::vec2 xz);
+    float returnBlockDirt(int x, int z, float denom);
+    float biomeBlender(int x, int z, float denom);
+    float returnBlockStone(int x, int z, float denom);
+
+    void createVBODataInThread(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
+
+    void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
+
+    void buffer();
+
+    std::vector<GLuint> idx;
+
+    void createVBOdataOpaque();
+    void createVBOdataTrans();
+
+    void createVBODataInThreadOpaque(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
+    void createVBODataInThreadTrans(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx);
+
+    void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx, bool isOpaque);
+
+    glm::vec3 random3(glm::vec3 p );
+    float surflet(glm::vec3 p, glm::vec3 gridPoint);
+    float perlinNoise3D(glm::vec3 p);
+    float returnCave(int x, int y, int z,float denom);
 };
