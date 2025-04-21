@@ -4,7 +4,7 @@
 Chunk::Chunk(int x, int z, OpenGLContext* context) :
     Drawable(context),
     m_blocks(), minX(x), minZ(z), m_neighbors{{XPOS, nullptr}, {XNEG, nullptr}, {ZPOS, nullptr}, {ZNEG, nullptr}},
-    hasVBO(false)
+    hasVBO(false), hasBuffer(false)
 {
     std::fill_n(m_blocks.begin(), 65536, EMPTY);
 }
@@ -382,6 +382,8 @@ void Chunk::createVBODataInThreadTrans(std::vector<glm::vec4>& posCol, std::vect
             }
         }
     }
+
+    hasVBO = true;
 }
 
 void Chunk::createVBOdataTrans() {
@@ -598,6 +600,7 @@ void Chunk::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx, boo
     mp_context->glBufferData(GL_ARRAY_BUFFER, posCol.size() * sizeof(glm::vec4), posCol.data(), GL_STATIC_DRAW);
 
     hasVBO = true;
+    hasBuffer = true;
 }
 
 int Chunk::getMinX() {

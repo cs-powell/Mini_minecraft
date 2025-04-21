@@ -149,6 +149,7 @@ public:
     int getMinZ();
 
     bool hasVBO;
+    bool hasBuffer;
 
     void populateChunk();
 
