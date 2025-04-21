@@ -360,7 +360,7 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
         bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
         if (hit && out_dist <= maxDistance && m_terrain.getGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z) != WATER) {
             m_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
-
+            m_terrain.editChunk(m_terrain.getChunkAt(out_blockHit.x, out_blockHit.z).get());
         }
     }
     if (e->buttons() == Qt::RightButton) {
@@ -371,6 +371,7 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
             glm::vec3 placementPos = out_blockHit + glm::vec3(faceNormal); // Go slightly forward from face
             placementPos = glm::ceil(placementPos); // Snap to grid
             m_terrain.setGlobalBlockAt(placementPos.x, placementPos.y, placementPos.z, DIRT);
+            m_terrain.editChunk(m_terrain.getChunkAt(out_blockHit.x, out_blockHit.z).get());
         }
 
     }

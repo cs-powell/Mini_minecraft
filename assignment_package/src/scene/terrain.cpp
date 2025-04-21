@@ -126,7 +126,7 @@ void Terrain::setGlobalBlockAt(int x, int y, int z, BlockType t)
 Chunk* Terrain::instantiateChunkAt(int x, int z) {
     uPtr<Chunk> chunk = mkU<Chunk>(x, z, mp_context);
     Chunk *cPtr = chunk.get();
-    m_chunks[toKey(x, z)] = move(chunk);
+    m_chunks[toKey(x, z)] = std::move(chunk);
     // Set the neighbor pointers of itself and its neighbors
     if(hasChunkAt(x, z + 16)) {
         auto &chunkNorth = m_chunks[toKey(x, z + 16)];
@@ -207,7 +207,6 @@ void Terrain::addNewChunk(float x, float z) {
     // check if curr zone equals previous zone
     int64_t currZone = toKey(xFloor, zFloor);
 
-    // this only runs once, so not all the blocktype workers will be done once we run through chunkswithcompletedblockdata
     if ((!init) || currZone != prevZone) {
 
         init = true;
@@ -263,7 +262,7 @@ void Terrain::addNewChunk(float x, float z) {
             QThreadPool::globalInstance()->start(w);
         }
 
-        // vboWorkerOutput.clear();
+        chunksNeedingBlockData.clear();
 
         prevZone = currZone;
 
@@ -551,4 +550,10 @@ void Terrain::CreateTestScene()
 void Terrain::renderNewChunk(int x, int z) {
     Chunk* c = instantiateChunkAt(x, z);
     c->createVBOdata();
+}
+
+void Terrain::editChunk(Chunk* c) {
+    vboMutex.lock();
+    chunksWithCompletedBlockData.push_back(c);
+    vboMutex.unlock();
 }
