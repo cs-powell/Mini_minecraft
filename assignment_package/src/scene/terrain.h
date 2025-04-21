@@ -115,4 +115,6 @@ public:
     std::vector<ChunkVBOData> vboWorkerOutput;
 
     void bufferVBOOutput();
+
+    void editChunk(Chunk* c);
 };

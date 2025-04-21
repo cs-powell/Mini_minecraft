@@ -26,5 +26,5 @@ void VBOWorker::run() {
     mutex->lock();
     output->push_back(ChunkVBOData(chunk, opaqueVert, opaqueIndex, transVert, transIndex));
     mutex->unlock();
-    // chunk->destroyVBOdata();
+    chunk->destroyVBOdata();
 }
