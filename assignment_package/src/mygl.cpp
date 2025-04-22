@@ -148,14 +148,17 @@ void MyGL::initializeGL()
 
 
 GLuint MyGL::filterWaterCheck() {
-    BlockType currBlock = m_terrain.getGlobalBlockAt(glm::floor(m_player.mcr_camera.mcr_position.x),glm::floor(m_player.mcr_camera.mcr_position.y),glm::floor(m_player.mcr_camera.mcr_position.z));
-    if(currBlock == WATER) {
-        return 1;
-    } else if(currBlock == LAVA) {
-        return 2;
-    } else {
-        return 0;
+    if (m_terrain.hasChunkAt(m_player.mcr_camera.mcr_position.x, m_player.mcr_camera.mcr_position.z)) {
+        BlockType currBlock = m_terrain.getGlobalBlockAt(glm::floor(m_player.mcr_camera.mcr_position.x),glm::floor(m_player.mcr_camera.mcr_position.y),glm::floor(m_player.mcr_camera.mcr_position.z));
+        if(currBlock == WATER) {
+            return 1;
+        } else if(currBlock == LAVA) {
+            return 2;
+        } else {
+            return 0;
+        }
     }
+
 }
 
 

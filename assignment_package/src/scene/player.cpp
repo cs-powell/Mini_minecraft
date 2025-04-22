@@ -50,7 +50,15 @@ void Player::setInBlock() {
 // handle physics
 void Player::computePhysics(float dT, const Terrain &terrain) {
     m_velocity += (m_acceleration * dT);
-    m_velocity *= (1.0f - m_drag * dT); // Apply drag
+    // m_velocity *= (1.0f - m_drag * dT); // Apply drag
+    m_velocity *= expf(-m_drag * dT); // Apply drag
+
+    float length = glm::length(m_velocity);
+    if (length > 50) {
+        glm::vec3 m_vel_dir = glm::normalize(m_velocity);
+        m_velocity = m_vel_dir * glm::min(length, 50.f);
+    }
+
     // Proposed movement
     glm::vec3 proposedMove = m_velocity * dT;
 
