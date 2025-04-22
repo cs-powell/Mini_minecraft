@@ -531,6 +531,56 @@ float perlinWorm(int x, int y, int z) {
 }
 
 
+
+void Terrain::buildTrees(int x, int z){
+    float treeNoise = PerlinNoise(glm::vec2(float(x)+0.1f,float(z)+0.1f) * 3.f);
+    treeNoise = abs(treeNoise);
+    std::cout << "TREE NOISE: " << treeNoise << std::endl;
+    int offset = int(14 * treeNoise);
+    std::cout << "Within Chunk Offset: " << offset << std::endl;
+    int newX = x+offset+2;
+    int newZ = z+offset+2;
+
+    int groundLevel = 0;
+    //Find ground level (first empty block)
+     for(int blockY = 129; blockY<140; blockY++) {
+        if(getGlobalBlockAt(newX,blockY,newZ) != EMPTY){
+
+        } else {
+            groundLevel = blockY;
+            break;
+        }
+     }
+
+     if(getGlobalBlockAt(newX,groundLevel-1,newZ) == WATER){
+        //Don't build a tree on water
+     } else {
+
+
+
+         //Build the tree starting from ground level
+         //Build the Trunk
+        for(int blockY = groundLevel; blockY<groundLevel+12; blockY++) {
+            setGlobalBlockAt(newX, blockY, newZ, STONE);
+        }
+
+        for(int blockY = groundLevel+6; blockY<groundLevel+12; blockY++){
+
+            for(int blockX = newX-2; blockX<=newX+2; blockX++){
+                for(int blockZ = newZ-2; blockZ<=newZ+2; blockZ++){
+                    if(blockX != newX || blockZ != newZ){
+                        setGlobalBlockAt(blockX, blockY, blockZ, LAVA);
+                    }
+                }
+
+            }
+
+        }
+
+     }
+}
+
+
 void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
     //Archipelago
     int biomeDenom = 300;
@@ -596,7 +646,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                     // currY = adjustH;
 
 
-                    if(t > 0.5 ) {
+                    if(t > 0.5 ) { //
                         // isBlockStone(currX,currY,currZ,30)
                         if(currY <= adjustH) { //STONE
                             if(currY > 200) {
@@ -608,7 +658,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                             //If block has not been set yet, and is within y = 128-138, set to water
                             setGlobalBlockAt(currX, currY, currZ, WATER);
                         }
-                    } else if(t <= 0.5) {
+                    } else if(t <= 0.5) { //GRASSLAND BIOME
                         //isBlockDirt(currX,currY,currZ,30)
                         //  //std::cout << "Compare:" << currY << ", " << grassH << std::endl;
                         if(currY == adjustH) {
@@ -617,6 +667,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                             } else {
                                 setGlobalBlockAt(currX, currY, currZ, GRASS);
                             }
+
                         } else if(currY < adjustH){ //DIRT & GRASS
                                 setGlobalBlockAt(currX, currY, currZ, DIRT);
                         } else if(currY > 128 && currY<=138){ //WATER:
@@ -632,8 +683,14 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                 }
 
             }
+
+
+
         }
     }
+
+
+    buildTrees(x,z);
 
 
 
@@ -646,7 +703,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
                 if(blockY > 128){
                     float noise = perlinNoise3D(glm::vec3(blockX,blockY,blockZ) / 90.f);
                     if(noise > 0.05) {
-                        setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+                        // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
                     } else {
 
                     }
@@ -676,7 +733,7 @@ void Terrain::populateChunk(int x, int z){ //CUSTOM METHOD
 
 
                     noise = abs(noise);
-                    std::cout<< "NOISE: " << noise << std::endl;
+                    // std::cout<< "NOISE: " << noise << std::endl;
                     if(noise > 0.2) {
                         if(blockY < 25){
                             setGlobalBlockAt(blockX, blockY, blockZ, LAVA);

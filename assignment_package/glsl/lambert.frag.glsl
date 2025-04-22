@@ -25,6 +25,7 @@ out vec4 out_Col; // This is the final output color that you will see on your
 
 void main()
 {
+
     // Material base color (before shading)
     vec4 diffuseColor = fs_Col;
 
