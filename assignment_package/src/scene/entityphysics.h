@@ -33,7 +33,9 @@ protected:
     virtual void handleHangTimer(float dT);
 
     virtual void handleGravityHang();
-
+    virtual GLuint buildFaceHelper(std::array<glm::vec3, 4>& verts, std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, Direction dir);
+    virtual GLuint buildSideFaceVBO(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t currVert, size_t layer, Direction dir);
+    virtual GLuint buildHorzFaceVBO(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t layer, Direction dir);
 
 public:
     // constructor

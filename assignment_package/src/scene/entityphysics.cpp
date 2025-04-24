@@ -275,48 +275,105 @@ glm::vec3 EntityPhysics::getForwardVector() const{
     return m_forward;
 }
 
+GLuint EntityPhysics::buildFaceHelper(std::array<glm::vec3, 4>& verts, std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, Direction dir) {
+    float UV_TILE_SIZE = 1.f / 16.f;
+    std::array<glm::vec2, 4> uvOffsets = {
+
+        glm::vec2(UV_TILE_SIZE, 0),
+        glm::vec2(UV_TILE_SIZE, UV_TILE_SIZE),
+        glm::vec2(0, UV_TILE_SIZE),
+        glm::vec2(0, 0)
+    };
+
+    if (m_name=="Snail" && dir == XNEG) {
+        uvOffsets = {
+            glm::vec2(0, 0),
+            glm::vec2(0, UV_TILE_SIZE),
+            glm::vec2(UV_TILE_SIZE, UV_TILE_SIZE),
+            glm::vec2(UV_TILE_SIZE, 0)
+
+
+    };
+    }
+
+    glm::vec3 normal = glm::normalize(glm::cross(verts[1] - verts[0], verts[2] - verts[0]));
+    for (int i = 0; i < 4; ++i) {
+        posCol->push_back(glm::vec4(verts[i] + m_position, 1.0f));            // position
+        posCol->push_back(glm::vec4(uvOffsets[i] + getUVStartCoord(dir) , 0, 0));                // UV
+        posCol->push_back(glm::vec4(normal, 0));                         // normal
+    }
+
+    // Two triangles: 0-1-2 and 0-2-3
+    idx->push_back(minVert + 0);
+    idx->push_back(minVert + 1);
+    idx->push_back(minVert + 2);
+
+    idx->push_back(minVert + 0);
+    idx->push_back(minVert + 2);
+    idx->push_back(minVert + 3);
+    minVert += 4;
+
+    return minVert;
+}
+
+GLuint EntityPhysics::buildSideFaceVBO(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t currVert, size_t layer, Direction dir) {
+    size_t startVert = layer * 4;
+    size_t nextVert = (currVert == 3) ? 0: currVert + 1;
+    std::array<glm::vec3, 4> verts = {m_collPts[currVert + startVert],
+                                     m_collPts[currVert + startVert + 4],
+                                     m_collPts[nextVert + startVert + 4 ],
+                                   m_collPts[nextVert + startVert]};
+
+    return buildFaceHelper(verts, posCol, idx, minVert, dir);
+
+}
+
+GLuint EntityPhysics::buildHorzFaceVBO(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t layer, Direction dir) {
+    size_t startVert = layer * 4;
+    std::array<glm::vec3, 4> verts = {m_collPts[startVert],
+                                     m_collPts[startVert + 1],
+                                     m_collPts[startVert + 2],
+                                   m_collPts[startVert + 3]};
+    return buildFaceHelper(verts, posCol, idx, minVert, dir);
+}
+
 
 void EntityPhysics::createVBOdata() {
     std::vector<glm::vec4> posColOpaque;
     std::vector<GLuint> idxOpaque;
 
-    float UV_TILE_SIZE = 1.f / 16.f;
-    std::array<glm::vec2, 4> uvOffsets = {
-        glm::vec2(0, 0),
-        glm::vec2(UV_TILE_SIZE, 0),
-        glm::vec2(UV_TILE_SIZE, UV_TILE_SIZE),
-        glm::vec2(0, UV_TILE_SIZE)
-    };
-
     GLuint minVert = 0;
 
-    for (size_t i = 0; i + 3 < m_collPts.size(); i += 4) {
-        glm::vec3 p0 = m_collPts[i + 0];
-        glm::vec3 p1 = m_collPts[i + 1];
-        glm::vec3 p2 = m_collPts[i + 2];
-        glm::vec3 p3 = m_collPts[i + 3];
+    std::array<glm::ivec3, 6> normals = {glm::ivec3(1, 0, 0),
+                                                   glm::ivec3(0, 1, 0),
+                                                   glm::ivec3(0, 0, 1),
+                                                   glm::ivec3(-1, 0, 0),
+                                                   glm::ivec3(0, -1, 0),
+                                                   glm::ivec3(0, 0, -1)};
+    std::array<Direction, 4> dirs = {XNEG,
+                                         ZPOS,
+                                         XPOS,
+                                         ZNEG};
 
-        // Compute normal from the first triangle
-        glm::vec3 normal = glm::normalize(glm::cross(p1 - p0, p2 - p0));
 
-        for (int j = 0; j < 4; ++j) {
-            posColOpaque.push_back(glm::vec4(m_collPts[i + j], 1.0f));            // position
-            posColOpaque.push_back(glm::vec4(uvOffsets[j], 0, 0));                // UV
-            posColOpaque.push_back(glm::vec4(normal, 0));                         // normal
+    // per layer
+    for (size_t layer = 0; layer < m_collPts.size() / 4; layer ++) {
+        // draw bottom
+        if (layer == 0) {
+            minVert = buildHorzFaceVBO(&posColOpaque, &idxOpaque, minVert, layer, YNEG);
         }
 
-        // Two triangles: 0-1-2 and 0-2-3
-        idxOpaque.push_back(minVert + 0);
-        idxOpaque.push_back(minVert + 1);
-        idxOpaque.push_back(minVert + 2);
-
-        idxOpaque.push_back(minVert + 0);
-        idxOpaque.push_back(minVert + 2);
-        idxOpaque.push_back(minVert + 3);
-
-        minVert += 4;
+        // draw sides
+        for (size_t currVert = 0; currVert < 4; currVert++) {
+            Direction dir  = dirs[currVert];
+            minVert = buildSideFaceVBO(&posColOpaque, &idxOpaque, minVert, currVert, layer, dir);
+        }
     }
 
+    // draw top
+    size_t layer = m_collPts.size() / 4 - 1;
+
+    minVert = buildHorzFaceVBO(&posColOpaque, &idxOpaque, minVert, layer, YPOS);
     buffer(posColOpaque, idxOpaque, true);
 
 }
@@ -350,9 +407,15 @@ void EntityPhysics::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &
 glm::vec2 EntityPhysics::getUVStartCoord(const Direction dir) const {
     float UV_TILE_SIZE = 1.f/16.f;
     if (m_name == "Snail") {
-        return glm::vec2(7, 1) * UV_TILE_SIZE;
-    } else {
-        return glm::vec2(6, 1) * UV_TILE_SIZE;
+        if (dir == YPOS || dir == ZNEG) {
+        return glm::vec2(8, 1) * UV_TILE_SIZE;
+        } else if (dir == YNEG){
+            return glm::vec2(7, 1) * UV_TILE_SIZE;
+        } else if (dir == ZPOS) {
+            return glm::vec2(8, 2) * UV_TILE_SIZE;
+        } else if (dir ==XPOS || dir == XNEG) {
+            return glm::vec2(7, 2) * UV_TILE_SIZE;
+        }
     }
 }
 

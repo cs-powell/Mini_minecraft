@@ -24,6 +24,8 @@ private:
     ShaderProgram m_progLambert;// A shader program that uses lambertian reflection
     ShaderProgram m_progFlat;// A shader program that uses "flat" reflection (no shadowing at all)
     ShaderProgram m_progInstanced;// A shader program that is designed to be compatible with instanced rendering
+    ShaderProgram m_progEntity;
+
 
     GLuint vao; // A handle for our vertex array object. This will store the VBOs created in our geometry classes.
         // Don't worry too much about this. Just know it is necessary in order to render geometry.
@@ -49,6 +51,8 @@ private:
 
     void sendPlayerDataToGUI() const;
     float getDT();
+
+    void initializeShaderProgram(ShaderProgram* shader, const char* vertAddy, const char* fragAddy);
 
 
 public:

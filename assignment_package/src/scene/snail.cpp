@@ -21,14 +21,14 @@ void Snail::createCollPts() {
     // float height = 1.0f;
 
     // Bottom and top quad (Y = 0 and Y = 1)
-    for (int i = 0; i < 1; i++) {
+    for (int i = 0; i < 2; i++) {
         float y = static_cast<float>(i);
         if (i > 0) y -= 0.01f;  // Slight offset to avoid overlapping
 
         m_collPts.push_back(glm::vec3(-playerSize, y, -playerSize));                       // Bottom-left corner
         m_collPts.push_back(glm::vec3(-playerSize, y, playerSize));           // Bottom-right
+        m_collPts.push_back(glm::vec3(playerSize, y, playerSize));              // Top-right
         m_collPts.push_back(glm::vec3(playerSize, y, -playerSize));           // Top-left
-        m_collPts.push_back(glm::vec3(playerSize, y,playerSize)); // Top-right
     }
 }
 

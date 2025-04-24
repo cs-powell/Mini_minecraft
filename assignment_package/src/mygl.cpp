@@ -29,7 +29,7 @@ QString getCurrentPath() {
 MyGL::MyGL(QWidget *parent)
     : OpenGLContext(parent),
     m_worldAxes(this),
-    m_progLambert(this), m_progFlat(this), m_progInstanced(this),
+    m_progLambert(this), m_progFlat(this), m_progInstanced(this), m_progEntity(this),
     m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this)
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
@@ -51,6 +51,74 @@ MyGL::~MyGL() {
 void MyGL::moveMouseToCenter() {
     QCursor::setPos(this->mapToGlobal(QPoint(width() / 2, height() / 2)));
 }
+
+void MyGL::initializeShaderProgram(ShaderProgram* shader, const char* vertAddy,const char* fragAddy) {
+    // Create and set up the diffuse shader
+
+
+    shader->create(vertAddy, fragAddy);
+    printGLErrorLog();
+
+    // Create and set up the flat lighting shader
+    // m_progFlat.create(":/glsl/flat.vert.glsl", ":/glsl/flat.frag.glsl");
+    // m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
+
+    // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
+    // using multiple VAOs, we can just bind one once.
+    glBindVertexArray(vao);
+
+    printGLErrorLog();
+
+    // m_terrain.CreateTestScene();
+
+    shader->setUnifMat4("u_Model", glm::mat4());
+    shader->setUnifMat4("u_ModelInvTr", glm::mat4());
+    shader->setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
+    // m_progLambert.setUnifFloat("u_Time", float);
+    printGLErrorLog();
+
+
+    // NEW bind texture handle
+    glGenTextures(1, &m_textureHandle);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, m_textureHandle);
+
+    shader->m_textureHandle = m_textureHandle;
+
+    // NEW get texture file
+    QString texturePath = getCurrentPath() + "/textures/minecraft_textures_all.png";
+    QImage img(texturePath.toStdString().c_str());
+    img = img.convertToFormat(QImage::Format_RGBA8888);
+    img = img.mirrored();
+    m_texWidth = img.width();
+    m_texHeight = img.height();
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_texWidth, m_texHeight, 0,
+                 GL_RGBA, GL_UNSIGNED_BYTE, img.bits());
+    printGLErrorLog();
+
+    // NEW set up textures
+    glUseProgram(shader->prog);
+    int unifSampler = glGetUniformLocation(shader->prog, "textureSampler");
+    glUniform1i(unifSampler, 0);
+    // m_progLambert.setUnifInt("textureSampler", 0);
+
+    // NEW flags to handle sampling
+    // out of bound UV coords
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
+    printGLErrorLog();
+
+    // NEWcoords that do not fit neatly into one pixel
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
+    // alpha  handling NEW
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    printGLErrorLog();
+}
+
 
 void MyGL::initializeGL()
 {
@@ -76,68 +144,17 @@ void MyGL::initializeGL()
     // m_worldAxes.createVBOdata();
     printGLErrorLog();
 
-    // Create and set up the diffuse shader
-    m_progLambert.create(":/glsl/lambert.vert.glsl", ":/glsl/lambert.frag.glsl");
+    // set up entitiy shader
+    m_progEntity.create(":/glsl/entity.vert.glsl", ":/glsl/entity.frag.glsl");
     printGLErrorLog();
 
-    // Create and set up the flat lighting shader
-    m_progFlat.create(":/glsl/flat.vert.glsl", ":/glsl/flat.frag.glsl");
-    // m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
+    std::string lambVert = ":/glsl/lambert.vert.glsl";
+    std::string lambFrag =  ":/glsl/lambert.frag.glsl";
+    std::string entityVert = ":/glsl/entity.vert.glsl";
+    std::string entityFrag =  ":/glsl/entity.frag.glsl";
 
-    // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
-    // using multiple VAOs, we can just bind one once.
-    glBindVertexArray(vao);
-
-    printGLErrorLog();
-
-    // m_terrain.CreateTestScene();
-
-    m_progLambert.setUnifMat4("u_Model", glm::mat4());
-    m_progLambert.setUnifMat4("u_ModelInvTr", glm::mat4());
-    m_progLambert.setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
-    // m_progLambert.setUnifFloat("u_Time", float);
-    printGLErrorLog();
-
-
-    // NEW bind texture handle
-    glGenTextures(1, &m_textureHandle);
-
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, m_textureHandle);
-
-    m_progLambert.m_textureHandle = m_textureHandle;
-
-    // NEW get texture file
-    QString texturePath = getCurrentPath() + "/textures/minecraft_textures_all.png";
-    QImage img(texturePath.toStdString().c_str());
-    img = img.convertToFormat(QImage::Format_RGBA8888);
-    img = img.mirrored();
-    m_texWidth = img.width();
-    m_texHeight = img.height();
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_texWidth, m_texHeight, 0,
-                 GL_RGBA, GL_UNSIGNED_BYTE, img.bits());
-    printGLErrorLog();
-
-    // NEW set up textures
-    glUseProgram(m_progLambert.prog);
-    int unifSampler = glGetUniformLocation(m_progLambert.prog, "textureSampler");
-    glUniform1i(unifSampler, 0);
-    // m_progLambert.setUnifInt("textureSampler", 0);
-
-    // NEW flags to handle sampling
-    // out of bound UV coords
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
-    printGLErrorLog();
-
-    // NEWcoords that do not fit neatly into one pixel
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-    // alpha  handling NEW
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    printGLErrorLog();
+    initializeShaderProgram(&m_progLambert, lambVert.c_str(),lambFrag.c_str());
+    initializeShaderProgram(&m_progEntity, entityVert.c_str(), entityFrag.c_str());
 
 
     m_prevTime = QDateTime::currentMSecsSinceEpoch();
@@ -145,7 +162,7 @@ void MyGL::initializeGL()
     moveMouseToCenter();
 
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
-    m_entities.push_back(mkU<Snail>(glm::vec3(5.f, 0.f, 5.f), m_terrain, m_player, this));
+    m_entities.push_back(mkU<Snail>(glm::vec3(0.f, 150.f, 0.f), m_terrain, m_player, this));
 }
 
 
@@ -235,7 +252,7 @@ void MyGL::paintGL() {
     printGLErrorLog();
 
     renderTerrain();
-    drawEntities(&m_progLambert);
+    drawEntities(&m_progEntity);
 
     glDisable(GL_DEPTH_TEST);
     m_progFlat.setUnifMat4("u_Model", glm::mat4());
