@@ -10,7 +10,7 @@ MyGL::MyGL(QWidget *parent)
     : OpenGLContext(parent),
       m_worldAxes(this),
       m_progLambert(this), m_progFlat(this), m_progInstanced(this),
-      m_terrain(this), m_player(glm::vec3(48.f, 129.f, 48.f), m_terrain)
+    m_terrain(this),m_skybox(this),m_sky(this), m_player(glm::vec3(48.f, 129.f, 48.f), m_terrain)
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -20,6 +20,7 @@ MyGL::MyGL(QWidget *parent)
 
     setMouseTracking(true); // MyGL will track the mouse's movements even if a mouse button is not pressed
     setCursor(Qt::BlankCursor); // Make the cursor invisible
+    time = 0;
 }
 
 MyGL::~MyGL() {
@@ -60,12 +61,17 @@ void MyGL::initializeGL()
     m_progFlat.create(":/glsl/flat.vert.glsl", ":/glsl/flat.frag.glsl");
     m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
 
+    //Adding Sky Stuff
+    m_sky.create(":/glsl/sky.vert.glsl",":/glsl/sky.frag.glsl");
+
 
     // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
     // using multiple VAOs, we can just bind one once.
     glBindVertexArray(vao);
 
     m_terrain.CreateTestScene();
+    m_skybox.createVBOdata();
+
 }
 
 
@@ -81,6 +87,16 @@ void MyGL::resizeGL(int w, int h) {
     m_progFlat.setUnifMat4("u_ViewProj", viewproj);
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
 
+    //Adding Sky Stuff
+    m_sky.setUnifMat4("u_ViewProj", glm::inverse(viewproj));
+    m_sky.useMe();
+    m_sky.setUnifVec2("u_Dimensions",glm::vec2(width(),height()));
+    m_sky.setUnifVec3("u_Eye",m_player.mcr_camera.mcr_position);
+
+
+    // this->glUniform2i(m_sky.unifDimensions, width(), height());
+    // this->glUniform3f(mp_progSky->unifEye, mp_camera->eye.x, mp_camera->eye.y, mp_camera->eye.z);
+
     printGLErrorLog();
 }
 
@@ -90,6 +106,7 @@ void MyGL::resizeGL(int w, int h) {
 // all per-frame actions here, such as performing physics updates on all
 // entities in the scene.
 void MyGL::tick() {
+    time++;
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
 }
@@ -113,12 +130,32 @@ void MyGL::paintGL() {
     // Clear the screen so that we only see newly drawn images
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+
     glm::mat4 viewproj = m_player.mcr_camera.getViewProj();
     m_progLambert.setUnifMat4("u_ViewProj", viewproj);
     m_progFlat.setUnifMat4("u_ViewProj", viewproj);
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
 
-    renderTerrain();
+    // Sky demo
+    m_sky.setUnifMat4("u_ViewProj",glm::inverse(viewproj));
+    // mp_progSky->setViewProjMatrix(glm::inverse(viewproj));
+    m_sky.useMe();
+    std::cout << m_player.mcr_camera.mcr_position[0] << "," << m_player.mcr_camera.mcr_position[1] << "," << m_player.mcr_camera.mcr_position[2] << std::endl;
+    m_sky.setUnifVec3("u_Eye",glm::vec3(m_player.mcr_camera.mcr_position.x,m_player.mcr_camera.mcr_position.y,m_player.mcr_camera.mcr_position.z));
+    m_sky.setUnifFloat("u_Time", time);
+    // this->glUniform3f(mp_progSky->unifEye, mp_camera->eye.x, mp_camera->eye.y, mp_camera->eye.z);
+    // this->glUniform1f(mp_progSky->unifTime, time++);
+
+    // m_terrain.draw(0,128,0,128,&m_sky);
+
+    // m_terrain.draw(0,128,0,128,&m_progInstanced);
+
+    m_sky.draw(m_skybox);
+
+
+
+
+    // renderTerrain();
 
     glDisable(GL_DEPTH_TEST);
     m_progFlat.setUnifMat4("u_Model", glm::mat4());
