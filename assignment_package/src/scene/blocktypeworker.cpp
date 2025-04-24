@@ -24,6 +24,7 @@ BlockTypeWorker::BlockTypeWorker(QMutex* m, Chunk* c, std::vector<Chunk*>* outpu
 
 void BlockTypeWorker::run() {
     chunk->populateChunk();
+    chunk->buildTrees();
     mutex->lock();
     // terrain->populateChunk(x, z);
     // mutex->lock();

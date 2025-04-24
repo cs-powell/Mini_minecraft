@@ -252,7 +252,7 @@ void MyGL::paintGL() {
     printGLErrorLog();
 
     renderTerrain();
-    drawEntities(&m_progEntity);
+    drawEntities(&m_progLambert);
 
     glDisable(GL_DEPTH_TEST);
     m_progFlat.setUnifMat4("u_Model", glm::mat4());
