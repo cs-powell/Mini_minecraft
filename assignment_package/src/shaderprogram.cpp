@@ -200,6 +200,7 @@ void ShaderProgram::draw(Drawable &d) {
         context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 0, nullptr);
     }
 
+
     // Bind the index buffer and then draw shapes from it.
     // This invokes the shader program, which accesses the vertex buffers.
     d.bindBuffer(INDEX);

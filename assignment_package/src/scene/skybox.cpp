@@ -16,6 +16,14 @@ void SkyBox::createVBOdata()
     //                     glm::vec4(0,1,0,1), glm::vec4(0,1,0,1),
     //                     glm::vec4(0,0,1,1), glm::vec4(0,0,1,1)};
 
+
+    glm::vec2 uv[4] {
+        glm::vec2(0,0),
+        glm::vec2(1,0),
+        glm::vec2(1,1),
+        glm::vec2(0,1)
+    };
+
     indexCounts[INDEX] = 6;
 
     generateBuffer(INDEX);
@@ -24,6 +32,12 @@ void SkyBox::createVBOdata()
     generateBuffer(POSITION);
     bindBuffer(POSITION);
     mp_context->glBufferData(GL_ARRAY_BUFFER, 4 * sizeof(glm::vec4), vert_pos, GL_STATIC_DRAW);
+
+
+    generateBuffer(UV);
+    bindBuffer(UV);
+    mp_context->glBufferData(GL_ARRAY_BUFFER, 4 * sizeof(glm::vec2), uv, GL_STATIC_DRAW);
+
     // generateBuffer(COLOR);
     // bindBuffer(COLOR);
     // mp_context->glBufferData(GL_ARRAY_BUFFER, 6 * sizeof(glm::vec4), col, GL_STATIC_DRAW);

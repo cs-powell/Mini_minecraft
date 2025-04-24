@@ -15,12 +15,13 @@ struct InputBundle {
 class Entity {
 protected:
     // Vectors that define the axes of our local coordinate system
-    glm::vec3 m_forward, m_right, m_up;
     // The origin of our local coordinate system
     glm::vec3 m_position;
 
 public:
     // A readonly reference to position for external use
+    glm::vec3 m_forward, m_right, m_up; //MAKE GETTERS, DONT FORGET.....plz
+
     const glm::vec3& mcr_position;
 
     // Various constructors

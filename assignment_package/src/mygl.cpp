@@ -69,7 +69,7 @@ void MyGL::initializeGL()
     // using multiple VAOs, we can just bind one once.
     glBindVertexArray(vao);
 
-    m_terrain.CreateTestScene();
+    // m_terrain.CreateTestScene();
     m_skybox.createVBOdata();
 
 }
@@ -88,10 +88,10 @@ void MyGL::resizeGL(int w, int h) {
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
 
     //Adding Sky Stuff
-    m_sky.setUnifMat4("u_ViewProj", glm::inverse(viewproj));
-    m_sky.useMe();
-    m_sky.setUnifVec2("u_Dimensions",glm::vec2(width(),height()));
-    m_sky.setUnifVec3("u_Eye",m_player.mcr_camera.mcr_position);
+    // m_sky.setUnifMat4("u_ViewProj", glm::inverse(viewproj));
+    // m_sky.useMe();
+    // m_sky.setUnifVec2("u_Dimensions",glm::vec2(width(),height()));
+    // m_sky.setUnifVec3("u_Eye",m_player.mcr_camera.mcr_position);
 
 
     // this->glUniform2i(m_sky.unifDimensions, width(), height());
@@ -137,25 +137,32 @@ void MyGL::paintGL() {
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
 
     // Sky demo
-    m_sky.setUnifMat4("u_ViewProj",glm::inverse(viewproj));
+    // m_sky.setUnifMat4("u_ViewProj",glm::inverse(viewproj));
     // mp_progSky->setViewProjMatrix(glm::inverse(viewproj));
     m_sky.useMe();
     std::cout << m_player.mcr_camera.mcr_position[0] << "," << m_player.mcr_camera.mcr_position[1] << "," << m_player.mcr_camera.mcr_position[2] << std::endl;
-    m_sky.setUnifVec3("u_Eye",glm::vec3(m_player.mcr_camera.mcr_position.x,m_player.mcr_camera.mcr_position.y,m_player.mcr_camera.mcr_position.z));
+    // m_sky.setUnifVec3("u_Eye",glm::vec3(m_player.mcr_camera.mcr_position.x,m_player.mcr_camera.mcr_position.y,m_player.mcr_camera.mcr_position.z));
+    m_sky.setUnifVec3("u_Eye",m_player.mcr_position);
+    m_sky.setUnifVec3("R",m_player.mcr_camera.m_right);
+    m_sky.setUnifVec3("U",m_player.mcr_camera.m_up);
+    m_sky.setUnifVec3("F",m_player.mcr_camera.m_forward);
+
     m_sky.setUnifFloat("u_Time", time);
+    m_sky.setUnifFloat("u_Aspect",this->width()/(float)this->height());
+    m_sky.setUnifFloat("u_FOV", 45.f);
+
+    m_sky.draw(m_skybox);
+
+
+    // renderTerrain();
+
+
     // this->glUniform3f(mp_progSky->unifEye, mp_camera->eye.x, mp_camera->eye.y, mp_camera->eye.z);
     // this->glUniform1f(mp_progSky->unifTime, time++);
 
     // m_terrain.draw(0,128,0,128,&m_sky);
 
     // m_terrain.draw(0,128,0,128,&m_progInstanced);
-
-    m_sky.draw(m_skybox);
-
-
-
-
-    // renderTerrain();
 
     glDisable(GL_DEPTH_TEST);
     m_progFlat.setUnifMat4("u_Model", glm::mat4());

@@ -8,12 +8,21 @@ uniform ivec2 u_Dimensions; // Screen dimensions
 
 uniform vec3 u_Eye; // Camera pos
 
-uniform float u_Time;
 
-out vec3 outColor;
+uniform vec3 R; // Camera right
+uniform vec3 U; // Camera up
+uniform vec3 F; // Camera forward
+
+uniform float u_Time;
+uniform float u_Aspect;
+uniform float u_FOV;
+
+out vec4 outColor;
 
 const float PI = 3.14159265359;
 const float TWO_PI = 6.28318530718;
+
+in vec2 fs_UV;
 
 
 //ORIGINAL PALETTES
@@ -61,43 +70,43 @@ vec2 sphereToUV(vec3 p) {
     return vec2(1 - phi / TWO_PI, 1 - theta / PI);
 }
 
-vec3 uvToSunset(vec2 uv) {
-    if(uv.y < 0.5) {
-        return sunset[0];
-    }
-    else if(uv.y < 0.55) {
-        return mix(sunset[0], sunset[1], (uv.y - 0.5) / 0.05);
-    }
-    else if(uv.y < 0.6) {
-        return mix(sunset[1], sunset[2], (uv.y - 0.55) / 0.05);
-    }
-    else if(uv.y < 0.65) {
-        return mix(sunset[2], sunset[3], (uv.y - 0.6) / 0.05);
-    }
-    else if(uv.y < 0.75) {
-        return mix(sunset[3], sunset[4], (uv.y - 0.65) / 0.1);
-    }
-    return sunset[4];
-}
+// vec3 uvToSunset(vec2 uv) {
+//     if(uv.y < 0.5) {
+//         return sunset[0];
+//     }
+//     else if(uv.y < 0.55) {
+//         return mix(sunset[0], sunset[1], (uv.y - 0.5) / 0.05);
+//     }
+//     else if(uv.y < 0.6) {
+//         return mix(sunset[1], sunset[2], (uv.y - 0.55) / 0.05);
+//     }
+//     else if(uv.y < 0.65) {
+//         return mix(sunset[2], sunset[3], (uv.y - 0.6) / 0.05);
+//     }
+//     else if(uv.y < 0.75) {
+//         return mix(sunset[3], sunset[4], (uv.y - 0.65) / 0.1);
+//     }
+//     return sunset[4];
+// }
 
-vec3 uvToDusk(vec2 uv) {
-    if(uv.y < 0.5) {
-        return dusk[0];
-    }
-    else if(uv.y < 0.55) {
-        return mix(dusk[0], dusk[1], (uv.y - 0.5) / 0.05);
-    }
-    else if(uv.y < 0.6) {
-        return mix(dusk[1], dusk[2], (uv.y - 0.55) / 0.05);
-    }
-    else if(uv.y < 0.65) {
-        return mix(dusk[2], dusk[3], (uv.y - 0.6) / 0.05);
-    }
-    else if(uv.y < 0.75) {
-        return mix(dusk[3], dusk[4], (uv.y - 0.65) / 0.1);
-    }
-    return dusk[4];
-}
+// vec3 uvToDusk(vec2 uv) {
+//     if(uv.y < 0.5) {
+//         return dusk[0];
+//     }
+//     else if(uv.y < 0.55) {
+//         return mix(dusk[0], dusk[1], (uv.y - 0.5) / 0.05);
+//     }
+//     else if(uv.y < 0.6) {
+//         return mix(dusk[1], dusk[2], (uv.y - 0.55) / 0.05);
+//     }
+//     else if(uv.y < 0.65) {
+//         return mix(dusk[2], dusk[3], (uv.y - 0.6) / 0.05);
+//     }
+//     else if(uv.y < 0.75) {
+//         return mix(dusk[3], dusk[4], (uv.y - 0.65) / 0.1);
+//     }
+//     return dusk[4];
+// }
 
 vec2 random2( vec2 p ) {
     return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);
@@ -191,103 +200,138 @@ float worleyFBM(vec3 uv) {
 //#define SPHERE_UV_AS_COLOR
 #define WORLEY_OFFSET
 
+
+struct Ray {
+    vec3 origin;
+    vec3 dir;
+};
+
+
+Ray raycast(){
+    vec3 ref = u_Eye + F;
+
+    vec3 V = U * tan(radians(u_FOV /2.f));
+    vec3 H = R * tan(radians(u_FOV /2.f) * u_Aspect);
+
+    float sx = fs_UV.x * 2 - 1;
+    float sy = fs_UV.y * 2 - 1;
+
+
+    vec3 P = ref + sx * H + sy * V;
+
+    Ray result;
+    result.origin = u_Eye;
+    result.dir = normalize(P-u_Eye);
+
+    return result;
+}
+
+
+
 void main()
 {
-    vec2 ndc = (gl_FragCoord.xy / vec2(u_Dimensions)) * 2.0 - 1.0; // -1 to 1 NDC
+    Ray ray = raycast();
 
-//    outColor = vec3(ndc * 0.5 + 0.5, 1);
-
-    vec4 p = vec4(ndc.xy, 1, 1); // Pixel at the far clip plane
-    p *= 1000.0; // Times far clip plane value
-    p = /*Inverse of*/ u_ViewProj * p; // Convert from unhomogenized screen to world
-
-    vec3 rayDir = normalize(p.xyz - u_Eye);
-
-#ifdef RAY_AS_COLOR
-    outColor = 0.5 * (rayDir + vec3(1,1,1));
-    return;
-#endif
-
-    vec2 uv = sphereToUV(rayDir);
-#ifdef SPHERE_UV_AS_COLOR
-    outColor = vec3(uv, 0);
-    return;
-#endif
+    vec3 color = (ray.dir + vec3(1.f)) / 2;
+    //outColor = vec4(color,1.f);
+    outColor = vec4(fs_UV.y, fs_UV.y, fs_UV.y, 1.);
 
 
-    vec2 offset = vec2(0.0);
-#ifdef WORLEY_OFFSET
-    // Get a noise value in the range [-1, 1]
-    // by using Worley noise as the noise basis of FBM
-    offset = vec2(worleyFBM(rayDir));
-    offset *= 2.0;
-    offset -= vec2(1.0);
-#endif
+//     vec2 ndc = (gl_FragCoord.xy / vec2(u_Dimensions)) * 2.0 - 1.0; // -1 to 1 NDC
 
-    // Compute a gradient from the bottom of the sky-sphere to the top
-    vec3 sunsetColor = uvToSunset(uv + offset * 0.1);
-    vec3 duskColor = uvToDusk(uv + offset * 0.1);
-    outColor = sunsetColor;
-    // outColor = vec3(1,0,0);
+// //    outColor = vec3(ndc * 0.5 + 0.5, 1);
 
-    // float timeVar = float((int(u_Time)%1000));
-    float timeVar = float(u_Time/1000);
+//     vec4 p = vec4(ndc.xy, 1, 1); // Pixel at the far clip plane
+//     p *= 1000.0; // Times far clip plane value
+//     p = /*Inverse of*/ u_ViewProj * p; // Convert from unhomogenized screen to world
 
+//     vec3 rayDir = normalize(p.xyz - u_Eye);
 
-    // vec3 mixColor = mix(sunColor,bloodColor,(int(u_Time)%1000)/1000.f);
+// #ifdef RAY_AS_COLOR
+//     outColor = 0.5 * (rayDir + vec3(1,1,1));
+//     return;
+// #endif
 
-    float x = cos(timeVar) * cos(180);
-    float y = sin(timeVar);
-    float z = cos(timeVar) * sin(180);
+//     vec2 uv = sphereToUV(rayDir);
+// #ifdef SPHERE_UV_AS_COLOR
+//     outColor = vec3(uv, 0);
+//     return;
+// #endif
 
 
+//     vec2 offset = vec2(0.0);
+// #ifdef WORLEY_OFFSET
+//     // Get a noise value in the range [-1, 1]
+//     // by using Worley noise as the noise basis of FBM
+//     offset = vec2(worleyFBM(rayDir));
+//     offset *= 2.0;
+//     offset -= vec2(1.0);
+// #endif
 
-    // vec3 mixColor = mix(sunColor,bloodColor,x);
+//     // Compute a gradient from the bottom of the sky-sphere to the top
+//     vec3 sunsetColor = uvToSunset(uv + offset * 0.1);
+//     vec3 duskColor = uvToDusk(uv + offset * 0.1);
+//     outColor = sunsetColor;
+//     // outColor = vec3(1,0,0);
+
+//     // float timeVar = float((int(u_Time)%1000));
+//     float timeVar = float(u_Time/1000);
+
+
+//     // vec3 mixColor = mix(sunColor,bloodColor,(int(u_Time)%1000)/1000.f);
+
+//     float x = cos(timeVar) * cos(180);
+//     float y = sin(timeVar);
+//     float z = cos(timeVar) * sin(180);
 
 
 
-    // Add a glowing sun in the sky
-    // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
-    // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
-    vec3 sunDir = normalize(vec3(x, y, z));
+//     // vec3 mixColor = mix(sunColor,bloodColor,x);
 
 
-    // float sunSize = 30;
-    float sunSize = 30;
 
-    float angle = acos(dot(rayDir, sunDir)) * 360.0 / PI;
-    // If the angle between our ray dir and vector to center of sun
-    // is less than the threshold, then we're looking at the sun
-    if(angle < sunSize) {
-        // Full center of sun
-        if(angle < 7.5) {
-            // outColor = sunColor;
-            // outColor = mixColor;
-        }
-        // Corona of sun, mix with sky color
-        else {
-            outColor = mix(sunColor, sunsetColor, (angle - 7.5) / 22.5);
-            // outColor = vec3(1,0,0);
-        }
-    }
-    // Otherwise our ray is looking into just the sky
-    else {
-        float raySunDot = dot(rayDir, sunDir);
-#define SUNSET_THRESHOLD 0.75
-#define DUSK_THRESHOLD -0.1
-        if(raySunDot > SUNSET_THRESHOLD) {
-            // Do nothing, sky is already correct color
-        }
-        // Any dot product between 0.75 and -0.1 is a LERP b/t sunset and dusk color
-        else if(raySunDot > DUSK_THRESHOLD) {
-            float t = (raySunDot - SUNSET_THRESHOLD) / (DUSK_THRESHOLD - SUNSET_THRESHOLD);
-            outColor = mix(outColor, duskColor, t);
-        }
-        // Any dot product <= -0.1 are pure dusk color
-        else {
-            // outColor = duskColor;
-        }
-    }
+//     // Add a glowing sun in the sky
+//     // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
+//     // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
+//     vec3 sunDir = normalize(vec3(x, y, z));
+
+
+//     // float sunSize = 30;
+//     float sunSize = 30;
+
+//     float angle = acos(dot(rayDir, sunDir)) * 360.0 / PI;
+//     // If the angle between our ray dir and vector to center of sun
+//     // is less than the threshold, then we're looking at the sun
+//     if(angle < sunSize) {
+//         // Full center of sun
+//         if(angle < 7.5) {
+//             // outColor = sunColor;
+//             // outColor = mixColor;
+//         }
+//         // Corona of sun, mix with sky color
+//         else {
+//             outColor = mix(sunColor, sunsetColor, (angle - 7.5) / 22.5);
+//             // outColor = vec3(1,0,0);
+//         }
+//     }
+//     // Otherwise our ray is looking into just the sky
+//     else {
+//         float raySunDot = dot(rayDir, sunDir);
+// #define SUNSET_THRESHOLD 0.75
+// #define DUSK_THRESHOLD -0.1
+//         if(raySunDot > SUNSET_THRESHOLD) {
+//             // Do nothing, sky is already correct color
+//         }
+//         // Any dot product between 0.75 and -0.1 is a LERP b/t sunset and dusk color
+//         else if(raySunDot > DUSK_THRESHOLD) {
+//             float t = (raySunDot - SUNSET_THRESHOLD) / (DUSK_THRESHOLD - SUNSET_THRESHOLD);
+//             outColor = mix(outColor, duskColor, t);
+//         }
+//         // Any dot product <= -0.1 are pure dusk color
+//         else {
+//             // outColor = duskColor;
+//         }
+//     }
 
 
     // outColor = vec3(1,0,1);
