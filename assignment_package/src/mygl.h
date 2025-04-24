@@ -7,10 +7,13 @@
 #include "scene/camera.h"
 #include "scene/terrain.h"
 #include "scene/player.h"
+#include "scene/entityphysics.h"
+#include "scene/snail.h"
 
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLShaderProgram>
 #include <smartpointerhelp.h>
+
 
 
 class MyGL : public OpenGLContext
@@ -28,6 +31,8 @@ private:
     Terrain m_terrain; // All of the Chunks that currently comprise the world.
     Player m_player; // The entity controlled by the user. Contains a camera to display what it sees as well.
     InputBundle m_inputs; // A collection of variables to be updated in keyPressEvent, mouseMoveEvent, mousePressEvent, etc.
+
+    std::vector<uPtr<EntityPhysics>> m_entities;
 
     GLuint m_textureHandle;
     int m_texWidth;
@@ -64,6 +69,8 @@ public:
     // Called from paintGL().
     // Calls Terrain::draw().
     void renderTerrain();
+
+    void drawEntities(ShaderProgram *shaderProgram);
 
     // NEW
     GLuint filterWaterCheck();

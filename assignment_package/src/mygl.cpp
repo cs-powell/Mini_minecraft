@@ -6,6 +6,8 @@
 #include <QKeyEvent>
 #include <QDateTime>
 #include <QDir>
+#define uPtr std::unique_ptr
+#define mkU std::make_unique
 
 // NEW
 QString getCurrentPath() {
@@ -28,7 +30,7 @@ MyGL::MyGL(QWidget *parent)
     : OpenGLContext(parent),
     m_worldAxes(this),
     m_progLambert(this), m_progFlat(this), m_progInstanced(this),
-    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain)
+    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this)
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -143,6 +145,7 @@ void MyGL::initializeGL()
     moveMouseToCenter();
 
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
+    m_entities.push_back(mkU<Snail>(glm::vec3(5.f, 0.f, 5.f), m_terrain, m_player, this));
 }
 
 
@@ -232,6 +235,7 @@ void MyGL::paintGL() {
     printGLErrorLog();
 
     renderTerrain();
+    drawEntities(&m_progLambert);
 
     glDisable(GL_DEPTH_TEST);
     m_progFlat.setUnifMat4("u_Model", glm::mat4());
@@ -240,6 +244,12 @@ void MyGL::paintGL() {
 
 
     // GLuint texUniform = glGetUniformLocation(m_progLambert, "u_Texture");
+}
+
+void MyGL::drawEntities(ShaderProgram *shaderProgram) {
+    for (auto& entity : m_entities) {
+        entity->draw(shaderProgram);
+    }
 }
 
 // TODO: Change this so it renders the nine zones of generated
@@ -310,6 +320,8 @@ void MyGL::keyPressEvent(QKeyEvent *e) {
         m_inputs.zPressed = true;
     } else if (e->key() == Qt::Key_F) {
         m_player.toggleFlight();
+    } else if (e->key() == Qt::Key_H) {
+        m_player.toggleIsHated();
     }
 }
 

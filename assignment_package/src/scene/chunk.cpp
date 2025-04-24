@@ -876,56 +876,56 @@ void Chunk::populateChunk() {
         }
     }
     //CARVE
-    for(int blockX = 0; blockX< 16; blockX++) {
-        for(int blockZ = 0; blockZ< 16; blockZ++) {
-            for(int blockY = 0; blockY<= 138; blockY++) {
-                int currX = blockX +minX;
-                int currZ = blockZ +minZ;
-                float offset = fbm(glm::vec2(float(currX),float(currZ)));
-                if(blockY > 128) {
-                    float noise = perlinNoise3D(glm::vec3(currX,blockY,currZ) / 90.f);
-                    if(noise > 0.05) {
-                        // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
-                    } else {
-                    }
+    // for(int blockX = 0; blockX< 16; blockX++) {
+    //     for(int blockZ = 0; blockZ< 16; blockZ++) {
+    //         for(int blockY = 0; blockY<= 138; blockY++) {
+    //             int currX = blockX +minX;
+    //             int currZ = blockZ +minZ;
+    //             float offset = fbm(glm::vec2(float(currX),float(currZ)));
+    //             if(blockY > 128) {
+    //                 float noise = perlinNoise3D(glm::vec3(currX,blockY,currZ) / 90.f);
+    //                 if(noise > 0.05) {
+    //                     // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+    //                 } else {
+    //                 }
 
-                } else {
-                    // float noise =  0.5 + 0.5 * Pseudo3dNoise(glm::vec3(float(blockX+0.3f)/2.f,float(blockY+0.3f)/2.f,float(blockZ+0.3f))/40.f);
-                    // METHOD 2: Best so far
-                    float noise1 = perlinNoise3D(glm::vec3(float(currX +0.3f),float(currZ +0.3f),float(blockY+0.3f)*5.f) / 40.f);
-                    //METHOD 3
-                    // float tempDenom = 1000.f;
-                    // float newX = WorleyNoise(glm::vec2(blockX+0.3f,blockZ+0.3f)/tempDenom);
-                    // float newY = WorleyNoise(glm::vec2(blockZ+0.3f,blockY+0.3f)/tempDenom);
-                    // float newZ = WorleyNoise(glm::vec2(blockZ+0.3f,blockX+0.3f)/tempDenom);
-                    // float noise = perlinNoise3D(glm::vec3(newX*blockX,newZ*blockZ,newY*blockY) / 400.f);
-                    //METHOD 4: SECOND BEST
-                    // float noise2 = perlinNoise3D(glm::vec3(blockX,blockZ,blockY) / 25.f);
-                    float noise2 = perlinNoise3D(glm::vec3(currX,blockY,currZ) / 25.f);
-                    float noise = noise2*0.2/noise1;
+    //             } else {
+    //                 // float noise =  0.5 + 0.5 * Pseudo3dNoise(glm::vec3(float(blockX+0.3f)/2.f,float(blockY+0.3f)/2.f,float(blockZ+0.3f))/40.f);
+    //                 // METHOD 2: Best so far
+    //                 float noise1 = perlinNoise3D(glm::vec3(float(currX +0.3f),float(currZ +0.3f),float(blockY+0.3f)*5.f) / 40.f);
+    //                 //METHOD 3
+    //                 // float tempDenom = 1000.f;
+    //                 // float newX = WorleyNoise(glm::vec2(blockX+0.3f,blockZ+0.3f)/tempDenom);
+    //                 // float newY = WorleyNoise(glm::vec2(blockZ+0.3f,blockY+0.3f)/tempDenom);
+    //                 // float newZ = WorleyNoise(glm::vec2(blockZ+0.3f,blockX+0.3f)/tempDenom);
+    //                 // float noise = perlinNoise3D(glm::vec3(newX*blockX,newZ*blockZ,newY*blockY) / 400.f);
+    //                 //METHOD 4: SECOND BEST
+    //                 // float noise2 = perlinNoise3D(glm::vec3(blockX,blockZ,blockY) / 25.f);
+    //                 float noise2 = perlinNoise3D(glm::vec3(currX,blockY,currZ) / 25.f);
+    //                 float noise = noise2*0.2/noise1;
 
-                    noise = abs(noise);
-                    if(noise > 0.2) {
-                        if(blockY < 25 && blockY > 0) {
-                            this->setLocalBlockAt(blockX, blockY, blockZ, LAVA);
-                        } else {
-                            this->setLocalBlockAt(blockX, blockY, blockZ, EMPTY);
-                        }
-                    } else {
-                        // setGlobalBlockAt(blockX, blockY, blockZ, STONE);
-                        // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
-                    }
-                }
-            }
-        }
-    }
+    //                 noise = abs(noise);
+    //                 if(noise > 0.2) {
+    //                     if(blockY < 25 && blockY > 0) {
+    //                         this->setLocalBlockAt(blockX, blockY, blockZ, LAVA);
+    //                     } else {
+    //                         this->setLocalBlockAt(blockX, blockY, blockZ, EMPTY);
+    //                     }
+    //                 } else {
+    //                     // setGlobalBlockAt(blockX, blockY, blockZ, STONE);
+    //                     // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
 
-    //Set Bedrock
-    for(int blockX = minX; blockX< minX+16; blockX++){
-        for(int blockZ = minZ; blockZ< minZ+16; blockZ++){
-            this->setLocalBlockAt(blockX - minX, 0, blockZ - minZ, BEDROCK);
-        }
-    }
+    // //Set Bedrock
+    // for(int blockX = minX; blockX< minX+16; blockX++){
+    //     for(int blockZ = minZ; blockZ< minZ+16; blockZ++){
+    //         this->setLocalBlockAt(blockX - minX, 0, blockZ - minZ, BEDROCK);
+    //     }
+    // }
 }
 
 /* void Chunk::buffer() {

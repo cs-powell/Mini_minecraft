@@ -1,5 +1,6 @@
 #pragma once
 #include "glm_includes.h"
+#include <QString>
 
 struct InputBundle {
     bool wPressed, aPressed, sPressed, dPressed, ePressed, qPressed, zPressed;

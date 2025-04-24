@@ -6,6 +6,8 @@ SOURCES += \
     $$PWD/mainwindow.cpp \
     $$PWD/mygl.cpp \
     $$PWD/scene/blocktypeworker.cpp \
+    $$PWD/scene/entityphysics.cpp \
+    $$PWD/scene/snail.cpp \
     $$PWD/scene/vboworker.cpp \
     $$PWD/shaderprogram.cpp \
     $$PWD/drawable.cpp \
@@ -24,6 +26,8 @@ HEADERS += \
     $$PWD/mainwindow.h \
     $$PWD/mygl.h \
     $$PWD/scene/blocktypeworker.h \
+    $$PWD/scene/entityphysics.h \
+    $$PWD/scene/snail.h \
     $$PWD/scene/vboworker.h \
     $$PWD/shaderprogram.h \
     $$PWD/drawable.h \
