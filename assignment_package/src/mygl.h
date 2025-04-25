@@ -9,6 +9,7 @@
 #include "scene/player.h"
 #include "scene/entityphysics.h"
 #include "scene/snail.h"
+#include "scene/tree.h"
 
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLShaderProgram>

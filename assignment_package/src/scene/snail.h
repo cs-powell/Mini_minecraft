@@ -25,6 +25,7 @@ public:
 
     void handleCollisions(glm::vec3& proposedMove, Terrain &terrain) override;
 
+    glm::vec2 getUVStartCoord(const Direction dir, const size_t layer) const override;
 
     // path finding
     // follow human

@@ -10,6 +10,7 @@
 Snail::Snail(glm::vec3 pos, Terrain &terrain, const Player &player, OpenGLContext* context)
     : EntityPhysics(pos, terrain, context), mcr_player(player)
 {
+    m_name = QString("Snail");
     createCollPts();
     createVBOdata();
 }
@@ -53,6 +54,9 @@ void Snail::pathFinder() {
 
 // tick
 void Snail::tick(float dT, InputBundle &input) {
+    m_acceleration = glm::vec3(0);
+    m_acceleration += -0.01;
+    m_acceleration.x *= m_speed;
     computePhysics(dT, mcr_terrain);
     ai();
     handleHatred();
@@ -177,3 +181,17 @@ void Snail::handleCollisions(glm::vec3& proposedMove, Terrain &terrain) {
     }
 }
 
+
+glm::vec2 Snail::getUVStartCoord(const Direction dir, const size_t layer) const {
+    const float UV_TILE_SIZE = 1.f/16.f;
+    if (dir == YPOS || dir == ZNEG) {
+        return glm::vec2(8, 1) * UV_TILE_SIZE;
+    } else if (dir == YNEG){
+        return glm::vec2(7, 1) * UV_TILE_SIZE;
+    } else if (dir == ZPOS) {
+        return glm::vec2(8, 2) * UV_TILE_SIZE;
+    } else if (dir ==XPOS || dir == XNEG) {
+        return glm::vec2(7, 2) * UV_TILE_SIZE;
+    }
+
+}

@@ -33,16 +33,18 @@ protected:
     virtual void handleHangTimer(float dT);
 
     virtual void handleGravityHang();
-    virtual GLuint buildFaceHelper(std::array<glm::vec3, 4>& verts, std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, Direction dir);
+    virtual GLuint buildFaceHelper(std::array<glm::vec3, 4>& verts, std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t layer, Direction dir);
     virtual GLuint buildSideFaceVBO(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t currVert, size_t layer, Direction dir);
     virtual GLuint buildHorzFaceVBO(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t layer, Direction dir);
+
+    void createVBOdataHelper(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx);
 
 public:
     // constructor
     EntityPhysics(glm::vec3 pos, Terrain &terrain, OpenGLContext* context);
     virtual ~EntityPhysics() override;
 
-    const QString m_name;
+    QString m_name;
 
     virtual void handleHatred();
     virtual void handleCollisions(glm::vec3& proposedMove,Terrain &terrain);
@@ -67,7 +69,7 @@ public:
 
     void createVBOdata() override;
     void buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx, bool isOpaque);
-    virtual glm::vec2 getUVStartCoord(const Direction dir) const;
+    virtual glm::vec2 getUVStartCoord(const Direction dir, const size_t layer) const;
     void draw(ShaderProgram* shader);
     void toggleIsHated();
 };

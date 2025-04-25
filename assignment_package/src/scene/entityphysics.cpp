@@ -10,7 +10,7 @@ EntityPhysics::EntityPhysics(glm::vec3 pos, Terrain &terrain, OpenGLContext* con
     m_speed(0.0003f), m_drag(0.015f),
     m_jumping(false),m_jumpTimer(0.f), m_jumpTimerLimit(50.f), m_minJumpTime(25.f),
     m_inHangTime(false), m_hangTimer(0.f), m_hangDuration(100.f),
-    m_flight(true), mcr_terrain(terrain), m_name("Snail")
+    m_flight(false), mcr_terrain(terrain)
 {
 }
 
@@ -275,7 +275,7 @@ glm::vec3 EntityPhysics::getForwardVector() const{
     return m_forward;
 }
 
-GLuint EntityPhysics::buildFaceHelper(std::array<glm::vec3, 4>& verts, std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, Direction dir) {
+GLuint EntityPhysics::buildFaceHelper(std::array<glm::vec3, 4>& verts, std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t layer, Direction dir) {
     float UV_TILE_SIZE = 1.f / 16.f;
     std::array<glm::vec2, 4> uvOffsets = {
 
@@ -298,8 +298,8 @@ GLuint EntityPhysics::buildFaceHelper(std::array<glm::vec3, 4>& verts, std::vect
 
     glm::vec3 normal = glm::normalize(glm::cross(verts[1] - verts[0], verts[2] - verts[0]));
     for (int i = 0; i < 4; ++i) {
-        posCol->push_back(glm::vec4(verts[i] + m_position, 1.0f));            // position
-        posCol->push_back(glm::vec4(uvOffsets[i] + getUVStartCoord(dir) , 0, 0));                // UV
+        posCol->push_back(glm::vec4(verts[i], 1.0f));            // position
+        posCol->push_back(glm::vec4(uvOffsets[i] + getUVStartCoord(dir, layer) , 0, 0));                // UV
         posCol->push_back(glm::vec4(normal, 0));                         // normal
     }
 
@@ -324,7 +324,7 @@ GLuint EntityPhysics::buildSideFaceVBO(std::vector<glm::vec4>* posCol, std::vect
                                      m_collPts[nextVert + startVert + 4 ],
                                    m_collPts[nextVert + startVert]};
 
-    return buildFaceHelper(verts, posCol, idx, minVert, dir);
+    return buildFaceHelper(verts, posCol, idx, minVert, layer, dir);
 
 }
 
@@ -334,47 +334,49 @@ GLuint EntityPhysics::buildHorzFaceVBO(std::vector<glm::vec4>* posCol, std::vect
                                      m_collPts[startVert + 1],
                                      m_collPts[startVert + 2],
                                    m_collPts[startVert + 3]};
-    return buildFaceHelper(verts, posCol, idx, minVert, dir);
+    return buildFaceHelper(verts, posCol, idx, minVert, layer, dir);
 }
 
-
-void EntityPhysics::createVBOdata() {
-    std::vector<glm::vec4> posColOpaque;
-    std::vector<GLuint> idxOpaque;
-
+void EntityPhysics::createVBOdataHelper(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx) {
     GLuint minVert = 0;
 
-    std::array<glm::ivec3, 6> normals = {glm::ivec3(1, 0, 0),
-                                                   glm::ivec3(0, 1, 0),
-                                                   glm::ivec3(0, 0, 1),
-                                                   glm::ivec3(-1, 0, 0),
-                                                   glm::ivec3(0, -1, 0),
-                                                   glm::ivec3(0, 0, -1)};
     std::array<Direction, 4> dirs = {XNEG,
-                                         ZPOS,
-                                         XPOS,
-                                         ZNEG};
+                                     ZPOS,
+                                     XPOS,
+                                     ZNEG};
 
 
     // per layer
-    for (size_t layer = 0; layer < m_collPts.size() / 4; layer ++) {
+    for (size_t layer = 0; layer < m_collPts.size() / 4 - 1; layer ++) {
         // draw bottom
         if (layer == 0) {
-            minVert = buildHorzFaceVBO(&posColOpaque, &idxOpaque, minVert, layer, YNEG);
+            minVert = buildHorzFaceVBO(posCol, idx, minVert, layer, YNEG);
         }
 
         // draw sides
         for (size_t currVert = 0; currVert < 4; currVert++) {
             Direction dir  = dirs[currVert];
-            minVert = buildSideFaceVBO(&posColOpaque, &idxOpaque, minVert, currVert, layer, dir);
+            minVert = buildSideFaceVBO(posCol, idx, minVert, currVert, layer, dir);
         }
     }
 
     // draw top
     size_t layer = m_collPts.size() / 4 - 1;
 
-    minVert = buildHorzFaceVBO(&posColOpaque, &idxOpaque, minVert, layer, YPOS);
+    minVert = buildHorzFaceVBO(posCol, idx, minVert, layer, YPOS);
+}
+
+
+void EntityPhysics::createVBOdata() {
+    std::vector<glm::vec4> posColOpaque;
+    std::vector<GLuint> idxOpaque;
+    std::vector<glm::vec4> posColTrans;
+    std::vector<GLuint> idxTrans;
+
+    createVBOdataHelper(&posColOpaque, &idxOpaque);
+    createVBOdataHelper(&posColTrans, &idxTrans);
     buffer(posColOpaque, idxOpaque, true);
+    buffer(posColOpaque, idxTrans, false);
 
 }
 
@@ -403,22 +405,6 @@ void EntityPhysics::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &
 
 }
 
-
-glm::vec2 EntityPhysics::getUVStartCoord(const Direction dir) const {
-    float UV_TILE_SIZE = 1.f/16.f;
-    if (m_name == "Snail") {
-        if (dir == YPOS || dir == ZNEG) {
-        return glm::vec2(8, 1) * UV_TILE_SIZE;
-        } else if (dir == YNEG){
-            return glm::vec2(7, 1) * UV_TILE_SIZE;
-        } else if (dir == ZPOS) {
-            return glm::vec2(8, 2) * UV_TILE_SIZE;
-        } else if (dir ==XPOS || dir == XNEG) {
-            return glm::vec2(7, 2) * UV_TILE_SIZE;
-        }
-    }
-}
-
 void EntityPhysics::handleHatred() {
     if (isHated) {
         m_acceleration.y += 0.005;
@@ -426,10 +412,12 @@ void EntityPhysics::handleHatred() {
 }
 
 void EntityPhysics::draw(ShaderProgram* shader) {
-    // glm::mat4 model = glm::translate(glm::mat4(1.0f), m_position);
-    // float rotation = 0.0f;
+    glm::vec3 pos = m_position;
+    glm::mat4 model = glm::translate(glm::mat4(1.0f), m_position);
+    float rotation = 90.0f;
+    shader->setUnifMat4("u_ModelInvTr", glm::inverse(model));
     // model = glm::rotate(model, rotation, glm::vec3(0, 1, 0));
-    // shader->setUnifMat4("u_Model", model);
+    shader->setUnifMat4("u_Model", model);
     shader->drawInterleaved(*this, true);
 }
 
@@ -437,3 +425,4 @@ void EntityPhysics::toggleIsHated() {
     isHated = !isHated;
 }
 
+glm::vec2 EntityPhysics::getUVStartCoord(const Direction dir, const size_t layer) const {}

@@ -34,12 +34,12 @@ void main()
 {
     // animate WATER and LAVA NEW
     // if LAVA or WATER
-    float tileWidth = 0.16;
-    float lessTime = 0.00005;
-    float uOffset = (fs_UV.z == 1.0) ? mod(u_Time * lessTime, 1.9) * tileWidth : 0.0;
-     // float vOffset = (uOffset >= 1.0) ? mod(u_Time * 0.0008, 1.0) * tileWidth : 0.001;
+    // float tileWidth = 0.16;
+    // float lessTime = 0.00005;
+    // float uOffset = (fs_UV.z == 1.0) ? mod(u_Time * lessTime, 1.9) * tileWidth : 0.0;
+    //  // float vOffset = (uOffset >= 1.0) ? mod(u_Time * 0.0008, 1.0) * tileWidth : 0.001;
 
-    float u = fs_UV.x + uOffset;
+    float u = fs_UV.x;
     float v = fs_UV.y;
 
 

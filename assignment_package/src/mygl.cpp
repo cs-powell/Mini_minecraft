@@ -144,10 +144,6 @@ void MyGL::initializeGL()
     // m_worldAxes.createVBOdata();
     printGLErrorLog();
 
-    // set up entitiy shader
-    m_progEntity.create(":/glsl/entity.vert.glsl", ":/glsl/entity.frag.glsl");
-    printGLErrorLog();
-
     std::string lambVert = ":/glsl/lambert.vert.glsl";
     std::string lambFrag =  ":/glsl/lambert.frag.glsl";
     std::string entityVert = ":/glsl/entity.vert.glsl";
@@ -163,6 +159,7 @@ void MyGL::initializeGL()
 
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
     m_entities.push_back(mkU<Snail>(glm::vec3(0.f, 150.f, 0.f), m_terrain, m_player, this));
+    m_entities.push_back(mkU<Tree>(glm::vec3(10.f, 150.f, 0.f), m_terrain, this));
 }
 
 
@@ -212,6 +209,9 @@ void MyGL::tick() {
     m_terrain.bufferVBOOutput();
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     m_player.tick(getDT(), m_inputs);
+    for (auto& entity : m_entities) {
+        entity->tick(getDT(), m_inputs);
+    }
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
     m_progLambert.setUnifFloat("u_Time", QDateTime::currentMSecsSinceEpoch() - m_startTime);
 
@@ -251,6 +251,15 @@ void MyGL::paintGL() {
     m_progLambert.setUnifFloat("", elapsedSec);
     printGLErrorLog();
 
+    m_progEntity.setUnifVec4("water",statusVec);
+
+    m_progEntity.setUnifMat4("u_ViewProj", viewproj);
+
+    // set time
+    // float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
+    m_progEntity.setUnifFloat("", elapsedSec);
+    printGLErrorLog();
+
     renderTerrain();
     drawEntities(&m_progEntity);
 
@@ -264,6 +273,7 @@ void MyGL::paintGL() {
 }
 
 void MyGL::drawEntities(ShaderProgram *shaderProgram) {
+    shaderProgram->useMe();
     for (auto& entity : m_entities) {
         entity->draw(shaderProgram);
     }
