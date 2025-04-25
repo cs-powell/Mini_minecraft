@@ -23,6 +23,7 @@ const float PI = 3.14159265359;
 const float TWO_PI = 6.28318530718;
 
 in vec2 fs_UV;
+in vec4 fs_Pos;
 
 
 //ORIGINAL PALETTES
@@ -44,8 +45,8 @@ in vec2 fs_UV;
 
 
 //TEST PALETTES
-const vec3 sunset[5] = vec3[](vec3(200, 206, 235) / 255.0,
-                               vec3(100, 206, 235) / 255.0,
+const vec3 sunset[5] = vec3[](vec3(255,0 , 0) / 255.0,
+                               vec3(0, 0, 255) / 255.0,
                                vec3(50, 206, 235) / 255.0,
                                vec3(0, 206, 235) / 255.0,
                                vec3(255, 206, 235) / 255.0);
@@ -213,12 +214,15 @@ Ray raycast(){
     vec3 V = U * tan(radians(u_FOV /2.f));
     vec3 H = R * tan(radians(u_FOV /2.f) * u_Aspect);
 
+    // float sx = fs_UV.x * 2 - 1;
+    // float sy = fs_UV.y * 2 - 1;
+
+
     float sx = fs_UV.x * 2 - 1;
     float sy = fs_UV.y * 2 - 1;
 
 
     vec3 P = ref + sx * H + sy * V;
-
     Ray result;
     result.origin = u_Eye;
     result.dir = normalize(P-u_Eye);
@@ -230,10 +234,71 @@ Ray raycast(){
 
 void main()
 {
+
+    //THe stuff that is working:
     Ray ray = raycast();
+    // vec3 horizon = vec3(1,1,1);
 
     vec3 color = (ray.dir + vec3(1.f)) / 2;
-    outColor = vec4(color,1.f) * vec4(0.2,0.3,0.8,1.f);
+    // outColor = vec4(color,0.f);
+
+
+
+
+    outColor = vec4(abs(ray.dir.y) * vec3(255, 206, 235),1.f);
+
+
+
+    // outColor = vec4(vec3(0,0,1) * vec3(ray.dir.y),1) ;
+
+    //Notes:
+    /*
+      Mapping ray direction  so colors can be mapped
+      Use Y componenet of vector  and map color to how large the component is. This would result in a -1 to 1 mapping and colors can be mapped within that space
+
+      */
+
+
+    //THE TESTING ZONE:
+    // // outColor = vec4(sunset[0],1) * dot(ray.dir,horizon);
+
+
+    //     float timeVar = float(u_Time/1000);
+    //     float x = cos(timeVar) * cos(180);
+    //     float y = sin(timeVar);
+    //     float z = cos(timeVar) * sin(180);
+    // // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
+    //     // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
+    // vec3 sunDir = normalize(vec3(x, y, z));
+
+
+    //     // float sunSize = 30;
+    //     float sunSize = 30;
+
+    //     float angle = acos(dot(ray.dir, sunDir)) * 360.0 / PI;
+    //     // If the angle between our ray dir and vector to center of sun
+    //     // is less than the threshold, then we're looking at the sun
+    //     if(angle < sunSize) {
+    //         // Full center of sun
+    //         if(angle < 7.5) {
+    //             outColor = vec4(sunColor,1);
+    //             // outColor = mixColor;
+    //         }
+    //         // Corona of sun, mix with sky color
+    //         else {
+    //             outColor = vec4((mix(sunColor, sunset[1], (angle - 7.5) / 22.5),1));
+    //             // outColor = vec3(1,0,0);
+    //         }
+    //     } else {
+    //         outColor = vec4(0,0,1,1);
+    //     }
+
+
+    // if(dot(ray.dir,horizon) >= 0.5){
+    //     outColor = vec4(sunset[0],1) * dot(ray.dir,horizon);
+    // } else {
+    //     outColor = vec4(sunset[1],1);
+    // }
     // outColor = vec4(fs_UV.y, fs_UV.y, fs_UV.y, 1.);
 
 

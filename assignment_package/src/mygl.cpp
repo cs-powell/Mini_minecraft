@@ -69,7 +69,7 @@ void MyGL::initializeGL()
     // using multiple VAOs, we can just bind one once.
     glBindVertexArray(vao);
 
-    m_terrain.CreateTestScene();
+    // m_terrain.CreateTestScene();
 
     m_skybox.createVBOdata();
 
@@ -152,10 +152,15 @@ void MyGL::paintGL() {
     m_sky.setUnifFloat("u_Aspect",this->width()/(float)this->height());
     m_sky.setUnifFloat("u_FOV", 45.f);
 
+
+
+
+    // renderTerrain();
+
     m_sky.draw(m_skybox);
 
+    // m_terrain.draw(0,128,0,128,&m_sky);
 
-    renderTerrain();
 
 
     // this->glUniform3f(mp_progSky->unifEye, mp_camera->eye.x, mp_camera->eye.y, mp_camera->eye.z);
@@ -164,8 +169,8 @@ void MyGL::paintGL() {
     // m_terrain.draw(0,128,0,128,&m_sky);
 
     // m_terrain.draw(0,128,0,128,&m_progInstanced);
-
     glDisable(GL_DEPTH_TEST);
+
     m_progFlat.setUnifMat4("u_Model", glm::mat4());
     m_progFlat.draw(m_worldAxes);
     glEnable(GL_DEPTH_TEST);
