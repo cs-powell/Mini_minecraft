@@ -69,7 +69,8 @@ void MyGL::initializeGL()
     // using multiple VAOs, we can just bind one once.
     glBindVertexArray(vao);
 
-    // m_terrain.CreateTestScene();
+    m_terrain.CreateTestScene();
+
     m_skybox.createVBOdata();
 
 }
@@ -154,7 +155,7 @@ void MyGL::paintGL() {
     m_sky.draw(m_skybox);
 
 
-    // renderTerrain();
+    renderTerrain();
 
 
     // this->glUniform3f(mp_progSky->unifEye, mp_camera->eye.x, mp_camera->eye.y, mp_camera->eye.z);

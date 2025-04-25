@@ -233,8 +233,8 @@ void main()
     Ray ray = raycast();
 
     vec3 color = (ray.dir + vec3(1.f)) / 2;
-    //outColor = vec4(color,1.f);
-    outColor = vec4(fs_UV.y, fs_UV.y, fs_UV.y, 1.);
+    outColor = vec4(color,1.f) * vec4(0.2,0.3,0.8,1.f);
+    // outColor = vec4(fs_UV.y, fs_UV.y, fs_UV.y, 1.);
 
 
 //     vec2 ndc = (gl_FragCoord.xy / vec2(u_Dimensions)) * 2.0 - 1.0; // -1 to 1 NDC
