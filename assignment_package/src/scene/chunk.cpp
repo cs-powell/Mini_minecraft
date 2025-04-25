@@ -241,6 +241,11 @@ void Chunk::createVBOdataOpaque() {
     hasVBO = true;
 }
 
+
+
+
+
+
 void Chunk::createVBODataInThreadOpaque(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx) {
     // if (idx.size() == 0) {
         std::array<BlockNeighbor, 6> blockNeighbors = {BlockNeighbor(glm::ivec3(1, 0, 0)),
@@ -711,6 +716,99 @@ float Chunk::perlinNoise3D(glm::vec3 p) { //BIG HOLE NOISE
     return surfletSum;
 }
 
+
+glm::vec2 Chunk::random2( glm::vec2 p ) {
+    return glm::normalize(2.f * glm::fract(  glm::sin(glm::vec2(  glm::dot(p,glm::vec2(127.1,311.7)),  glm::dot(p,glm::vec2(269.5,183.3)) ))*43758.5453f) - 1.f);
+}
+
+float Chunk::surflet2(glm::vec2 P, glm::vec2 gridPoint)
+{
+    // Compute falloff function by converting linear distance to a polynomial (quintic smootherstep function)
+    float distX = abs(P.x - gridPoint.x);
+    float distY = abs(P.y - gridPoint.y);
+    float tX = 1 - 6 * pow(distX, 5.0) + 15 * pow(distX, 4.0) - 10 * pow(distX, 3.0);
+    float tY = 1 - 6 * pow(distY, 5.0) + 15 * pow(distY, 4.0) - 10 * pow(distY, 3.0);
+
+    // Get the random vector for the grid point
+    glm::vec2 gradient = random2(gridPoint);
+    //  //std::cout << "gradient: " << gradient[0] << "," << gradient[1] << std::endl;
+
+    // Get the vector from the grid point to P
+    glm::vec2 diff = P - gridPoint;
+    //  //std::cout << "Diff: " << diff[0] << "," << diff[1] << std::endl;
+
+    // Get the value of our height field by dotting grid->P with our gradient
+    float height = glm::dot(diff, gradient);
+    //  //std::cout << "Height(surflet): " << height << std::endl;
+    //  //std::cout << "tX,tY" << tX << "," << tY << std::endl;
+
+
+    // Scale our height field (i.e. reduce it) by our polynomial falloff function
+    float result = height * tX * tY;
+    return result;
+}
+
+float Chunk::PerlinNoise(glm::vec2 uv)
+{
+    // Tile the space
+    glm::vec2 uvXLYL = glm::floor(uv);
+    glm::vec2 uvXHYL = uvXLYL + glm::vec2(1.f,0);
+    glm::vec2 uvXHYH = uvXLYL + glm::vec2(1.f,1.f);
+    glm::vec2 uvXLYH = uvXLYL + glm::vec2(0.f,1.f);
+
+    return surflet2(uv, uvXLYL) + surflet2(uv, uvXHYL) + surflet2(uv, uvXHYH) + surflet2(uv, uvXLYH);
+}
+
+void Chunk::buildTrees() {
+    float treeNoise = PerlinNoise(glm::vec2(float(minX)+0.1f,float(minZ)+0.1f) * 3.f);
+    treeNoise = abs(treeNoise);
+    // std::cout << "TREE NOISE: " << treeNoise << std::endl;
+    int offset = int(14 * treeNoise);
+    // std::cout << "Within Chunk Offset: " << offset << std::endl;
+    int newX = 0+offset+3;
+    int newZ = 0+offset+3;
+
+    int groundLevel = 0;
+    //Find ground level (first empty block)
+    for(int blockY = 129; blockY<140; blockY++) {
+        if(getLocalBlockAt(newX,blockY,newZ) != EMPTY){
+
+        } else {
+            groundLevel = blockY;
+            break;
+        }
+    }
+
+    if(getLocalBlockAt(newX,groundLevel-1,newZ) == WATER){
+        //Don't build a tree on water
+    } else {
+
+
+
+            //Build the tree starting from ground level
+            //Build the Trunk
+        for(int blockY = groundLevel; blockY<groundLevel+12; blockY++) {
+            setLocalBlockAt(newX, blockY, newZ, DIRT);
+        }
+
+        for(int blockY = groundLevel+6; blockY<groundLevel+12; blockY++){
+
+            for(int blockX = newX-2; blockX<=newX+2; blockX++){
+                for(int blockZ = newZ-2; blockZ<=newZ+2; blockZ++){
+                    if(blockX != newX || blockZ != newZ){
+                        setLocalBlockAt(blockX, blockY, blockZ, GRASS);
+                    }
+                }
+
+            }
+
+        }
+
+    }
+}
+
+
+
 float Chunk::returnCave(int x, int y, int z,float denom) {
     float noiseOffset = 1.0f;
     float fract = fbm(glm::vec2(x,z));
@@ -875,6 +973,9 @@ void Chunk::populateChunk() {
             }
         }
     }
+
+    // buildTrees(minX,minZ);
+
     //CARVE
     // for(int blockX = 0; blockX< 16; blockX++) {
     //     for(int blockZ = 0; blockZ< 16; blockZ++) {
