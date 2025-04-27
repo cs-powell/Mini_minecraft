@@ -292,6 +292,10 @@ void main()
     float angle4 = acos(dot(ray.dir, sunC4)) * 360.0 / PI;
     float sunSize1 = 10;
 
+    // float dayNightCycle = float((int(u_Time)%1000))/1000.f;
+    float dayNightCycle = sin(u_Time/1000);
+
+
     if(angle1< sunSize1 || angle2< sunSize1 || angle3< sunSize1 || angle4 < sunSize1){
         if(angle1 < sunSize1) {
                         outColor = vec4(sunColor,1);
@@ -313,7 +317,8 @@ void main()
     } else {
         //Creating Night and Day
         if(ray.dir.y > 0){
-            outColor = vec4(sunsetLerp(t) * vec3((int(u_Time)%1000)/1000),1.f);
+            outColor = vec4(sunsetLerp(t) * dayNightCycle,1.f);
+            // outColor = vec4(1*dayNightCycle,0,0,1);
 
         } else {
             outColor = vec4(sunsetLerp(t),1.f);
