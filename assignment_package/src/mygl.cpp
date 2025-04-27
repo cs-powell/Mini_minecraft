@@ -30,8 +30,8 @@ MyGL::MyGL(QWidget *parent)
     : OpenGLContext(parent),
     m_worldAxes(this),
     m_progLambert(this), m_progFlat(this), m_progInstanced(this), m_progEntity(this),
-    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this),
-    hate(), footsteps(), water()
+    m_sky(this), m_skybox(this),
+    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this), hate(),footsteps(),water()
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -161,9 +161,14 @@ void MyGL::initializeGL()
     std::string lambFrag =  ":/glsl/lambert.frag.glsl";
     std::string entityVert = ":/glsl/entity.vert.glsl";
     std::string entityFrag =  ":/glsl/entity.frag.glsl";
+    std::string skyVert = ":/glsl/sky.vert.glsl";
+    std::string skyFrag = ":/glsl/sky.frag.glsl";
 
     initializeShaderProgram(&m_progLambert, lambVert.c_str(),lambFrag.c_str());
     initializeShaderProgram(&m_progEntity, entityVert.c_str(), entityFrag.c_str());
+
+    initializeShaderProgram(&m_sky, skyVert.c_str(), skyFrag.c_str()); //ADDING SKY STUFF
+
 
 
     m_prevTime = QDateTime::currentMSecsSinceEpoch();
@@ -171,8 +176,11 @@ void MyGL::initializeGL()
     moveMouseToCenter();
 
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
+
     m_entities.push_back(mkU<Snail>(glm::vec3(0.f, 150.f, 0.f), m_terrain, m_player, this));
     m_entities.push_back(mkU<Tree>(glm::vec3(10.f, 150.f, 0.f), m_terrain, this));
+
+    m_skybox.createVBOdata(); //ADDING SKY STUFF
 }
 
 
@@ -278,6 +286,24 @@ void MyGL::paintGL() {
 
 
     drawEntities(&m_progEntity);
+
+
+
+    //ADDING SKY STUFF
+    m_sky.useMe();
+    std::cout << m_player.mcr_camera.mcr_position[0] << "," << m_player.mcr_camera.mcr_position[1] << "," << m_player.mcr_camera.mcr_position[2] << std::endl;
+    // m_sky.setUnifVec3("u_Eye",glm::vec3(m_player.mcr_camera.mcr_position.x,m_player.mcr_camera.mcr_position.y,m_player.mcr_camera.mcr_position.z));
+    m_sky.setUnifVec3("u_Eye",m_player.mcr_position);
+    m_sky.setUnifVec3("R", m_player.mcr_camera.getRightVec());
+    m_sky.setUnifVec3("U",m_player.mcr_camera.getUpVec());
+    m_sky.setUnifVec3("F",m_player.mcr_camera.getForwardVec());
+
+    m_sky.setUnifFloat("u_Time", elapsedSec);
+    m_sky.setUnifFloat("u_Aspect",this->width()/(float)this->height());
+    m_sky.setUnifFloat("u_FOV", 45.f);
+
+    m_sky.draw(m_skybox);
+
 
     glDisable(GL_DEPTH_TEST);
     m_progFlat.setUnifMat4("u_Model", glm::mat4());

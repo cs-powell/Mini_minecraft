@@ -7,5 +7,7 @@
         <file>glsl/instanced.vert.glsl</file>
         <file>glsl/entity.frag.glsl</file>
         <file>glsl/entity.vert.glsl</file>
+        <file>glsl/sky.frag.glsl</file>
+        <file>glsl/sky.vert.glsl</file>
     </qresource>
 </RCC>

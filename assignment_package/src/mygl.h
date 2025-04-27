@@ -10,6 +10,7 @@
 #include "scene/entityphysics.h"
 #include "scene/snail.h"
 #include "scene/tree.h"
+#include "skybox.h"
 
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLShaderProgram>
@@ -26,6 +27,9 @@ private:
     ShaderProgram m_progFlat;// A shader program that uses "flat" reflection (no shadowing at all)
     ShaderProgram m_progInstanced;// A shader program that is designed to be compatible with instanced rendering
     ShaderProgram m_progEntity;
+    ShaderProgram m_sky;//adding Sky stuff
+    SkyBox m_skybox;
+
 
 
     GLuint vao; // A handle for our vertex array object. This will store the VBOs created in our geometry classes.
