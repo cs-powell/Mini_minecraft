@@ -41,15 +41,31 @@ in vec4 fs_Pos;
 //                             vec3(72, 48, 120) / 255.0,
 //                             vec3(48, 24, 96) / 255.0,
 //                             vec3(0, 24, 72) / 255.0);
+const vec3 morning[5] = vec3[](vec3(255,233,166) / 255.0,
+                               vec3(255,205,128) / 255.0,
+                               vec3(255,246,207) / 255.0,
+                               vec3(169,241,246) / 255.0,
+                               vec3(255,219,0) / 255.0);
 
+const vec3 daytime[5] = vec3[](vec3(235,206 , 235) / 255.0,
+                               vec3(135, 206, 235) / 255.0,
+                               vec3(135, 206, 235) / 255.0,
+                               vec3(135, 206, 235) / 255.0,
+                               vec3(135, 206, 235) / 255.0);
 
 
 //TEST PALETTES
-const vec3 sunset[5] = vec3[](vec3(255,0 , 235) / 255.0,
-                               vec3(25, 206, 235) / 255.0,
-                               vec3(50, 206, 235) / 255.0,
-                               vec3(100, 206, 245) / 255.0,
-                               vec3(135, 206, 255) / 255.0);
+// const vec3 sunset[5] = vec3[](vec3(255,0 , 235) / 255.0,
+//                                vec3(25, 206, 235) / 255.0,
+//                                vec3(50, 206, 235) / 255.0,
+//                                vec3(100, 206, 245) / 255.0,
+//                                vec3(135, 206, 255) / 255.0);
+
+const vec3 sunset[5] = vec3[](vec3(255, 229, 119) / 255.0,
+                               vec3(254, 192, 81) / 255.0,
+                               vec3(255, 137, 103) / 255.0,
+                               vec3(253, 96, 81) / 255.0,
+                               vec3(57, 32, 51) / 255.0);
 
 // vec3(255, 206, 235) / 255.0)
 
@@ -65,52 +81,15 @@ const vec3 bloodColor = vec3(255, 10, 10) / 255.0;
 
 const vec3 cloudColor = sunset[3];
 
-vec2 sphereToUV(vec3 p) {
-    float phi = atan(p.z, p.x);
-    if(phi < 0) {
-        phi += TWO_PI;
-    }
-    float theta = acos(p.y);
-    return vec2(1 - phi / TWO_PI, 1 - theta / PI);
-}
-
-// vec3 uvToSunset(vec2 uv) {
-//     if(uv.y < 0.5) {
-//         return sunset[0];
+// vec2 sphereToUV(vec3 p) {
+//     float phi = atan(p.z, p.x);
+//     if(phi < 0) {
+//         phi += TWO_PI;
 //     }
-//     else if(uv.y < 0.55) {
-//         return mix(sunset[0], sunset[1], (uv.y - 0.5) / 0.05);
-//     }
-//     else if(uv.y < 0.6) {
-//         return mix(sunset[1], sunset[2], (uv.y - 0.55) / 0.05);
-//     }
-//     else if(uv.y < 0.65) {
-//         return mix(sunset[2], sunset[3], (uv.y - 0.6) / 0.05);
-//     }
-//     else if(uv.y < 0.75) {
-//         return mix(sunset[3], sunset[4], (uv.y - 0.65) / 0.1);
-//     }
-//     return sunset[4];
+//     float theta = acos(p.y);
+//     return vec2(1 - phi / TWO_PI, 1 - theta / PI);
 // }
 
-// vec3 uvToDusk(vec2 uv) {
-//     if(uv.y < 0.5) {
-//         return dusk[0];
-//     }
-//     else if(uv.y < 0.55) {
-//         return mix(dusk[0], dusk[1], (uv.y - 0.5) / 0.05);
-//     }
-//     else if(uv.y < 0.6) {
-//         return mix(dusk[1], dusk[2], (uv.y - 0.55) / 0.05);
-//     }
-//     else if(uv.y < 0.65) {
-//         return mix(dusk[2], dusk[3], (uv.y - 0.6) / 0.05);
-//     }
-//     else if(uv.y < 0.75) {
-//         return mix(dusk[3], dusk[4], (uv.y - 0.65) / 0.1);
-//     }
-//     return dusk[4];
-// }
 
 vec2 random2( vec2 p ) {
     return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);
@@ -236,6 +215,23 @@ Ray raycast(){
 
 
 //SAMPLE CODE
+vec3 morningLerp(float t) {
+    t *= 4;
+    float fract_t = fract(t);
+    int low_t = int(floor(t));
+    int high_t = low_t + 1;
+    return mix(morning[low_t], morning[high_t], fract_t);
+}
+
+vec3 dayLerp(float t) {
+    t *= 4;
+    float fract_t = fract(t);
+    int low_t = int(floor(t));
+    int high_t = low_t + 1;
+    return mix(daytime[low_t], daytime[high_t], fract_t);
+}
+
+
 vec3 sunsetLerp(float t) {
     t *= 4;
     float fract_t = fract(t);
@@ -301,7 +297,7 @@ void main()
     float sunSize1 = 10;
 
     // float dayNightCycle = float((int(u_Time)%1000))/1000.f;
-    float dayNightCycle = sin(u_Time/1000)*-1;
+    float dayNightCycle = sin(u_Time/1000) + 0.2;
 
 
     float starNoise = WorleyNoise3D(fs_Pos.xyz * 10);
@@ -327,11 +323,39 @@ void main()
 
     } else {
         //Creating Night and Day
-        if(ray.dir.y > 0){
-            if(starNoise < 0.01 && dayNightCycle <= 1){
-                outColor = vec4(1.f);
+        if(ray.dir.y > 0) {
+
+            if(dayNightCycle <= 0){
+                if(starNoise < 0.01) {
+                    outColor = vec4(1.f);
+                } else {
+                    // outColor = vec4(mix(morningLerp(t),vec3(0.f),dayNightCycle+0.2) * dayNightCycle,1.f);
+                    // outColor = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle,1.f);
+                    outColor = vec4(0.f);
+                }
             } else {
-            outColor = vec4(sunsetLerp(t) * dayNightCycle,1.f);
+                //Shift dayNight Cycle into a 0->2 Range
+                // dayNightCycle = dayNightCycle + 1.f;
+                if(dayNightCycle > 0 && dayNightCycle <=0.5){ //Horizon to 45, 45 down to Horizon
+                    outColor = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle,1.f);
+                    // outColor = vec4(1,1,0,0);
+                } else if (dayNightCycle > 0.5 && dayNightCycle <=1.2f){ //45 to Apex, Apex to 45
+                    // outColor = vec4(dayLerp(t) * dayNightCycle,1.f);
+                    outColor = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle,1.f);
+
+                    // outColor = vec4(0,0,1,0);
+                // } else if (dayNightCycle > 0.5 && dayNightCycle <=0.7){
+                //     outColor = vec4(sunsetLerp(t) * dayNightCycle,1.f);
+                //     // outColor = vec4(0,1,0,0);
+                // } else if (dayNightCycle > 0.7 && dayNightCycle <=0.9){
+                //     outColor = vec4(duskLerp(t) * dayNightCycle,1.f);
+                } else {
+                    // outColor = vec4(morningLerp(t) * dayNightCycle,1.f); //Back to Morning
+                    outColor = vec4(1,0,0,1);
+                }
+
+
+            // outColor = vec4(sunsetLerp(t) * dayNightCycle,1.f);
             }
             // outColor = vec4(1*dayNightCycle,0,0,1);
         } else {
@@ -525,3 +549,49 @@ void main()
     // outColor = vec3(1,0,1);
 
 }
+
+
+/*
+  LEFT OVER CODE
+  */
+
+/*
+
+// vec3 uvToSunset(vec2 uv) {
+//     if(uv.y < 0.5) {
+//         return sunset[0];
+//     }
+//     else if(uv.y < 0.55) {
+//         return mix(sunset[0], sunset[1], (uv.y - 0.5) / 0.05);
+//     }
+//     else if(uv.y < 0.6) {
+//         return mix(sunset[1], sunset[2], (uv.y - 0.55) / 0.05);
+//     }
+//     else if(uv.y < 0.65) {
+//         return mix(sunset[2], sunset[3], (uv.y - 0.6) / 0.05);
+//     }
+//     else if(uv.y < 0.75) {
+//         return mix(sunset[3], sunset[4], (uv.y - 0.65) / 0.1);
+//     }
+//     return sunset[4];
+// }
+
+// vec3 uvToDusk(vec2 uv) {
+//     if(uv.y < 0.5) {
+//         return dusk[0];
+//     }
+//     else if(uv.y < 0.55) {
+//         return mix(dusk[0], dusk[1], (uv.y - 0.5) / 0.05);
+//     }
+//     else if(uv.y < 0.6) {
+//         return mix(dusk[1], dusk[2], (uv.y - 0.55) / 0.05);
+//     }
+//     else if(uv.y < 0.65) {
+//         return mix(dusk[2], dusk[3], (uv.y - 0.6) / 0.05);
+//     }
+//     else if(uv.y < 0.75) {
+//         return mix(dusk[3], dusk[4], (uv.y - 0.65) / 0.1);
+//     }
+//     return dusk[4];
+// }
+  */
