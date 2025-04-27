@@ -10,7 +10,7 @@ EntityPhysics::EntityPhysics(glm::vec3 pos, Terrain &terrain, OpenGLContext* con
     m_speed(0.0003f), m_drag(0.015f),
     m_jumping(false),m_jumpTimer(0.f), m_jumpTimerLimit(50.f), m_minJumpTime(25.f),
     m_inHangTime(false), m_hangTimer(0.f), m_hangDuration(100.f),
-    m_flight(false), mcr_terrain(terrain)
+    m_flight(true), mcr_terrain(terrain)
 {
 }
 
@@ -416,7 +416,7 @@ void EntityPhysics::draw(ShaderProgram* shader) {
     glm::mat4 model = glm::translate(glm::mat4(1.0f), m_position);
     float rotation = 90.0f;
     shader->setUnifMat4("u_ModelInvTr", glm::inverse(model));
-    // model = glm::rotate(model, rotation, glm::vec3(0, 1, 0));
+    model = glm::rotate(model, rotation, glm::vec3(0, 1, 0));
     shader->setUnifMat4("u_Model", model);
     shader->drawInterleaved(*this, true);
 }

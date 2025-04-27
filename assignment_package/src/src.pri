@@ -7,7 +7,9 @@ SOURCES += \
     $$PWD/mygl.cpp \
     $$PWD/scene/blocktypeworker.cpp \
     $$PWD/scene/entityphysics.cpp \
+    $$PWD/scene/entityphysicsinst.cpp \
     $$PWD/scene/snail.cpp \
+    $$PWD/scene/snowman.cpp \
     $$PWD/scene/tree.cpp \
     $$PWD/scene/vboworker.cpp \
     $$PWD/shaderprogram.cpp \
@@ -28,7 +30,9 @@ HEADERS += \
     $$PWD/mygl.h \
     $$PWD/scene/blocktypeworker.h \
     $$PWD/scene/entityphysics.h \
+    $$PWD/scene/entityphysicsinst.h \
     $$PWD/scene/snail.h \
+    $$PWD/scene/snowman.h \
     $$PWD/scene/tree.h \
     $$PWD/scene/vboworker.h \
     $$PWD/shaderprogram.h \

@@ -6,13 +6,33 @@
 #include "snail.h"
 #include "chunk.h"
 
+GLuint Snail::static_mesh_vbo = 0;
+GLuint Snail::static_mesh_idx = 0;
+int Snail::static_mesh_index_count = 0;
+bool Snail::mesh_created = false;
+std::vector<glm::vec3> Snail::static_offsets = {};
+std::vector<float> Snail::static_rotation = {};
+// villager struct keep track of movement and rotation
+// static draw function pass in data
+
+// strcuture
+// use static class. one list of vector 3s for position and float for rotation
+
 // constructors
 Snail::Snail(glm::vec3 pos, Terrain &terrain, const Player &player, OpenGLContext* context)
-    : EntityPhysics(pos, terrain, context), mcr_player(player)
+    : EntityPhysicsInst(pos, terrain, context), mcr_player(player)
 {
     m_name = QString("Snail");
-    createCollPts();
-    createVBOdata();
+    if (!mesh_created) {
+
+        createCollPts();
+        createVBOdata();
+    }
+    static_offsets.push_back(m_position);
+    static_rotation.push_back(0.f);
+    index = static_offsets.size() - 1;
+
+    // bindStaticBuffers(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx);
 }
 
 void Snail::createCollPts() {
@@ -54,10 +74,12 @@ void Snail::pathFinder() {
 
 // tick
 void Snail::tick(float dT, InputBundle &input) {
-    m_acceleration = glm::vec3(0);
-    m_acceleration += -0.01;
-    m_acceleration.x *= m_speed;
+    // m_acceleration = glm::vec3(0);
+    // m_acceleration += -0.01;
+    // // m_acceleration.x *= m_speed;
     computePhysics(dT, mcr_terrain);
+    handleJump(dT);
+    handleGravityHang();
     ai();
     handleHatred();
 }
@@ -117,7 +139,10 @@ void Snail::handleCollisions(glm::vec3& proposedMove, Terrain &terrain) {
                 continue;  // No collision with water
             } else if (feetY && currDist < minDistY) {
                 minDistY = currDist;
-                if (proposedMove.y < 0) m_onGround = true;
+                if (proposedMove.y < 0) {
+                    m_jumping = false;
+                    m_onGround = true;
+                }
             }
         }
     }
@@ -142,6 +167,8 @@ void Snail::handleCollisions(glm::vec3& proposedMove, Terrain &terrain) {
                 mcr_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
                 // destory block
             } else if (collZ && currDist < minDistZ) {
+                m_jumping = true;
+                m_jumpTimer = 0.f;
                 minDistZ = currDist;
             }
         }
@@ -165,19 +192,26 @@ void Snail::handleCollisions(glm::vec3& proposedMove, Terrain &terrain) {
     float epsilon = 0.0001f;
 
     // Apply allowed movement
+    glm::vec3 dir;
     if (proposedMove.x != 0.f) {
         float moveX = glm::min(glm::abs(proposedMove.x), minDistX - epsilon);
-        moveAlongVector(glm::vec3(glm::sign(proposedMove.x) * moveX, 0.f, 0.f));
+        dir = glm::vec3(glm::sign(proposedMove.x) * moveX, 0.f, 0.f);
+        moveAlongVector(dir);
+        static_offsets[index] = dir;
     }
 
     if (proposedMove.y != 0.f) {
         float moveY = glm::min(glm::abs(proposedMove.y), minDistY - epsilon);
-        moveAlongVector(glm::vec3(0.f, glm::sign(proposedMove.y) * moveY, 0.f));
+        dir = glm::vec3(0.f, glm::sign(proposedMove.y) * moveY, 0.f);
+        moveAlongVector(dir);
+        static_offsets[index] = dir;
     }
 
     if (proposedMove.z != 0.f) {
         float moveZ = glm::min(glm::abs(proposedMove.z), minDistZ - epsilon);
-        moveAlongVector(glm::vec3(0.f, 0.f, glm::sign(proposedMove.z) * moveZ));
+        dir = glm::vec3(0.f, 0.f, glm::sign(proposedMove.z) * moveZ);
+        moveAlongVector(dir);
+        static_offsets[index] = dir;
     }
 }
 
@@ -195,3 +229,55 @@ glm::vec2 Snail::getUVStartCoord(const Direction dir, const size_t layer) const 
     }
 
 }
+
+void Snail::bindStaticBuffers(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx) {
+    mp_context->glGenBuffers(1, &static_mesh_vbo);
+    mp_context->glBindBuffer(GL_ARRAY_BUFFER, static_mesh_vbo);
+    mp_context->glBufferData(GL_ARRAY_BUFFER, posCol->size() * sizeof(glm::vec4), posCol->data(), GL_STATIC_DRAW);
+
+    mp_context->glGenBuffers(1, &static_mesh_idx);
+    mp_context->glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, static_mesh_idx);
+    mp_context->glBufferData(GL_ELEMENT_ARRAY_BUFFER, idx->size() * sizeof(GLuint), idx->data(), GL_STATIC_DRAW);
+
+    static_mesh_index_count = idx->size();
+    mesh_created = true;
+}
+
+// static functiomn
+void Snail::createInstancedVBOdata(std::vector<glm::vec3> &offsets, std::vector<glm::vec3> &uvs) {
+
+    // The offset is your world position
+
+    generateBuffer(INSTANCED_OFFSET);
+    bindBuffer(INSTANCED_OFFSET);
+    mp_context->glBufferData(GL_ARRAY_BUFFER, offsets.size() * sizeof(glm::vec3), offsets.data(), GL_STATIC_DRAW);
+}
+
+// static function
+void Snail::draw(ShaderProgram* shader) {
+    // mp_context->glBindBuffer(GL_ARRAY_BUFFER, static_mesh_vbo);
+    // mp_context->glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, static_mesh_idx);
+
+    // shader->setUnifVec3("", );
+    // Tell OpenGL how to read position, normal, UVs, etc
+    m_numInstances = static_offsets.size();
+    std::vector<glm::vec3> uvs = {};
+    createInstancedVBOdata(static_offsets, uvs);
+    shader->drawInstanced(*this);
+}
+
+// void Drawable::generateBuffer(BufferType buf) {
+//     bufGenerated[buf] = true;
+//     mp_context->glGenBuffers(1, &bufHandles[buf]);
+// }
+
+// bool Drawable::bindBuffer(BufferType buf) {
+//     if(bufGenerated[buf]) {
+//         // Should you have more than one kind of index buffer,
+//         // make sure to update this conditional to include them.
+//         (buf == INDEX_OPAQUE || buf == INDEX_TRANS) ?
+//             mp_context->glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, bufHandles[buf]) :
+//             mp_context->glBindBuffer(GL_ARRAY_BUFFER, bufHandles[buf]);
+//     }
+//     return bufGenerated[buf];
+// }

@@ -23,8 +23,8 @@ protected:
     bool m_onGround;
     BlockType m_inBlock;
 
-    Terrain &mcr_terrain;
     std::vector<glm::vec3> m_collPts;
+    Terrain &mcr_terrain;
 
     //helpers
     // handle physics
@@ -40,11 +40,11 @@ protected:
     void createVBOdataHelper(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx);
 
 public:
+    QString m_name;
+
     // constructor
     EntityPhysics(glm::vec3 pos, Terrain &terrain, OpenGLContext* context);
     virtual ~EntityPhysics() override;
-
-    QString m_name;
 
     virtual void handleHatred();
     virtual void handleCollisions(glm::vec3& proposedMove,Terrain &terrain);

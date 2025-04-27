@@ -10,6 +10,7 @@
 #include "scene/entityphysics.h"
 #include "scene/snail.h"
 #include "scene/tree.h"
+#include "scene/snowman.h"
 
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLShaderProgram>
@@ -35,7 +36,7 @@ private:
     Player m_player; // The entity controlled by the user. Contains a camera to display what it sees as well.
     InputBundle m_inputs; // A collection of variables to be updated in keyPressEvent, mouseMoveEvent, mousePressEvent, etc.
 
-    std::vector<uPtr<EntityPhysics>> m_entities;
+    std::vector<uPtr<EntityPhysicsInst>> m_entities;
 
     GLuint m_textureHandle;
     int m_texWidth;

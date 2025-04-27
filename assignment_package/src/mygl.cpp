@@ -146,7 +146,7 @@ void MyGL::initializeGL()
 
     std::string lambVert = ":/glsl/lambert.vert.glsl";
     std::string lambFrag =  ":/glsl/lambert.frag.glsl";
-    std::string entityVert = ":/glsl/entity.vert.glsl";
+    std::string entityVert = ":/glsl/instanced.vert.glsl";
     std::string entityFrag =  ":/glsl/entity.frag.glsl";
 
     initializeShaderProgram(&m_progLambert, lambVert.c_str(),lambFrag.c_str());
@@ -159,7 +159,10 @@ void MyGL::initializeGL()
 
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
     m_entities.push_back(mkU<Snail>(glm::vec3(0.f, 150.f, 0.f), m_terrain, m_player, this));
-    m_entities.push_back(mkU<Tree>(glm::vec3(10.f, 150.f, 0.f), m_terrain, this));
+    m_entities.push_back(mkU<Snail>(glm::vec3(0.f, 150.f, 20.f), m_terrain, m_player, this));
+    m_entities.push_back(mkU<Snail>(glm::vec3(20.f, 150.f, 0.f), m_terrain, m_player, this));
+    // m_entities.push_back(mkU<Snowman>(glm::vec3(0.f, 150.f, 20.f), m_terrain, m_player, this));
+    // m_entities.push_back(mkU<Tree>(glm::vec3(10.f, 150.f, 0.f), m_terrain, this));
 }
 
 
@@ -208,9 +211,10 @@ void MyGL::tick() {
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
     m_terrain.bufferVBOOutput();
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
-    m_player.tick(getDT(), m_inputs);
+    float dT = getDT();
+    m_player.tick(dT, m_inputs);
     for (auto& entity : m_entities) {
-        entity->tick(getDT(), m_inputs);
+        entity->tick(dT, m_inputs);
     }
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
     m_progLambert.setUnifFloat("u_Time", QDateTime::currentMSecsSinceEpoch() - m_startTime);
@@ -249,6 +253,10 @@ void MyGL::paintGL() {
     // set time
     float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
     m_progLambert.setUnifFloat("", elapsedSec);
+
+
+    renderTerrain();
+
     printGLErrorLog();
 
     m_progEntity.setUnifVec4("water",statusVec);
@@ -259,9 +267,7 @@ void MyGL::paintGL() {
     // float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
     m_progEntity.setUnifFloat("", elapsedSec);
     printGLErrorLog();
-
-    renderTerrain();
-    drawEntities(&m_progLambert);
+    drawEntities(&m_progEntity);
 
     glDisable(GL_DEPTH_TEST);
     m_progFlat.setUnifMat4("u_Model", glm::mat4());
@@ -274,9 +280,10 @@ void MyGL::paintGL() {
 
 void MyGL::drawEntities(ShaderProgram *shaderProgram) {
     shaderProgram->useMe();
-    for (auto& entity : m_entities) {
-        entity->draw(shaderProgram);
-    }
+    m_entities[0]->draw(shaderProgram);
+    // for (auto& entity : m_entities) {
+    //     entity->draw(shaderProgram);
+    // }
 }
 
 // TODO: Change this so it renders the nine zones of generated
@@ -289,7 +296,7 @@ void MyGL::renderTerrain() {
     int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
     int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
     // Can change player radius
-    int playerRadius = 16;
+    int playerRadius = 64;
 
     // Clamping boundaries so we don't crash?
     m_terrain.draw(16 * xFloor - playerRadius, 16 * xFloor + playerRadius, 16 * zFloor - playerRadius, 16 * zFloor + playerRadius, &m_progLambert);

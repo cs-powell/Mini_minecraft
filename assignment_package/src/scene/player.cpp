@@ -105,7 +105,7 @@ void Player::inputsGround(InputBundle &inputs, float dT) {
         m_acceleration.y += 0.0010f;
     }
 
-    handleGravityHang();
+
 }
 
 // publi

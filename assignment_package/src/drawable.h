@@ -64,7 +64,7 @@ public:
     void generateOffsetBuf();
     bool bindOffsetBuf();
     void clearOffsetBuf();
-    void clearColorBuf();
+    void clearUVBuf();
 
-    virtual void createInstancedVBOdata(std::vector<glm::vec3> &offsets, std::vector<glm::vec3> &colors) = 0;
+    virtual void createInstancedVBOdata(std::vector<glm::vec3> &offsets, std::vector<glm::vec3> &uvs) = 0;
 };
