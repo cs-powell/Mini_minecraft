@@ -31,7 +31,7 @@ MyGL::MyGL(QWidget *parent)
     m_worldAxes(this),
     m_progLambert(this), m_progFlat(this), m_progInstanced(this), m_progEntity(this),
     m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this),
-    hate(), footsteps()
+    hate(), footsteps(), water()
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -44,6 +44,8 @@ MyGL::MyGL(QWidget *parent)
     hate.setSource(QUrl::fromLocalFile(soundPath + "ihatethistree.wav"));
     footsteps.setSource(QUrl::fromLocalFile(soundPath + "footsteps.wav"));
     footsteps.setLoopCount(QSoundEffect::Infinite); // set to infinite, will stop manually at 0 velocity
+    water.setSource(QUrl::fromLocalFile(soundPath + "water.wav"));
+    water.setLoopCount(QSoundEffect::Infinite);
 
     setMouseTracking(true); // MyGL will track the mouse's movements even if a mouse button is not pressed
     setCursor(Qt::BlankCursor); // Make the cursor invisible
@@ -224,10 +226,8 @@ void MyGL::tick() {
         entity->tick(getDT(), m_inputs);
     }
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
-    if (filterWaterCheck() == 1) {
-        // std::cout << "footsteps" << std::endl;
-        emit sig_stopFootsteps();
-    }
+    // water check
+    waterSounds();
     m_progLambert.setUnifFloat("u_Time", QDateTime::currentMSecsSinceEpoch() - m_startTime);
 
 }
@@ -473,4 +473,17 @@ void MyGL::slot_footsteps() {
 
 void MyGL::slot_stopFootsteps() {
     footsteps.stop(); // placeholder sound
+}
+
+// NEW - called on tick() to check for water sound
+void MyGL::waterSounds() {
+    if (filterWaterCheck() == 1 && !inWater && glm::length(m_player.getVelocity()) > 0.001f) {
+        // std::cout << "velocity: " << glm::length(m_player.getVelocity()) << std::endl;
+        emit sig_stopFootsteps();
+        water.play();
+        inWater = true;
+    } else if (filterWaterCheck() != 1 || glm::length(m_player.getVelocity()) <= 0.001f) {
+        water.stop();
+        inWater = false;
+    }
 }

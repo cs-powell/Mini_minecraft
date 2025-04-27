@@ -60,6 +60,11 @@ private:
     // NEW for sound
     QSoundEffect hate;
     QSoundEffect footsteps;
+    QSoundEffect water;
+
+    bool inWater;
+
+    void waterSounds();
 
 
 public:
@@ -105,6 +110,7 @@ private slots:
     void slot_checkText(QString);
     void slot_footsteps();
     void slot_stopFootsteps();
+    // void slot_startWater();
 
 signals:
     void sig_sendPlayerPos(QString) const;
@@ -117,6 +123,7 @@ signals:
     // sounds
     void sig_footsteps();
     void sig_stopFootsteps();
+    // void sig_stopWater();
 };
 
 
