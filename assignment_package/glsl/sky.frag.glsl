@@ -276,14 +276,22 @@ void main()
            // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
     vec3 sunDir = normalize(vec3(x, y, z));
 
+
+
     float angle = acos(dot(ray.dir, sunDir)) * 360.0 / PI;
 
 
     //SQUARE SUN TESTING ZONE: BEGIN
     vec3 sunC1 = normalize(vec3(x, y, z));
+
+
     vec3 sunC2 = normalize(vec3(x, y, z)*-1);
     vec3 sunC3 = normalize(vec3(x, y, z));
     vec3 sunC4 = normalize(vec3(x, y, z));
+    vec2 offset = vec2(worleyFBM(sunC4));
+    offset *= 2.0;
+    offset -= vec2(1.0);
+    sunC4 = vec3(sunC4.x, sunC4.y, sunC4.z);
     //12
     //34
     float angle1 = acos(dot(ray.dir, sunC1)) * 360.0 / PI;
@@ -293,7 +301,10 @@ void main()
     float sunSize1 = 10;
 
     // float dayNightCycle = float((int(u_Time)%1000))/1000.f;
-    float dayNightCycle = sin(u_Time/1000);
+    float dayNightCycle = sin(u_Time/1000)*-1;
+
+
+    float starNoise = WorleyNoise3D(fs_Pos.xyz * 10);
 
 
     if(angle1< sunSize1 || angle2< sunSize1 || angle3< sunSize1 || angle4 < sunSize1){
@@ -317,14 +328,17 @@ void main()
     } else {
         //Creating Night and Day
         if(ray.dir.y > 0){
+            if(starNoise < 0.01 && dayNightCycle <= 1){
+                outColor = vec4(1.f);
+            } else {
             outColor = vec4(sunsetLerp(t) * dayNightCycle,1.f);
+            }
             // outColor = vec4(1*dayNightCycle,0,0,1);
-
         } else {
-            outColor = vec4(sunsetLerp(t),1.f);
+                outColor = vec4(sunsetLerp(t),1.f);
+            // outColor = vec4(sunsetLerp(t),1.f);
         }
     }
-
 
 
 
