@@ -5,7 +5,6 @@
 #include "cameracontrolshelp.h"
 #include "playerinfo.h"
 
-
 namespace Ui {
 class MainWindow;
 }

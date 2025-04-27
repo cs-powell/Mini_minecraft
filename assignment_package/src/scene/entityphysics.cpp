@@ -413,11 +413,11 @@ void EntityPhysics::handleHatred() {
 
 void EntityPhysics::draw(ShaderProgram* shader) {
     glm::vec3 pos = m_position;
-    glm::mat4 model = glm::translate(glm::mat4(1.0f), m_position);
+    /* glm::mat4 model = glm::translate(glm::mat4(1.0f), m_position);
     float rotation = 90.0f;
     shader->setUnifMat4("u_ModelInvTr", glm::inverse(model));
     // model = glm::rotate(model, rotation, glm::vec3(0, 1, 0));
-    shader->setUnifMat4("u_Model", model);
+    shader->setUnifMat4("u_Model", model); */
     shader->drawInterleaved(*this, true);
 }
 

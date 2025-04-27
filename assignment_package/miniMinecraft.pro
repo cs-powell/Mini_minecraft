@@ -1,4 +1,6 @@
-QT += core widgets openglwidgets
+QT += core widgets openglwidgets multimedia multimediawidgets
+# greaterThan(QT_MAJOR_VERSION, 4): QT += widgets multimedia
+# QT += multimedia
 
 TARGET = MiniMinecraft
 TEMPLATE = app

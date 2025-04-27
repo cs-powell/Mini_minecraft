@@ -30,13 +30,18 @@ MyGL::MyGL(QWidget *parent)
     : OpenGLContext(parent),
     m_worldAxes(this),
     m_progLambert(this), m_progFlat(this), m_progInstanced(this), m_progEntity(this),
-    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this)
+    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this),
+    hate()
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
     // Tell the timer to redraw 60 times per second
     m_timer.start(16);
     setFocusPolicy(Qt::ClickFocus);
+
+    // NEW - sound effect
+    QString soundPath = getCurrentPath() + "/sounds/ihatethistree.wav";
+    hate.setSource(QUrl::fromLocalFile(soundPath));
 
     setMouseTracking(true); // MyGL will track the mouse's movements even if a mouse button is not pressed
     setCursor(Qt::BlankCursor); // Make the cursor invisible
@@ -417,4 +422,10 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
         }
 
     }
+}
+
+// NEW - SLOT
+void MyGL::slot_checkText(QString s) {
+    // parsing for "I hate"
+    hate.play();
 }

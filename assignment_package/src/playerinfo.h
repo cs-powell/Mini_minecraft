@@ -21,6 +21,11 @@ public slots:
     void slot_setChunkText(QString);
     void slot_setZoneText(QString);
 
+    void slot_setTextbox();
+
+signals:
+    void sig_sendText(QString);
+
 private:
     Ui::PlayerInfo *ui;
 };

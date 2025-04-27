@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>403</width>
-    <height>344</height>
+    <height>368</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -261,6 +261,29 @@
    </property>
    <property name="text">
     <string>UNK</string>
+   </property>
+  </widget>
+  <widget class="QLineEdit" name="textbox">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>300</y>
+     <width>361</width>
+     <height>24</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QLabel" name="textboxText">
+   <property name="geometry">
+    <rect>
+     <x>20</x>
+     <y>340</y>
+     <width>241</width>
+     <height>16</height>
+    </rect>
+   </property>
+   <property name="text">
+    <string>TextLabel</string>
    </property>
   </widget>
  </widget>

@@ -6,6 +6,8 @@ PlayerInfo::PlayerInfo(QWidget *parent) :
     ui(new Ui::PlayerInfo)
 {
     ui->setupUi(this);
+    connect(ui->textbox, SIGNAL(returnPressed()), this, SLOT(slot_setTextbox()));
+    // connect(this, SIGNAL(sig_sendTextBox(QString)), this, SLOT(slot_setTextbox(QString)));
 }
 
 PlayerInfo::~PlayerInfo()
@@ -35,4 +37,13 @@ void PlayerInfo::slot_setChunkText(QString s) {
 void PlayerInfo::slot_setZoneText(QString s) {
     ui->zoneLabel->setText(s);
 }
+
+void PlayerInfo::slot_setTextbox() {
+    ui->textboxText->setText(ui->textbox->text());
+    emit sig_sendText(ui->textbox->text());
+}
+
+/* void PlayerInfo::sig_sendText() {
+    emit ui->textbox->returnPressed();
+} */
 

@@ -14,8 +14,8 @@
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLShaderProgram>
 #include <smartpointerhelp.h>
-
-
+#include <QLineEdit>
+#include <QSoundEffect> // for Qt 6
 
 class MyGL : public OpenGLContext
 {
@@ -55,6 +55,8 @@ private:
 
     void initializeShaderProgram(ShaderProgram* shader, const char* vertAddy, const char* fragAddy);
 
+    // QLineEdit m_textBox;
+
 
 public:
     explicit MyGL(QWidget *parent = nullptr);
@@ -79,6 +81,9 @@ public:
 
     // NEW
     GLuint filterWaterCheck();
+
+    // NEW for sound
+    QSoundEffect hate;
 protected:
     // Automatically invoked when the user
     // presses a key on the keyboard
@@ -93,6 +98,8 @@ protected:
 
 private slots:
     void tick(); // Slot that gets called ~60 times per second by m_timer firing.
+
+    void slot_checkText(QString);
 
 signals:
     void sig_sendPlayerPos(QString) const;
