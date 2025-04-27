@@ -45,11 +45,14 @@ in vec4 fs_Pos;
 
 
 //TEST PALETTES
-const vec3 sunset[5] = vec3[](vec3(255,0 , 0) / 255.0,
-                               vec3(0, 0, 255) / 255.0,
+const vec3 sunset[5] = vec3[](vec3(255,0 , 235) / 255.0,
+                               vec3(25, 206, 235) / 255.0,
                                vec3(50, 206, 235) / 255.0,
-                               vec3(0, 206, 235) / 255.0,
-                               vec3(255, 206, 235) / 255.0);
+                               vec3(100, 206, 245) / 255.0,
+                               vec3(135, 206, 255) / 255.0);
+
+// vec3(255, 206, 235) / 255.0)
+
 // Dusk palette
 const vec3 dusk[5] = vec3[](vec3(255, 206, 235) / 255.0,
                             vec3(255, 0, 128) / 255.0,
@@ -232,25 +235,128 @@ Ray raycast(){
 
 
 
+//SAMPLE CODE
+vec3 sunsetLerp(float t) {
+    t *= 4;
+    float fract_t = fract(t);
+    int low_t = int(floor(t));
+    int high_t = low_t + 1;
+    return mix(sunset[low_t], sunset[high_t], fract_t);
+}
+
+// lerps through sunset colors for a nice dusk skyline
+vec3 duskLerp(float t) {
+    t *= 4;
+    float fract_t = fract(t);
+    int low_t = int(floor(t));
+    int high_t = low_t + 1;
+    return mix(dusk[low_t], dusk[high_t], fract_t);
+}
+
+
+
 void main()
 {
-
+    // vec3 horizon = vec3(1,1,1);
+    // vec3 color = (ray.dir + vec3(1.f)) / 2;
+    // outColor = vec4(color,0.f);
+    // outColor = vec4(fs_UV,1.f,1.f); //UVs
+    // outColor = fs_Pos; //Position
     //THe stuff that is working:
     Ray ray = raycast();
-    // vec3 horizon = vec3(1,1,1);
+    // outColor = vec4(abs(ray.dir.y) * vec3(255, 206, 235),1.f);
 
-    vec3 color = (ray.dir + vec3(1.f)) / 2;
-    // outColor = vec4(color,0.f);
+    float t = clamp(dot(ray.dir, vec3(0, 1, 0)), 0, 1);
+
+    float timeVar = float(u_Time/1000);
+    float x = cos(timeVar) * cos(180);
+    float y = sin(timeVar);
+    float z = cos(timeVar) * sin(180);
+       // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
+           // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
+    vec3 sunDir = normalize(vec3(x, y, z));
+
+    float angle = acos(dot(ray.dir, sunDir)) * 360.0 / PI;
+
+
+    //SQUARE SUN TESTING ZONE: BEGIN
+    vec3 sunC1 = normalize(vec3(x, y, z));
+    vec3 sunC2 = normalize(vec3(x, y, z)*-1);
+    vec3 sunC3 = normalize(vec3(x, y, z));
+    vec3 sunC4 = normalize(vec3(x, y, z));
+    //12
+    //34
+    float angle1 = acos(dot(ray.dir, sunC1)) * 360.0 / PI;
+    float angle2 = acos(dot(ray.dir, sunC2)) * 360.0 / PI;
+    float angle3 = acos(dot(ray.dir, sunC3)) * 360.0 / PI;
+    float angle4 = acos(dot(ray.dir, sunC4)) * 360.0 / PI;
+    float sunSize1 = 10;
+
+    if(angle1< sunSize1 || angle2< sunSize1 || angle3< sunSize1 || angle4 < sunSize1){
+        if(angle1 < sunSize1) {
+                        outColor = vec4(sunColor,1);
+        }
+
+        if(angle2 < sunSize1) {
+                        outColor = vec4(vec3(0,0,1),1);
+        }
+
+        if(angle3 < sunSize1) {
+                        outColor = vec4(vec3(0,1,0),1);
+        }
+
+
+        if(angle4 < sunSize1) {
+                        outColor = vec4(vec3(1,0,0),1);
+        }
+
+    } else {
+        //Creating Night and Day
+        if(ray.dir.y > 0){
+            outColor = vec4(sunsetLerp(t) * vec3((int(u_Time)%1000)/1000),1.f);
+
+        } else {
+            outColor = vec4(sunsetLerp(t),1.f);
+        }
+    }
 
 
 
 
-    outColor = vec4(abs(ray.dir.y) * vec3(255, 206, 235),1.f);
 
 
 
+
+    // outColor = vec4(sunsetLerp(t),1.f);
+
+
+
+    //SQUARE SUN TESTING ZONE: END
+
+
+
+    // float sunSize = 30;
+    // if(angle < sunSize) {
+    //             // Full center of sun
+    //             if(angle < 7.5) {
+    //                 outColor = vec4(sunColor,1);
+    //                 // outColor = mixColor;
+    //             }
+    //             // Corona of sun, mix with sky color
+    //             else {
+    //                 // outColor = vec4((mix(sunColor, sunset[1], (angle - 7.5) / 22.5),1));
+    //                 outColor = vec4((mix(sunColor, vec3(0,1,0), (angle - 7.5) / 22.5),1));
+
+    //             }
+    // } else {
+    //     // outColor = vec4(0,0,1,1);
+    //     outColor = vec4(sunsetLerp(t),1.f);
+    // }
+
+
+
+    // outColor = vec4(duskLerp(t),1.f);
     // outColor = vec4(vec3(0,0,1) * vec3(ray.dir.y),1) ;
-
     //Notes:
     /*
       Mapping ray direction  so colors can be mapped
@@ -352,8 +458,6 @@ void main()
 
 
 //     // vec3 mixColor = mix(sunColor,bloodColor,x);
-
-
 
 //     // Add a glowing sun in the sky
 //     // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
