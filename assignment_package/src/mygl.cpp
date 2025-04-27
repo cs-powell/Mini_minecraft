@@ -31,7 +31,7 @@ MyGL::MyGL(QWidget *parent)
     m_worldAxes(this),
     m_progLambert(this), m_progFlat(this), m_progInstanced(this), m_progEntity(this),
     m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this),
-    hate()
+    hate(), footsteps()
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -40,11 +40,17 @@ MyGL::MyGL(QWidget *parent)
     setFocusPolicy(Qt::ClickFocus);
 
     // NEW - sound effect
-    QString soundPath = getCurrentPath() + "/sounds/ihatethistree.wav";
-    hate.setSource(QUrl::fromLocalFile(soundPath));
+    QString soundPath = getCurrentPath() + "/sounds/";
+    hate.setSource(QUrl::fromLocalFile(soundPath + "ihatethistree.wav"));
+    footsteps.setSource(QUrl::fromLocalFile(soundPath + "footsteps.wav"));
+    footsteps.setLoopCount(QSoundEffect::Infinite); // set to infinite, will stop manually at 0 velocity
 
     setMouseTracking(true); // MyGL will track the mouse's movements even if a mouse button is not pressed
     setCursor(Qt::BlankCursor); // Make the cursor invisible
+
+    // NEW - sound for footsteps
+    connect(this, SIGNAL(sig_footsteps()), this, SLOT(slot_footsteps()));
+    connect(this, SIGNAL(sig_stopFootsteps()), this, SLOT(slot_stopFootsteps()));
 }
 
 MyGL::~MyGL() {
@@ -218,6 +224,10 @@ void MyGL::tick() {
         entity->tick(getDT(), m_inputs);
     }
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
+    if (filterWaterCheck() == 1) {
+        // std::cout << "footsteps" << std::endl;
+        emit sig_stopFootsteps();
+    }
     m_progLambert.setUnifFloat("u_Time", QDateTime::currentMSecsSinceEpoch() - m_startTime);
 
 }
@@ -255,6 +265,7 @@ void MyGL::paintGL() {
     float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
     m_progLambert.setUnifFloat("", elapsedSec);
     printGLErrorLog();
+    renderTerrain();
 
     m_progEntity.setUnifVec4("water",statusVec);
 
@@ -265,8 +276,8 @@ void MyGL::paintGL() {
     m_progEntity.setUnifFloat("", elapsedSec);
     printGLErrorLog();
 
-    renderTerrain();
-    drawEntities(&m_progLambert);
+
+    drawEntities(&m_progEntity);
 
     glDisable(GL_DEPTH_TEST);
     m_progFlat.setUnifMat4("u_Model", glm::mat4());
@@ -294,7 +305,7 @@ void MyGL::renderTerrain() {
     int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
     int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
     // Can change player radius
-    int playerRadius = 16;
+    int playerRadius = 32;
 
     // Clamping boundaries so we don't crash?
     m_terrain.draw(16 * xFloor - playerRadius, 16 * xFloor + playerRadius, 16 * zFloor - playerRadius, 16 * zFloor + playerRadius, &m_progLambert);
@@ -330,15 +341,27 @@ void MyGL::keyPressEvent(QKeyEvent *e) {
 
     } else if (e->key() == Qt::Key_W) {
         // m_player.moveForwardLocal(amount);
+        if (!m_player.getFlight()) {
+            emit sig_footsteps();
+        }
         m_inputs.wPressed = true;
     } else if (e->key() == Qt::Key_S) {
         // m_player.moveForwardLocal(-amount);
+        if (!m_player.getFlight()) {
+            emit sig_footsteps();
+        }
         m_inputs.sPressed = true;
     } else if (e->key() == Qt::Key_D) {
         // m_player.moveRightLocal(amount);
+        if (!m_player.getFlight()) {
+            emit sig_footsteps();
+        }
         m_inputs.dPressed = true;
     } else if (e->key() == Qt::Key_A) {
         // m_player.moveRightLocal(-amount);
+        if (!m_player.getFlight()) {
+            emit sig_footsteps();
+        }
         m_inputs.aPressed = true;
     } else if (e->key() == Qt::Key_Q) {
         // m_player.moveUpGlobal(-amount);
@@ -370,12 +393,16 @@ void MyGL::keyReleaseEvent(QKeyEvent *e) {
         m_inputs.downPressed = false;
     } else if (e->key() == Qt::Key_W) {
         m_inputs.wPressed = false;
+        emit sig_stopFootsteps();
     } else if (e->key() == Qt::Key_S) {
         m_inputs.sPressed = false;
+        emit sig_stopFootsteps();
     } else if (e->key() == Qt::Key_D) {
         m_inputs.dPressed = false;
+        emit sig_stopFootsteps();
     } else if (e->key() == Qt::Key_A) {
         m_inputs.aPressed = false;
+        emit sig_stopFootsteps();
     } else if (e->key() == Qt::Key_Q) {
         m_inputs.qPressed = false;
     } else if (e->key() == Qt::Key_E) {
@@ -424,8 +451,26 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
     }
 }
 
-// NEW - SLOT
+// NEW - sound slots
 void MyGL::slot_checkText(QString s) {
     // parsing for "I hate"
-    hate.play();
+    if (s.startsWith("I hate", Qt::CaseInsensitive)) {
+        // add hate physics
+        QStringList words = s.split(" ");
+        QString hateObject = words.back().toLower();
+        for (auto& entity: m_entities) {
+            if (hateObject == entity->m_name) {
+                entity->toggleIsHated();
+            }
+        }
+        hate.play();
+    }
+}
+
+void MyGL::slot_footsteps() {
+    footsteps.play(); // placeholder sound
+}
+
+void MyGL::slot_stopFootsteps() {
+    footsteps.stop(); // placeholder sound
 }

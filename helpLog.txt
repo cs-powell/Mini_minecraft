@@ -1,7 +1,7 @@
-files changed:
--helpLog.txt
--chunk.cpp
--chunk.h
+Milestone 3:
+
+Sound Effects:
+https://pixabay.com/sound-effects/search/footsteps/
 
 
 Milestone 2:

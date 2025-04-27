@@ -43,7 +43,3 @@ void PlayerInfo::slot_setTextbox() {
     emit sig_sendText(ui->textbox->text());
 }
 
-/* void PlayerInfo::sig_sendText() {
-    emit ui->textbox->returnPressed();
-} */
-

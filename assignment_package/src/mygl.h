@@ -57,6 +57,10 @@ private:
 
     // QLineEdit m_textBox;
 
+    // NEW for sound
+    QSoundEffect hate;
+    QSoundEffect footsteps;
+
 
 public:
     explicit MyGL(QWidget *parent = nullptr);
@@ -82,8 +86,6 @@ public:
     // NEW
     GLuint filterWaterCheck();
 
-    // NEW for sound
-    QSoundEffect hate;
 protected:
     // Automatically invoked when the user
     // presses a key on the keyboard
@@ -99,7 +101,10 @@ protected:
 private slots:
     void tick(); // Slot that gets called ~60 times per second by m_timer firing.
 
+    // sounds
     void slot_checkText(QString);
+    void slot_footsteps();
+    void slot_stopFootsteps();
 
 signals:
     void sig_sendPlayerPos(QString) const;
@@ -108,6 +113,10 @@ signals:
     void sig_sendPlayerLook(QString) const;
     void sig_sendPlayerChunk(QString) const;
     void sig_sendPlayerTerrainZone(QString) const;
+
+    // sounds
+    void sig_footsteps();
+    void sig_stopFootsteps();
 };
 
 

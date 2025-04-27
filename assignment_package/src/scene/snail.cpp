@@ -10,7 +10,7 @@
 Snail::Snail(glm::vec3 pos, Terrain &terrain, const Player &player, OpenGLContext* context)
     : EntityPhysics(pos, terrain, context), mcr_player(player)
 {
-    m_name = QString("Snail");
+    m_name = QString("snail");
     createCollPts();
     createVBOdata();
 }
@@ -18,7 +18,7 @@ Snail::Snail(glm::vec3 pos, Terrain &terrain, const Player &player, OpenGLContex
 void Snail::createCollPts() {
     m_collPts.clear();
 
-    float playerSize = 0.4f; // Half width/depth
+    float playerSize = 0.5f; // Half width/depth
     // float height = 1.0f;
 
     // Bottom and top quad (Y = 0 and Y = 1)
@@ -45,7 +45,7 @@ void Snail::pathFinder() {
     float dist = glm::length(dir);
     if (dist > 1.0f) {
         glm::vec3 moveDir = glm::normalize(dir);
-        m_acceleration = moveDir * m_speed;
+        m_acceleration += moveDir * m_speed;
     } else {
         m_acceleration = glm::vec3(0.0f);
         m_velocity = glm::vec3(0.f);
@@ -54,10 +54,13 @@ void Snail::pathFinder() {
 
 // tick
 void Snail::tick(float dT, InputBundle &input) {
-    m_acceleration = glm::vec3(0);
-    m_acceleration += -0.01;
-    m_acceleration.x *= m_speed;
+    // m_acceleration = glm::vec3(0);
+    // m_acceleration += -0.01;
+    // m_acceleration.x *= m_speed;
+
     computePhysics(dT, mcr_terrain);
+    // handleJump(dT);
+    handleGravityHang();
     ai();
     handleHatred();
 }
@@ -117,7 +120,10 @@ void Snail::handleCollisions(glm::vec3& proposedMove, Terrain &terrain) {
                 continue;  // No collision with water
             } else if (feetY && currDist < minDistY) {
                 minDistY = currDist;
-                if (proposedMove.y < 0) m_onGround = true;
+                if (proposedMove.y < 0){
+                    m_jumping = false;
+                    m_onGround = true;
+                }
             }
         }
     }
@@ -138,10 +144,9 @@ void Snail::handleCollisions(glm::vec3& proposedMove, Terrain &terrain) {
             } else if (currBlock == WATER) {
                 inWater = true;
                 continue;
-            } else if (currBlock != EMPTY) {
-                mcr_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
-                // destory block
-            } else if (collZ && currDist < minDistZ) {
+            }  else if (collZ && currDist < minDistZ) {
+                m_jumping = true;
+                m_jumpTimer = 0.f;
                 minDistZ = currDist;
             }
         }

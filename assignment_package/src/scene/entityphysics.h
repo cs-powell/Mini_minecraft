@@ -61,6 +61,9 @@ public:
 
     // getters
     glm::vec3 getForwardVector() const;
+    bool getFlight() const; // new - added for footsteps
+    glm::vec3 getVelocity() const;
+    glm::vec3 getAcceleration() const;
 
     // virtual void moveModel();
 

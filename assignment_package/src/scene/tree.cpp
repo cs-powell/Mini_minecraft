@@ -10,7 +10,7 @@
 Tree::Tree(glm::vec3 pos, Terrain &terrain, OpenGLContext* context)
     : EntityPhysics(pos, terrain, context)
 {
-    m_name = QString("Tree");
+    m_name = QString("tree");
     createCollPts();
     createVBOdata();
 }
@@ -42,6 +42,7 @@ void Tree::tick(float dT, InputBundle &input) {
 
     computePhysics(dT, mcr_terrain);
     handleHatred();
+    handleGravityHang();
 }
 
 glm::vec2 Tree::getUVStartCoord(const Direction dir, const size_t layer) const {

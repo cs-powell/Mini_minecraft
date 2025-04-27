@@ -275,6 +275,19 @@ glm::vec3 EntityPhysics::getForwardVector() const{
     return m_forward;
 }
 
+// new getter for flight
+bool EntityPhysics::getFlight() const {
+    return m_flight;
+}
+
+glm::vec3 EntityPhysics::getVelocity() const {
+    return m_velocity;
+}
+
+glm::vec3 EntityPhysics::getAcceleration() const {
+    return m_acceleration;
+}
+
 GLuint EntityPhysics::buildFaceHelper(std::array<glm::vec3, 4>& verts, std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t layer, Direction dir) {
     float UV_TILE_SIZE = 1.f / 16.f;
     std::array<glm::vec2, 4> uvOffsets = {
@@ -407,17 +420,17 @@ void EntityPhysics::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &
 
 void EntityPhysics::handleHatred() {
     if (isHated) {
-        m_acceleration.y += 0.005;
+        m_acceleration.y += 0.01;
     }
 }
 
 void EntityPhysics::draw(ShaderProgram* shader) {
     glm::vec3 pos = m_position;
-    /* glm::mat4 model = glm::translate(glm::mat4(1.0f), m_position);
-    float rotation = 90.0f;
+    glm::mat4 model = glm::translate(glm::mat4(1.0f), m_position);
+    float rotation = 0.0f;
     shader->setUnifMat4("u_ModelInvTr", glm::inverse(model));
-    // model = glm::rotate(model, rotation, glm::vec3(0, 1, 0));
-    shader->setUnifMat4("u_Model", model); */
+    model = glm::rotate(model, rotation, glm::vec3(0, 1, 0));
+    shader->setUnifMat4("u_Model", model);
     shader->drawInterleaved(*this, true);
 }
 
