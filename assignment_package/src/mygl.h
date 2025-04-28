@@ -11,6 +11,7 @@
 #include "scene/snail.h"
 #include "scene/tree.h"
 #include "skybox.h"
+#include "scene/hotbar.h"
 
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLShaderProgram>
@@ -29,7 +30,7 @@ private:
     ShaderProgram m_progEntity;
     ShaderProgram m_sky;//adding Sky stuff
     SkyBox m_skybox;
-
+    Hotbar m_hotbar; // hotbar for GUI
 
 
     GLuint vao; // A handle for our vertex array object. This will store the VBOs created in our geometry classes.
@@ -58,6 +59,7 @@ private:
     float getDT();
 
     void initializeShaderProgram(ShaderProgram* shader, const char* vertAddy, const char* fragAddy);
+    void initializeShaderDiffTexture(ShaderProgram* shader, const char* vertAddy, const char* fragAddy, QString texturePath);
 
     // QLineEdit m_textBox;
 

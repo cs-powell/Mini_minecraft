@@ -3,12 +3,18 @@
 
 // Refer to the lambert shader files for useful comments
 
-in vec4 fs_Col;
+uniform sampler2D textureSampler;
 
+// in vec4 fs_Col;
+in vec4 fs_UV;
 out vec4 out_Col;
 
 void main()
 {
     // Copy the color; there is no shading.
-    out_Col = fs_Col;
+    // out_Col = fs_Col;
+
+    float u = fs_UV.x / 9.f;
+    float v = fs_UV.y;
+    out_Col = texture(textureSampler, vec2(u, v));
 }

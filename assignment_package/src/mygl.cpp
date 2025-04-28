@@ -31,7 +31,8 @@ MyGL::MyGL(QWidget *parent)
     m_worldAxes(this),
     m_progLambert(this), m_progFlat(this), m_progInstanced(this), m_progEntity(this),
     m_sky(this), m_skybox(this),
-    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this), hate(),footsteps(),water()
+    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this), hate(),footsteps(),water(),
+    m_hotbar(this)
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -132,6 +133,60 @@ void MyGL::initializeShaderProgram(ShaderProgram* shader, const char* vertAddy,c
     printGLErrorLog();
 }
 
+void MyGL::initializeShaderDiffTexture(ShaderProgram* shader, const char* vertAddy,const char* fragAddy, QString texturePath) {
+    shader->create(vertAddy, fragAddy);
+    printGLErrorLog();
+
+    // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
+    // using multiple VAOs, we can just bind one once.
+    glBindVertexArray(vao);
+
+    printGLErrorLog();
+
+    shader->setUnifMat4("u_Model", glm::mat4());
+    shader->setUnifMat4("u_ModelInvTr", glm::mat4());
+    shader->setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
+    printGLErrorLog();
+
+
+    // NEW bind texture handle
+    glGenTextures(1, &m_textureHandle);
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, m_textureHandle);
+
+    shader->m_textureHandle = m_textureHandle;
+
+    // NEW get texture file
+    QImage img(texturePath.toStdString().c_str());
+    img = img.convertToFormat(QImage::Format_RGBA8888);
+    img = img.mirrored();
+    m_texWidth = img.width();
+    m_texHeight = img.height();
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_texWidth, m_texHeight, 0,
+                 GL_RGBA, GL_UNSIGNED_BYTE, img.bits());
+    printGLErrorLog();
+
+    // NEW set up textures
+    glUseProgram(shader->prog);
+    int unifSampler = glGetUniformLocation(shader->prog, "textureSampler");
+    glUniform1i(unifSampler, 0);
+
+    // NEW flags to handle sampling
+    // out of bound UV coords
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
+    printGLErrorLog();
+
+    // NEWcoords that do not fit neatly into one pixel
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
+    // alpha  handling NEW
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    printGLErrorLog();
+}
 
 void MyGL::initializeGL()
 {
@@ -163,13 +218,16 @@ void MyGL::initializeGL()
     std::string entityFrag =  ":/glsl/entity.frag.glsl";
     std::string skyVert = ":/glsl/sky.vert.glsl";
     std::string skyFrag = ":/glsl/sky.frag.glsl";
+    std::string flatVert = ":/glsl/flat.vert.glsl";
+    std::string flatFrag = ":/glsl/flat.frag.glsl";
 
     initializeShaderProgram(&m_progLambert, lambVert.c_str(),lambFrag.c_str());
     initializeShaderProgram(&m_progEntity, entityVert.c_str(), entityFrag.c_str());
 
     initializeShaderProgram(&m_sky, skyVert.c_str(), skyFrag.c_str()); //ADDING SKY STUFF
 
-
+    QString hotbarTexture = getCurrentPath() + "/textures/hotbar.png";
+    initializeShaderDiffTexture(&m_progFlat, flatVert.c_str(), flatFrag.c_str(), hotbarTexture);
 
     m_prevTime = QDateTime::currentMSecsSinceEpoch();
     m_startTime = QDateTime::currentMSecsSinceEpoch();
@@ -181,6 +239,7 @@ void MyGL::initializeGL()
     m_entities.push_back(mkU<Tree>(glm::vec3(10.f, 150.f, 0.f), m_terrain, this));
 
     m_skybox.createVBOdata(); //ADDING SKY STUFF
+    m_hotbar.createVBOdata();
 }
 
 
@@ -265,7 +324,8 @@ void MyGL::paintGL() {
 
     glm::mat4 viewproj = m_player.mcr_camera.getViewProj();
     m_progLambert.setUnifMat4("u_ViewProj", viewproj);
-    m_progFlat.setUnifMat4("u_ViewProj", viewproj);
+    // glm::mat4 projection = glm::ortho(0.f, 320.0f, 240.0f, 0.f, -1.f, 1.f);
+    m_progFlat.setUnifMat4("u_ViewProj", viewproj); // for screen space
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
 
     // set time
@@ -304,11 +364,15 @@ void MyGL::paintGL() {
     m_sky.draw(m_skybox);
 
 
+    m_progFlat.useMe();
     glDisable(GL_DEPTH_TEST);
-    m_progFlat.setUnifMat4("u_Model", glm::mat4());
-    // m_progFlat.draw(m_worldAxes);
-    glEnable(GL_DEPTH_TEST);
 
+    glm::mat4 model = glm::mat4();
+    model = glm::scale(model, glm::vec3(0.1f, 0.1f, 1.f));
+    model = glm::translate(model, glm::vec3(-4.5f, -8.f, 0.f));
+    m_progFlat.setUnifMat4("u_Model", model);
+    m_progFlat.draw(m_hotbar);
+    glEnable(GL_DEPTH_TEST);
 
     // GLuint texUniform = glGetUniformLocation(m_progLambert, "u_Texture");
 }

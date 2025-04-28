@@ -195,6 +195,13 @@ void ShaderProgram::draw(Drawable &d) {
                     );
     }
     useMe();
+    context->printGLErrorLog();
+
+    context->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
+    context->printGLErrorLog();
+    context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
+    context->printGLErrorLog();
+    context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 0);
 
     int handle;
     if ((handle = m_attribs["vs_Pos"]) != -1 && d.bindBuffer(POSITION)) {
