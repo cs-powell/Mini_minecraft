@@ -32,7 +32,7 @@ MyGL::MyGL(QWidget *parent)
     m_progLambert(this), m_progFlat(this), m_progInstanced(this), m_progEntity(this),
     m_sky(this), m_skybox(this),
     m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this), hate(),footsteps(),water(),
-    m_hotbar(this)
+    m_hotbar(this), m_inventory(this), currIndex(0)
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -220,6 +220,8 @@ void MyGL::initializeGL()
     std::string skyFrag = ":/glsl/sky.frag.glsl";
     std::string flatVert = ":/glsl/flat.vert.glsl";
     std::string flatFrag = ":/glsl/flat.frag.glsl";
+    std::string inventoryVert = ":/glsl/inventory.vert.glsl";
+    std::string inventoryFrag = ":/glsl/inventory.frag.glsl";
 
     initializeShaderProgram(&m_progLambert, lambVert.c_str(),lambFrag.c_str());
     initializeShaderProgram(&m_progEntity, entityVert.c_str(), entityFrag.c_str());
@@ -228,6 +230,8 @@ void MyGL::initializeGL()
 
     QString hotbarTexture = getCurrentPath() + "/textures/hotbar.png";
     initializeShaderDiffTexture(&m_progFlat, flatVert.c_str(), flatFrag.c_str(), hotbarTexture);
+
+    initializeShaderDiffTexture(&m_inventory, flatVert.c_str(), flatFrag.c_str(), getCurrentPath() + "/textures/minecraft_textures_all.png"); // inventory
 
     m_prevTime = QDateTime::currentMSecsSinceEpoch();
     m_startTime = QDateTime::currentMSecsSinceEpoch();
@@ -327,6 +331,7 @@ void MyGL::paintGL() {
     // glm::mat4 projection = glm::ortho(0.f, 320.0f, 240.0f, 0.f, -1.f, 1.f);
     m_progFlat.setUnifMat4("u_ViewProj", viewproj); // for screen space
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
+    m_inventory.setUnifMat4("u_ViewProj", viewproj);
 
     // set time
     float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
@@ -371,7 +376,36 @@ void MyGL::paintGL() {
     model = glm::scale(model, glm::vec3(0.1f, 0.1f, 1.f));
     model = glm::translate(model, glm::vec3(-4.5f, -8.f, 0.f));
     m_progFlat.setUnifMat4("u_Model", model);
+    // std::cout << "MIN X FOR HOTBAR: " <<
     m_progFlat.draw(m_hotbar);
+
+    glm::mat4 invModel = glm::mat4();
+    invModel = glm::scale(invModel, glm::vec3(0.04f, 0.06f, 1.f));
+    invModel = glm::translate(invModel, glm::vec3(-10.35f, -13.f, 0.f));
+
+    for (int i = 0; i < 9; i++) {
+        auto& invBlock = inventory[i];
+        if (invBlock) {
+            // std::cout << "x: " << -10.35f + 0.5f * i;
+            glm::mat4 indivBlockModel = glm::translate(invModel, glm::vec3(2.45f * i, 0.f, 0.f));
+            m_inventory.setUnifMat4("u_Model", indivBlockModel);
+            m_inventory.draw(*invBlock);
+        }
+    }
+    glEnable(GL_DEPTH_TEST);
+
+    // m_inventory.useMe();
+    // glDisable(GL_DEPTH_TEST);
+
+    // glm::mat4 invModel = glm::mat4();
+    // invModel = glm::scale(invModel, glm::vec3(0.1f, 0.1f, 1.f));
+    // invModel = glm::translate(invModel, glm::vec3(-4.5f, -8.f, 0.f));
+    // m_inventory.setUnifMat4("u_Model", invModel);
+    // for (auto& invBlock: inventory) {
+    //     if (invBlock) {
+    //         m_progFlat.draw(*invBlock);
+    //     }
+    // }
     glEnable(GL_DEPTH_TEST);
 
     // GLuint texUniform = glGetUniformLocation(m_progLambert, "u_Texture");
@@ -522,6 +556,12 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
 
         bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
         if (hit && out_dist <= maxDistance && m_terrain.getGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z) != WATER) {
+            // NEW - for GUI integration
+            if (currIndex < 9) {
+                inventory[currIndex] = mkU<InventoryBlock>(this, m_terrain.getGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z));
+                inventory[currIndex]->createVBOdata();
+                currIndex++;
+            }
             m_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
             m_terrain.editChunk(m_terrain.getChunkAt(out_blockHit.x, out_blockHit.z).get());
         }
@@ -574,5 +614,41 @@ void MyGL::waterSounds() {
     } else if (filterWaterCheck() != 1 || glm::length(m_player.getVelocity()) <= 0.001f) {
         water.stop();
         inWater = false;
+    }
+}
+
+glm::vec2 MyGL::getUVStartCoord(const BlockType b) const {
+    switch(b) {
+    case GRASS:
+        return glm::vec2(8, 13) * UV_TILE_SIZE;
+        break;
+    case DIRT:
+        // DIRT
+        return glm::vec2(2, 15) * UV_TILE_SIZE;
+        break;
+    case STONE:
+        // STONE
+        return glm::vec2(1, 15) * UV_TILE_SIZE;
+        break;
+    case WATER:
+        // WATER
+        return glm::vec2(13, 3) * UV_TILE_SIZE;
+        break;
+    case SNOW:
+        // SNOW
+        return glm::vec2(2, 11) * UV_TILE_SIZE;
+        break;
+    case ICE:
+        // ICE
+        return glm::vec2(3, 11) * UV_TILE_SIZE;
+    case LAVA:
+        // LAVA
+        return glm::vec2(13, 1) * UV_TILE_SIZE;
+    case BEDROCK:
+        // LAVA
+        return glm::vec2(1, 14) * UV_TILE_SIZE;
+    default:
+        // Other block types are not yet handled, so we default to debug purple
+        return glm::vec2(7, 1) * UV_TILE_SIZE;
     }
 }

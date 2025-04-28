@@ -12,6 +12,7 @@
 #include "scene/tree.h"
 #include "skybox.h"
 #include "scene/hotbar.h"
+#include "scene/inventoryblock.h"
 
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLShaderProgram>
@@ -29,6 +30,7 @@ private:
     ShaderProgram m_progInstanced;// A shader program that is designed to be compatible with instanced rendering
     ShaderProgram m_progEntity;
     ShaderProgram m_sky;//adding Sky stuff
+    ShaderProgram m_inventory;
     SkyBox m_skybox;
     Hotbar m_hotbar; // hotbar for GUI
 
@@ -72,6 +74,11 @@ private:
 
     void waterSounds();
 
+    // fixed at 9 - not currently keeping counts but could
+    std::array<uPtr<InventoryBlock>, 9> inventory;
+    int currIndex;
+
+    const float UV_TILE_SIZE = 1.f / 16.f;
 
 public:
     explicit MyGL(QWidget *parent = nullptr);
@@ -96,6 +103,8 @@ public:
 
     // NEW
     GLuint filterWaterCheck();
+
+    glm::vec2 getUVStartCoord(const BlockType b) const;
 
 protected:
     // Automatically invoked when the user

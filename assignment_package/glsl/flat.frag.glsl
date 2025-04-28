@@ -14,7 +14,7 @@ void main()
     // Copy the color; there is no shading.
     // out_Col = fs_Col;
 
-    float u = fs_UV.x / 9.f;
+    float u = fs_UV.x;
     float v = fs_UV.y;
     out_Col = texture(textureSampler, vec2(u, v));
 }

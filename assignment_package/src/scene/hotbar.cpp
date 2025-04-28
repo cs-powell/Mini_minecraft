@@ -13,8 +13,8 @@ void Hotbar::createVBOdata()
     /* glm::vec4 col[4] = {glm::vec4(1,0,0,1), glm::vec4(1,0,0,1),
                         glm::vec4(0,1,0,1), glm::vec4(0,1,0,1)}; */
 
-    glm::vec2 uv[4] = {glm::vec2(pos[0]), glm::vec2(pos[1]),
-                       glm::vec2(pos[2]), glm::vec2(pos[3])};
+    glm::vec2 uv[4] = {glm::vec2(0, 0), glm::vec2(1, 0),
+                       glm::vec2(1, 1), glm::vec2(0, 1)};
 
     indexCounts[INDEX] = 6;
 

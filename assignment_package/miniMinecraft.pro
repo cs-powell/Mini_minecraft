@@ -53,3 +53,8 @@ address_sanitizer {
 HEADERS +=
 
 SOURCES +=
+
+DISTFILES += \
+    glsl/inventory.frag \
+    glsl/inventory.vert \
+    glsl/inventory.vert
