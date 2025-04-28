@@ -297,7 +297,7 @@ void main()
     float sunSize1 = 10;
 
     // float dayNightCycle = float((int(u_Time)%1000))/1000.f;
-    float dayNightCycle = sin(u_Time/10)*-1 + 0.2;
+    float dayNightCycle = sin(u_Time/10) + 0.2;
 
 
     // float starNoise = WorleyNoise3D(fs_Pos.xyz * 10);
