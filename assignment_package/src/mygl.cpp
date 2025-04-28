@@ -31,8 +31,8 @@ MyGL::MyGL(QWidget *parent)
     m_worldAxes(this),
     m_progLambert(this), m_progFlat(this), m_progInstanced(this), m_progEntity(this),
     m_sky(this), m_skybox(this),
-    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this), hate(),footsteps(),water(),
-    m_hotbar(this), m_inventory(this), currIndex(0)
+    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this), hate(),footsteps(), water(),
+    m_hotbar(this), m_inventory(this), currIndex(0), inventoryOpen(false), sItem(this, -1), m_sItem(this)
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -233,6 +233,8 @@ void MyGL::initializeGL()
 
     initializeShaderDiffTexture(&m_inventory, flatVert.c_str(), flatFrag.c_str(), getCurrentPath() + "/textures/minecraft_textures_all.png"); // inventory
 
+    initializeShaderDiffTexture(&m_sItem, flatVert.c_str(), flatFrag.c_str(), getCurrentPath() + "/textures/hotbar_selection.png"); // inventory
+
     m_prevTime = QDateTime::currentMSecsSinceEpoch();
     m_startTime = QDateTime::currentMSecsSinceEpoch();
     moveMouseToCenter();
@@ -244,6 +246,7 @@ void MyGL::initializeGL()
 
     m_skybox.createVBOdata(); //ADDING SKY STUFF
     m_hotbar.createVBOdata();
+    sItem.createVBOdata();
 }
 
 
@@ -332,6 +335,7 @@ void MyGL::paintGL() {
     m_progFlat.setUnifMat4("u_ViewProj", viewproj); // for screen space
     m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
     m_inventory.setUnifMat4("u_ViewProj", viewproj);
+    m_sItem.setUnifMat4("u_ViewProj", viewproj);
 
     // set time
     float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
@@ -368,31 +372,43 @@ void MyGL::paintGL() {
 
     m_sky.draw(m_skybox);
 
+    if (inventoryOpen) {
+        m_progFlat.useMe();
+        glDisable(GL_DEPTH_TEST);
 
-    m_progFlat.useMe();
-    glDisable(GL_DEPTH_TEST);
+        glm::mat4 model = glm::mat4();
+        model = glm::scale(model, glm::vec3(0.1f, 0.1f, 1.f));
+        model = glm::translate(model, glm::vec3(-4.5f, -8.f, 0.f));
+        m_progFlat.setUnifMat4("u_Model", model);
+        // std::cout << "MIN X FOR HOTBAR: " <<
+        // x: 0 - 0.9, y: 0 - 0.1?
+        glm::vec4 testOne = model * glm::vec4(0, 0, 0, 0);
+        glm::vec4 testTwo = model * glm::vec4(9, 1, 0, 0);
+        m_progFlat.draw(m_hotbar);
 
-    glm::mat4 model = glm::mat4();
-    model = glm::scale(model, glm::vec3(0.1f, 0.1f, 1.f));
-    model = glm::translate(model, glm::vec3(-4.5f, -8.f, 0.f));
-    m_progFlat.setUnifMat4("u_Model", model);
-    // std::cout << "MIN X FOR HOTBAR: " <<
-    m_progFlat.draw(m_hotbar);
+        glm::mat4 invModel = glm::mat4();
+        invModel = glm::scale(invModel, glm::vec3(0.04f, 0.06f, 1.f));
+        invModel = glm::translate(invModel, glm::vec3(-10.35f, -13.f, 0.f));
 
-    glm::mat4 invModel = glm::mat4();
-    invModel = glm::scale(invModel, glm::vec3(0.04f, 0.06f, 1.f));
-    invModel = glm::translate(invModel, glm::vec3(-10.35f, -13.f, 0.f));
-
-    for (int i = 0; i < 9; i++) {
-        auto& invBlock = inventory[i];
-        if (invBlock) {
-            // std::cout << "x: " << -10.35f + 0.5f * i;
-            glm::mat4 indivBlockModel = glm::translate(invModel, glm::vec3(2.45f * i, 0.f, 0.f));
-            m_inventory.setUnifMat4("u_Model", indivBlockModel);
-            m_inventory.draw(*invBlock);
+        if (sItem.getIndex() != -1) {
+            glm::mat4 itemModel = model;
+            itemModel = glm::translate(itemModel, glm::vec3(sItem.getIndex(), 0.f, 0.f));
+            m_sItem.setUnifMat4("u_Model", itemModel);
+            m_sItem.draw(sItem);
         }
+
+        for (int i = 0; i < 9; i++) {
+            auto& invBlock = inventory[i];
+            if (invBlock) {
+                // std::cout << "x: " << -10.35f + 0.5f * i;
+                glm::mat4 indivBlockModel = glm::translate(invModel, glm::vec3(2.45f * i, 0.f, 0.f));
+                m_inventory.setUnifMat4("u_Model", indivBlockModel);
+                m_inventory.draw(*invBlock);
+            }
+        }
+        glEnable(GL_DEPTH_TEST);
     }
-    glEnable(GL_DEPTH_TEST);
+
 
     // m_inventory.useMe();
     // glDisable(GL_DEPTH_TEST);
@@ -406,7 +422,6 @@ void MyGL::paintGL() {
     //         m_progFlat.draw(*invBlock);
     //     }
     // }
-    glEnable(GL_DEPTH_TEST);
 
     // GLuint texUniform = glGetUniformLocation(m_progLambert, "u_Texture");
 }
@@ -494,12 +509,19 @@ void MyGL::keyPressEvent(QKeyEvent *e) {
         m_inputs.ePressed = true;
     } else if (e->key() == Qt::Key_Space) {
         m_inputs.spacePressed = true;
-    } else if(e->key() == Qt::Key_Z) {
-        m_inputs.zPressed = true;
+    } else if(e->key() == Qt::Key_Z && inventoryOpen) { // for left and right on menu
+        sItem.setIndex(sItem.getIndex() - 1);
+        sItem.createVBOdata();
+    } else if (e->key() == Qt::Key_X && inventoryOpen) {
+        sItem.setIndex(sItem.getIndex() + 1);
+        sItem.createVBOdata();
     } else if (e->key() == Qt::Key_F) {
         m_player.toggleFlight();
     } else if (e->key() == Qt::Key_H) {
         m_player.toggleIsHated();
+    } else if (e->key() == Qt::Key_I) {
+        // open inventory
+        inventoryOpen = !inventoryOpen;
     }
 }
 
@@ -560,6 +582,10 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
             if (currIndex < 9) {
                 inventory[currIndex] = mkU<InventoryBlock>(this, m_terrain.getGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z));
                 inventory[currIndex]->createVBOdata();
+                if (sItem.getIndex() == -1) {
+                    sItem.setIndex(currIndex);
+                }
+
                 currIndex++;
             }
             m_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
@@ -570,11 +596,18 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
         glm::ivec3 faceNormal(0);
         bool hit = m_player.gridMarch(rayOrigin, rayDirection * maxDistance, m_terrain, &out_dist, &out_blockHit, &faceNormal);
         if (hit && out_dist <= maxDistance) {
+            // NEW - GUI integration
 
             glm::vec3 placementPos = out_blockHit + glm::vec3(faceNormal); // Go slightly forward from face
             placementPos = glm::ceil(placementPos); // Snap to grid
-            m_terrain.setGlobalBlockAt(placementPos.x, placementPos.y, placementPos.z, DIRT);
-            m_terrain.editChunk(m_terrain.getChunkAt(out_blockHit.x, out_blockHit.z).get());
+            if (inventory[sItem.getIndex()]) {
+                m_terrain.setGlobalBlockAt(placementPos.x, placementPos.y, placementPos.z, inventory[sItem.getIndex()]->getBlock());
+                inventory[sItem.getIndex()] = NULL;
+                // need to add some checks for removing a block then adding it again
+                currIndex = sItem.getIndex(); // will add next item to this
+                sItem.setIndex(sItem.getIndex() + 1);
+                m_terrain.editChunk(m_terrain.getChunkAt(out_blockHit.x, out_blockHit.z).get());
+            }
         }
 
     }
@@ -650,5 +683,36 @@ glm::vec2 MyGL::getUVStartCoord(const BlockType b) const {
     default:
         // Other block types are not yet handled, so we default to debug purple
         return glm::vec2(7, 1) * UV_TILE_SIZE;
+    }
+}
+
+void MyGL::findNextSIndex(int i) {
+    // sIndex - move over to next right element
+    int iNext = ++i;
+    iNext = iNext % 9;
+    while (inventory[i] && iNext != i) {
+        ++iNext;
+        iNext = iNext % 9;
+    }
+    if (iNext == i) {
+        sItem.setIndex(-1);
+    } else {
+        sItem.setIndex(iNext);
+    }
+
+}
+
+void MyGL::findNextCIndex(int i) {
+    // currIndex - find the most left element
+    int iNext = ++i;
+    iNext = iNext % 9;
+    while (inventory[i] && iNext != i) {
+        ++iNext;
+        iNext = iNext % 9;
+    }
+    if (iNext == i) {
+        currIndex = 9;
+    } else {
+        currIndex = iNext;
     }
 }

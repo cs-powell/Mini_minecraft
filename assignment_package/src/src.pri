@@ -9,6 +9,7 @@ SOURCES += \
     $$PWD/scene/entityphysics.cpp \
     $$PWD/scene/hotbar.cpp \
     $$PWD/scene/inventoryblock.cpp \
+    $$PWD/scene/selecteditem.cpp \
     $$PWD/scene/snail.cpp \
     $$PWD/scene/tree.cpp \
     $$PWD/scene/vboworker.cpp \
@@ -33,6 +34,7 @@ HEADERS += \
     $$PWD/scene/entityphysics.h \
     $$PWD/scene/hotbar.h \
     $$PWD/scene/inventoryblock.h \
+    $$PWD/scene/selecteditem.h \
     $$PWD/scene/snail.h \
     $$PWD/scene/tree.h \
     $$PWD/scene/vboworker.h \

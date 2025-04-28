@@ -13,6 +13,7 @@
 #include "skybox.h"
 #include "scene/hotbar.h"
 #include "scene/inventoryblock.h"
+#include "scene/selecteditem.h"
 
 #include <QOpenGLVertexArrayObject>
 #include <QOpenGLShaderProgram>
@@ -31,6 +32,7 @@ private:
     ShaderProgram m_progEntity;
     ShaderProgram m_sky;//adding Sky stuff
     ShaderProgram m_inventory;
+    ShaderProgram m_sItem;
     SkyBox m_skybox;
     Hotbar m_hotbar; // hotbar for GUI
 
@@ -77,8 +79,14 @@ private:
     // fixed at 9 - not currently keeping counts but could
     std::array<uPtr<InventoryBlock>, 9> inventory;
     int currIndex;
+    SelectedItem sItem;
 
     const float UV_TILE_SIZE = 1.f / 16.f;
+
+    bool inventoryOpen;
+
+    void findNextSIndex(int i);
+    void findNextCIndex(int i);
 
 public:
     explicit MyGL(QWidget *parent = nullptr);

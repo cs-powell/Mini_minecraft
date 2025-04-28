@@ -25,4 +25,6 @@ public:
     glm::vec2 getUVStartCoord(const BlockType b) const;
 
     void setBlock(BlockType b);
+
+    BlockType getBlock() const;
 };

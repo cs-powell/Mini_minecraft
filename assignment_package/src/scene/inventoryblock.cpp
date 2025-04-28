@@ -84,3 +84,7 @@ glm::vec2 InventoryBlock::getUVStartCoord(const BlockType b) const {
 void InventoryBlock::setBlock(BlockType b) {
     this->b = b;
 }
+
+BlockType InventoryBlock::getBlock() const {
+    return b;
+}
