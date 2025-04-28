@@ -23,6 +23,7 @@ const float PI = 3.14159265359;
 const float TWO_PI = 6.28318530718;
 
 in vec2 fs_UV;
+in vec4 fs_Pos;
 
 
 //ORIGINAL PALETTES
@@ -40,15 +41,34 @@ in vec2 fs_UV;
 //                             vec3(72, 48, 120) / 255.0,
 //                             vec3(48, 24, 96) / 255.0,
 //                             vec3(0, 24, 72) / 255.0);
+const vec3 morning[5] = vec3[](vec3(255,233,166) / 255.0,
+                               vec3(255,205,128) / 255.0,
+                               vec3(255,246,207) / 255.0,
+                               vec3(169,241,246) / 255.0,
+                               vec3(255,219,0) / 255.0);
 
+const vec3 daytime[5] = vec3[](vec3(235,206 , 235) / 255.0,
+                               vec3(135, 206, 235) / 255.0,
+                               vec3(135, 206, 235) / 255.0,
+                               vec3(135, 206, 235) / 255.0,
+                               vec3(135, 206, 235) / 255.0);
 
 
 //TEST PALETTES
-const vec3 sunset[5] = vec3[](vec3(200, 206, 235) / 255.0,
-                               vec3(100, 206, 235) / 255.0,
-                               vec3(50, 206, 235) / 255.0,
-                               vec3(0, 206, 235) / 255.0,
-                               vec3(255, 206, 235) / 255.0);
+// const vec3 sunset[5] = vec3[](vec3(255,0 , 235) / 255.0,
+//                                vec3(25, 206, 235) / 255.0,
+//                                vec3(50, 206, 235) / 255.0,
+//                                vec3(100, 206, 245) / 255.0,
+//                                vec3(135, 206, 255) / 255.0);
+
+const vec3 sunset[5] = vec3[](vec3(255, 229, 119) / 255.0,
+                               vec3(254, 192, 81) / 255.0,
+                               vec3(255, 137, 103) / 255.0,
+                               vec3(253, 96, 81) / 255.0,
+                               vec3(57, 32, 51) / 255.0);
+
+// vec3(255, 206, 235) / 255.0)
+
 // Dusk palette
 const vec3 dusk[5] = vec3[](vec3(255, 206, 235) / 255.0,
                             vec3(255, 0, 128) / 255.0,
@@ -61,52 +81,15 @@ const vec3 bloodColor = vec3(255, 10, 10) / 255.0;
 
 const vec3 cloudColor = sunset[3];
 
-vec2 sphereToUV(vec3 p) {
-    float phi = atan(p.z, p.x);
-    if(phi < 0) {
-        phi += TWO_PI;
-    }
-    float theta = acos(p.y);
-    return vec2(1 - phi / TWO_PI, 1 - theta / PI);
-}
-
-// vec3 uvToSunset(vec2 uv) {
-//     if(uv.y < 0.5) {
-//         return sunset[0];
+// vec2 sphereToUV(vec3 p) {
+//     float phi = atan(p.z, p.x);
+//     if(phi < 0) {
+//         phi += TWO_PI;
 //     }
-//     else if(uv.y < 0.55) {
-//         return mix(sunset[0], sunset[1], (uv.y - 0.5) / 0.05);
-//     }
-//     else if(uv.y < 0.6) {
-//         return mix(sunset[1], sunset[2], (uv.y - 0.55) / 0.05);
-//     }
-//     else if(uv.y < 0.65) {
-//         return mix(sunset[2], sunset[3], (uv.y - 0.6) / 0.05);
-//     }
-//     else if(uv.y < 0.75) {
-//         return mix(sunset[3], sunset[4], (uv.y - 0.65) / 0.1);
-//     }
-//     return sunset[4];
+//     float theta = acos(p.y);
+//     return vec2(1 - phi / TWO_PI, 1 - theta / PI);
 // }
 
-// vec3 uvToDusk(vec2 uv) {
-//     if(uv.y < 0.5) {
-//         return dusk[0];
-//     }
-//     else if(uv.y < 0.55) {
-//         return mix(dusk[0], dusk[1], (uv.y - 0.5) / 0.05);
-//     }
-//     else if(uv.y < 0.6) {
-//         return mix(dusk[1], dusk[2], (uv.y - 0.55) / 0.05);
-//     }
-//     else if(uv.y < 0.65) {
-//         return mix(dusk[2], dusk[3], (uv.y - 0.6) / 0.05);
-//     }
-//     else if(uv.y < 0.75) {
-//         return mix(dusk[3], dusk[4], (uv.y - 0.65) / 0.1);
-//     }
-//     return dusk[4];
-// }
 
 vec2 random2( vec2 p ) {
     return fract(sin(vec2(dot(p,vec2(127.1,311.7)),dot(p,vec2(269.5,183.3))))*43758.5453);
@@ -213,12 +196,15 @@ Ray raycast(){
     vec3 V = U * tan(radians(u_FOV /2.f));
     vec3 H = R * tan(radians(u_FOV /2.f) * u_Aspect);
 
+    // float sx = fs_UV.x * 2 - 1;
+    // float sy = fs_UV.y * 2 - 1;
+
+
     float sx = fs_UV.x * 2 - 1;
     float sy = fs_UV.y * 2 - 1;
 
 
     vec3 P = ref + sx * H + sy * V;
-
     Ray result;
     result.origin = u_Eye;
     result.dir = normalize(P-u_Eye);
@@ -226,16 +212,265 @@ Ray raycast(){
     return result;
 }
 
-//  t1 and t2 for sky color duskLerp and
-//
+
+
+//SAMPLE CODE
+vec3 morningLerp(float t) {
+    t *= 4;
+    float fract_t = fract(t);
+    int low_t = int(floor(t));
+    int high_t = low_t + 1;
+    return mix(morning[low_t], morning[high_t], fract_t);
+}
+
+vec3 dayLerp(float t) {
+    t *= 4;
+    float fract_t = fract(t);
+    int low_t = int(floor(t));
+    int high_t = low_t + 1;
+    return mix(daytime[low_t], daytime[high_t], fract_t);
+}
+
+
+vec3 sunsetLerp(float t) {
+    t *= 4;
+    float fract_t = fract(t);
+    int low_t = int(floor(t));
+    int high_t = low_t + 1;
+    return mix(sunset[low_t], sunset[high_t], fract_t);
+}
+
+// lerps through sunset colors for a nice dusk skyline
+vec3 duskLerp(float t) {
+    t *= 4;
+    float fract_t = fract(t);
+    int low_t = int(floor(t));
+    int high_t = low_t + 1;
+    return mix(dusk[low_t], dusk[high_t], fract_t);
+}
+
+
 
 void main()
 {
+    // vec3 horizon = vec3(1,1,1);
+    // vec3 color = (ray.dir + vec3(1.f)) / 2;
+    // outColor = vec4(color,0.f);
+    // outColor = vec4(fs_UV,1.f,1.f); //UVs
+    // outColor = fs_Pos; //Position
+    //THe stuff that is working:
     Ray ray = raycast();
+    // outColor = vec4(abs(ray.dir.y) * vec3(255, 206, 235),1.f);
 
-    vec3 color = (ray.dir + vec3(1.f)) / 2;
-    //outColor = vec4(color,1.f);
-    outColor = vec4(fs_UV.y, fs_UV.y, fs_UV.y, 1.);
+    float t = clamp(dot(ray.dir, vec3(0, 1, 0)), 0, 1);
+
+    float timeVar = float(u_Time/10);
+    float x = cos(timeVar) * cos(180);
+    float y = sin(timeVar);
+    float z = cos(timeVar) * sin(180);
+       // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
+           // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
+    vec3 sunDir = normalize(vec3(x, y, z));
+
+
+
+    float angle = acos(dot(ray.dir, sunDir)) * 360.0 / PI;
+
+
+    //SQUARE SUN TESTING ZONE: BEGIN
+    vec3 sunC1 = normalize(vec3(x, y, z));
+
+
+    vec3 sunC2 = normalize(vec3(x, y, z)*-1);
+    vec3 sunC3 = normalize(vec3(x, y, z));
+    vec3 sunC4 = normalize(vec3(x, y, z));
+    vec2 offset = vec2(worleyFBM(sunC4));
+    offset *= 2.0;
+    offset -= vec2(1.0);
+    sunC4 = vec3(sunC4.x, sunC4.y, sunC4.z);
+    //12
+    //34
+    float angle1 = acos(dot(ray.dir, sunC1)) * 360.0 / PI;
+    float angle2 = acos(dot(ray.dir, sunC2)) * 360.0 / PI;
+    float angle3 = acos(dot(ray.dir, sunC3)) * 360.0 / PI;
+    float angle4 = acos(dot(ray.dir, sunC4)) * 360.0 / PI;
+    float sunSize1 = 10;
+
+    // float dayNightCycle = float((int(u_Time)%1000))/1000.f;
+    float dayNightCycle = sin(u_Time/10) + 0.2;
+
+
+    // float starNoise = WorleyNoise3D(fs_Pos.xyz * 10);
+    // float starNoise = WorleyNoise3D(vec3(0.5,0.5,0.5) * 10);
+    // float starNoise = worleyFBM(fs_Pos.xyz * 10);
+    float starNoise = worleyFBM(ray.dir *100);
+
+    // float starFlicker = float((int(u_Time)%200))/200.f;
+    float starFlicker = WorleyNoise(ray.dir.xz );
+
+
+
+    // vec3 dirInt = vec3((dot(sunDir.xyz * -1,ray.dir)));
+    vec3 dirInt = vec3(1.f);
+
+
+    if(angle1< sunSize1 || angle2< sunSize1 || angle3< sunSize1 || angle4 < sunSize1) {
+
+        vec4 skyColor1 = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle* dirInt,1.f);
+
+        if(angle1 < sunSize1) {
+                        outColor = vec4(sunColor,1);
+        }
+
+        if(angle2 < sunSize1) {
+                        outColor = vec4(vec3(0,0,1),1);
+        }
+
+        if(angle3 < sunSize1) {
+                        outColor = vec4(vec3(0,1,0),1);
+        }
+        if(angle4 < sunSize1) {
+                outColor = vec4(vec3(1,0,0),1);
+
+            if(angle4 < sunSize1/2) {
+                            outColor = vec4(sunColor,1);
+            } else if (angle4 < sunSize1) {
+                outColor = mix(vec4(sunColor,1),skyColor1,((angle - angle/2) / 22.5)*x);
+            }
+        }
+
+    } else {
+        //Creating Night and Day
+        if(ray.dir.y > 0) {
+
+            if(dayNightCycle <= 0){
+                if(starNoise < 0.3) {
+                    dayNightCycle = dayNightCycle *-1;
+                    outColor = (vec4(0.5f,0.5f,0.5f,1.f) + vec4(0.5f,0.5f,0.5f,1.f)*starFlicker)  * vec4(dayNightCycle,dayNightCycle,dayNightCycle,1.f);
+                } else {
+                    // outColor = vec4(mix(morningLerp(t),vec3(0.f),dayNightCycle+0.2) * dayNightCycle,1.f);
+                    // outColor = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle,1.f);
+                    outColor = vec4(vec3(0.f),1.f);
+                }
+            } else {
+                //Shift dayNight Cycle into a 0->2 Range
+                // dayNightCycle = dayNightCycle + 1.f;
+                if(dayNightCycle > 0 && dayNightCycle <=0.5){ //Horizon to 45, 45 down to Horizon
+                    outColor = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle* dirInt,1.f) ;
+                    // outColor = vec4(1,1,0,0);
+
+                } else if (dayNightCycle > 0.5 && dayNightCycle <=1.2f){ //45 to Apex, Apex to 45
+                    // outColor = vec4(dayLerp(t) * dayNightCycle,1.f);
+                    vec4 skyColor= vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle* dirInt,1.f) ;
+
+                    outColor = skyColor;
+
+                    // if(angle4 < sunSize1/2) {
+                    //         outColor = vec4(vec3(1,0,0),1);
+                    // } else if (angle4 < sunSize1) {
+                    //     outColor = mix(vec4(vec3(1,0,0),1),skyColor,x);
+                    // }
+
+                } else {
+                    // outColor = vec4(morningLerp(t) * dayNightCycle,1.f); //Back to Morning
+                    outColor = vec4(1,0,0,1);
+                }
+
+
+            // outColor = vec4(sunsetLerp(t) * dayNightCycle,1.f);
+            }
+            // outColor = vec4(1*dayNightCycle,0,0,1);
+        } else {
+                outColor = vec4(sunsetLerp(t),1.f);
+            // outColor = vec4(sunsetLerp(t),1.f);
+        }
+    }
+
+
+
+
+
+
+
+    // outColor = vec4(sunsetLerp(t),1.f);
+
+
+
+    //SQUARE SUN TESTING ZONE: END
+
+
+
+    // float sunSize = 30;
+    // if(angle < sunSize) {
+    //             // Full center of sun
+    //             if(angle < 7.5) {
+    //                 outColor = vec4(sunColor,1);
+    //                 // outColor = mixColor;
+    //             }
+    //             // Corona of sun, mix with sky color
+    //             else {
+    //                 // outColor = vec4((mix(sunColor, sunset[1], (angle - 7.5) / 22.5),1));
+    //                 outColor = vec4((mix(sunColor, vec3(0,1,0), (angle - 7.5) / 22.5),1));
+
+    //             }
+    // } else {
+    //     // outColor = vec4(0,0,1,1);
+    //     outColor = vec4(sunsetLerp(t),1.f);
+    // }
+
+
+
+    // outColor = vec4(duskLerp(t),1.f);
+    // outColor = vec4(vec3(0,0,1) * vec3(ray.dir.y),1) ;
+    //Notes:
+    /*
+      Mapping ray direction  so colors can be mapped
+      Use Y componenet of vector  and map color to how large the component is. This would result in a -1 to 1 mapping and colors can be mapped within that space
+
+      */
+
+
+    //THE TESTING ZONE:
+    // // outColor = vec4(sunset[0],1) * dot(ray.dir,horizon);
+
+
+    //     float timeVar = float(u_Time/1000);
+    //     float x = cos(timeVar) * cos(180);
+    //     float y = sin(timeVar);
+    //     float z = cos(timeVar) * sin(180);
+    // // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
+    //     // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
+    // vec3 sunDir = normalize(vec3(x, y, z));
+
+
+    //     // float sunSize = 30;
+    //     float sunSize = 30;
+
+    //     float angle = acos(dot(ray.dir, sunDir)) * 360.0 / PI;
+    //     // If the angle between our ray dir and vector to center of sun
+    //     // is less than the threshold, then we're looking at the sun
+    //     if(angle < sunSize) {
+    //         // Full center of sun
+    //         if(angle < 7.5) {
+    //             outColor = vec4(sunColor,1);
+    //             // outColor = mixColor;
+    //         }
+    //         // Corona of sun, mix with sky color
+    //         else {
+    //             outColor = vec4((mix(sunColor, sunset[1], (angle - 7.5) / 22.5),1));
+    //             // outColor = vec3(1,0,0);
+    //         }
+    //     } else {
+    //         outColor = vec4(0,0,1,1);
+    //     }
+
+
+    // if(dot(ray.dir,horizon) >= 0.5){
+    //     outColor = vec4(sunset[0],1) * dot(ray.dir,horizon);
+    // } else {
+    //     outColor = vec4(sunset[1],1);
+    // }
+    // outColor = vec4(fs_UV.y, fs_UV.y, fs_UV.y, 1.);
 
 
 //     vec2 ndc = (gl_FragCoord.xy / vec2(u_Dimensions)) * 2.0 - 1.0; // -1 to 1 NDC
@@ -289,8 +524,6 @@ void main()
 
 //     // vec3 mixColor = mix(sunColor,bloodColor,x);
 
-
-
 //     // Add a glowing sun in the sky
 //     // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
 //     // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
@@ -338,3 +571,49 @@ void main()
     // outColor = vec3(1,0,1);
 
 }
+
+
+/*
+  LEFT OVER CODE
+  */
+
+/*
+
+// vec3 uvToSunset(vec2 uv) {
+//     if(uv.y < 0.5) {
+//         return sunset[0];
+//     }
+//     else if(uv.y < 0.55) {
+//         return mix(sunset[0], sunset[1], (uv.y - 0.5) / 0.05);
+//     }
+//     else if(uv.y < 0.6) {
+//         return mix(sunset[1], sunset[2], (uv.y - 0.55) / 0.05);
+//     }
+//     else if(uv.y < 0.65) {
+//         return mix(sunset[2], sunset[3], (uv.y - 0.6) / 0.05);
+//     }
+//     else if(uv.y < 0.75) {
+//         return mix(sunset[3], sunset[4], (uv.y - 0.65) / 0.1);
+//     }
+//     return sunset[4];
+// }
+
+// vec3 uvToDusk(vec2 uv) {
+//     if(uv.y < 0.5) {
+//         return dusk[0];
+//     }
+//     else if(uv.y < 0.55) {
+//         return mix(dusk[0], dusk[1], (uv.y - 0.5) / 0.05);
+//     }
+//     else if(uv.y < 0.6) {
+//         return mix(dusk[1], dusk[2], (uv.y - 0.55) / 0.05);
+//     }
+//     else if(uv.y < 0.65) {
+//         return mix(dusk[2], dusk[3], (uv.y - 0.6) / 0.05);
+//     }
+//     else if(uv.y < 0.75) {
+//         return mix(dusk[3], dusk[4], (uv.y - 0.65) / 0.1);
+//     }
+//     return dusk[4];
+// }
+  */

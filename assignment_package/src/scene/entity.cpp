@@ -91,3 +91,15 @@ void Entity::rotateOnUpGlobal(float degrees) {
 glm::vec3 Entity::getPosition() {
     return m_position;
 }
+
+glm::vec3 Entity::getForwardVec()const{
+    return m_forward;
+}
+
+glm::vec3 Entity::getRightVec() const{
+    return m_right;
+}
+
+glm::vec3 Entity::getUpVec()const{
+    return m_up;
+}

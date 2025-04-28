@@ -61,4 +61,9 @@ public:
     virtual void rotateOnForwardGlobal(float degrees);
     virtual void rotateOnRightGlobal(float degrees);
     virtual void rotateOnUpGlobal(float degrees);
+
+    glm::vec3 getForwardVec() const;
+    glm::vec3 getRightVec()const;
+    glm::vec3 getUpVec()const;
+
 };

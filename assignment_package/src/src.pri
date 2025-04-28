@@ -21,7 +21,8 @@ SOURCES += \
     $$PWD/scene/player.cpp \
     $$PWD/scene/camera.cpp \
     $$PWD/playerinfo.cpp \
-    $$PWD/scene/chunk.cpp
+    $$PWD/scene/chunk.cpp \
+    $$PWD/skybox.cpp
 
 HEADERS += \
     $$PWD/mainwindow.h \
@@ -38,6 +39,7 @@ HEADERS += \
     $$PWD/openglcontext.h \
     $$PWD/scene/terrain.h \
     $$PWD/scene/worldaxes.h \
+    $$PWD/skybox.h \
     $$PWD/smartpointerhelp.h \
     $$PWD/glm_includes.h \
     $$PWD/scene/entity.h \

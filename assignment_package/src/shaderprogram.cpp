@@ -209,7 +209,7 @@ void ShaderProgram::draw(Drawable &d) {
 
     if ((handle = m_attribs["vs_UV"]) != -1 && d.bindBuffer(UV)) { // NEW
         context->glEnableVertexAttribArray(handle);
-        context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 0, nullptr);
+        context->glVertexAttribPointer(handle, 2, GL_FLOAT, false, 0, nullptr);
     }
     // Bind the index buffer and then draw shapes from it.
     // This invokes the shader program, which accesses the vertex buffers.
