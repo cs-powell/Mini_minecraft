@@ -236,8 +236,7 @@ void MyGL::tick() {
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
     // water check
     waterSounds();
-    m_progLambert.setUnifFloat("u_Time", QDateTime::currentMSecsSinceEpoch() - m_startTime);
-
+    m_progLambert.setUnifFloat("u_Time", (QDateTime::currentMSecsSinceEpoch() - m_startTime)/1000.f);
 }
 
 void MyGL::sendPlayerDataToGUI() const {
@@ -271,7 +270,7 @@ void MyGL::paintGL() {
 
     // set time
     float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
-    m_progLambert.setUnifFloat("", elapsedSec);
+    m_progLambert.setUnifFloat("u_Time", elapsedSec);
     printGLErrorLog();
     renderTerrain();
 

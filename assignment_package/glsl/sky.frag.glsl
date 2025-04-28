@@ -297,13 +297,27 @@ void main()
     float sunSize1 = 10;
 
     // float dayNightCycle = float((int(u_Time)%1000))/1000.f;
-    float dayNightCycle = sin(u_Time/10) + 0.2;
+    float dayNightCycle = sin(u_Time/10)*-1 + 0.2;
 
 
-    float starNoise = WorleyNoise3D(fs_Pos.xyz * 10);
+    // float starNoise = WorleyNoise3D(fs_Pos.xyz * 10);
+    // float starNoise = WorleyNoise3D(vec3(0.5,0.5,0.5) * 10);
+    // float starNoise = worleyFBM(fs_Pos.xyz * 10);
+    float starNoise = worleyFBM(ray.dir *100);
+
+    // float starFlicker = float((int(u_Time)%200))/200.f;
+    float starFlicker = WorleyNoise(ray.dir.xz );
 
 
-    if(angle1< sunSize1 || angle2< sunSize1 || angle3< sunSize1 || angle4 < sunSize1){
+
+    // vec3 dirInt = vec3((dot(sunDir.xyz * -1,ray.dir)));
+    vec3 dirInt = vec3(1.f);
+
+
+    if(angle1< sunSize1 || angle2< sunSize1 || angle3< sunSize1 || angle4 < sunSize1) {
+
+        vec4 skyColor1 = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle* dirInt,1.f);
+
         if(angle1 < sunSize1) {
                         outColor = vec4(sunColor,1);
         }
@@ -315,10 +329,14 @@ void main()
         if(angle3 < sunSize1) {
                         outColor = vec4(vec3(0,1,0),1);
         }
-
-
         if(angle4 < sunSize1) {
-                        outColor = vec4(vec3(1,0,0),1);
+                outColor = vec4(vec3(1,0,0),1);
+
+            if(angle4 < sunSize1/2) {
+                            outColor = vec4(sunColor,1);
+            } else if (angle4 < sunSize1) {
+                outColor = mix(vec4(sunColor,1),skyColor1,((angle - angle/2) / 22.5)*x);
+            }
         }
 
     } else {
@@ -326,8 +344,9 @@ void main()
         if(ray.dir.y > 0) {
 
             if(dayNightCycle <= 0){
-                if(starNoise < 0.01) {
-                    outColor = vec4(1.f);
+                if(starNoise < 0.3) {
+                    dayNightCycle = dayNightCycle *-1;
+                    outColor = (vec4(0.5f,0.5f,0.5f,1.f) + vec4(0.5f,0.5f,0.5f,1.f)*starFlicker)  * vec4(dayNightCycle,dayNightCycle,dayNightCycle,1.f);
                 } else {
                     // outColor = vec4(mix(morningLerp(t),vec3(0.f),dayNightCycle+0.2) * dayNightCycle,1.f);
                     // outColor = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle,1.f);
@@ -337,18 +356,21 @@ void main()
                 //Shift dayNight Cycle into a 0->2 Range
                 // dayNightCycle = dayNightCycle + 1.f;
                 if(dayNightCycle > 0 && dayNightCycle <=0.5){ //Horizon to 45, 45 down to Horizon
-                    outColor = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle,1.f);
+                    outColor = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle* dirInt,1.f) ;
                     // outColor = vec4(1,1,0,0);
+
                 } else if (dayNightCycle > 0.5 && dayNightCycle <=1.2f){ //45 to Apex, Apex to 45
                     // outColor = vec4(dayLerp(t) * dayNightCycle,1.f);
-                    outColor = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle,1.f);
+                    vec4 skyColor= vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle* dirInt,1.f) ;
 
-                    // outColor = vec4(0,0,1,0);
-                // } else if (dayNightCycle > 0.5 && dayNightCycle <=0.7){
-                //     outColor = vec4(sunsetLerp(t) * dayNightCycle,1.f);
-                //     // outColor = vec4(0,1,0,0);
-                // } else if (dayNightCycle > 0.7 && dayNightCycle <=0.9){
-                //     outColor = vec4(duskLerp(t) * dayNightCycle,1.f);
+                    outColor = skyColor;
+
+                    // if(angle4 < sunSize1/2) {
+                    //         outColor = vec4(vec3(1,0,0),1);
+                    // } else if (angle4 < sunSize1) {
+                    //     outColor = mix(vec4(vec3(1,0,0),1),skyColor,x);
+                    // }
+
                 } else {
                     // outColor = vec4(morningLerp(t) * dayNightCycle,1.f); //Back to Morning
                     outColor = vec4(1,0,0,1);
