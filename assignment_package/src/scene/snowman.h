@@ -2,7 +2,7 @@
 #include "entity.h"
 #include "camera.h"
 #include "terrain.h"
-#include "entityphysicsinst.h"
+#include "entityphysics.h"
 #include "player.h"
 
 class Snowman : public EntityPhysics {

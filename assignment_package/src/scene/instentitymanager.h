@@ -2,7 +2,6 @@
 #include "entity.h"
 #include "camera.h"
 #include "terrain.h"
-#include "entityphysicsinst.h"
 #include "player.h"
 #include "drawable.h"
 #include "entityphysics.h"
