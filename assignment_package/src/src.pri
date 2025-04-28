@@ -8,6 +8,7 @@ SOURCES += \
     $$PWD/scene/blocktypeworker.cpp \
     $$PWD/scene/entityphysics.cpp \
     $$PWD/scene/entityphysicsinst.cpp \
+    $$PWD/scene/instentitymanager.cpp \
     $$PWD/scene/snail.cpp \
     $$PWD/scene/snowman.cpp \
     $$PWD/scene/tree.cpp \
@@ -31,6 +32,7 @@ HEADERS += \
     $$PWD/scene/blocktypeworker.h \
     $$PWD/scene/entityphysics.h \
     $$PWD/scene/entityphysicsinst.h \
+    $$PWD/scene/instentitymanager.h \
     $$PWD/scene/snail.h \
     $$PWD/scene/snowman.h \
     $$PWD/scene/tree.h \

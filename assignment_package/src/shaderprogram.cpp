@@ -233,14 +233,14 @@ void ShaderProgram::drawInterleaved(Drawable &d, bool isOpaque) {
             "Attempting to draw a Drawable that has not initialized its count variable! Remember to set it to the length of your index array in create()."
             );
     }
-    useMe();
+    // useMe();
     context->printGLErrorLog();
 
-    context->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
-    context->printGLErrorLog();
-    context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
-    context->printGLErrorLog();
-    context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 0);
+    // context->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
+    // context->printGLErrorLog();
+    // context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
+    // context->printGLErrorLog();
+    // context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 0);
 
     context->printGLErrorLog();
     d.bindBuffer(bufInter);
@@ -296,11 +296,11 @@ void ShaderProgram::drawInstanced(InstancedDrawable &d) {
     }
     useMe();
 
-    context->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
-    context->printGLErrorLog();
-    context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
-    context->printGLErrorLog();
-    context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 0);
+    // context->glActiveTexture(GL_TEXTURE1); // Activate texture unit 0
+    // context->printGLErrorLog();
+    // context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
+    // context->printGLErrorLog();
+    // context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 1);
 
     context->printGLErrorLog();
     d.bindBuffer(bufInter);

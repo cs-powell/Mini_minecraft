@@ -5,13 +5,15 @@
 #include "scene/entityphysics.h"
 
 // constructors
-EntityPhysics::EntityPhysics(glm::vec3 pos, Terrain &terrain, OpenGLContext* context)
-    : Entity(pos), Drawable(context), isHated(false), m_velocity(0,0,0), m_acceleration(0,0,0),
+EntityPhysics::EntityPhysics(glm::vec3 pos, Terrain &terrain, int height, int index, QString name)
+    : Entity(pos), isHated(false), m_velocity(0,0,0), m_acceleration(0,0,0),
     m_speed(0.0003f), m_drag(0.015f),
     m_jumping(false),m_jumpTimer(0.f), m_jumpTimerLimit(50.f), m_minJumpTime(25.f),
     m_inHangTime(false), m_hangTimer(0.f), m_hangDuration(100.f),
-    m_flight(true), mcr_terrain(terrain)
+    m_flight(false), mcr_terrain(terrain), m_index(index), m_name(name)
 {
+    createCollPts(height);
+
 }
 
 EntityPhysics::~EntityPhysics()
@@ -275,135 +277,6 @@ glm::vec3 EntityPhysics::getForwardVector() const{
     return m_forward;
 }
 
-GLuint EntityPhysics::buildFaceHelper(std::array<glm::vec3, 4>& verts, std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t layer, Direction dir) {
-    float UV_TILE_SIZE = 1.f / 16.f;
-    std::array<glm::vec2, 4> uvOffsets = {
-
-        glm::vec2(UV_TILE_SIZE, 0),
-        glm::vec2(UV_TILE_SIZE, UV_TILE_SIZE),
-        glm::vec2(0, UV_TILE_SIZE),
-        glm::vec2(0, 0)
-    };
-
-    if (m_name=="Snail" && dir == XNEG) {
-        uvOffsets = {
-            glm::vec2(0, 0),
-            glm::vec2(0, UV_TILE_SIZE),
-            glm::vec2(UV_TILE_SIZE, UV_TILE_SIZE),
-            glm::vec2(UV_TILE_SIZE, 0)
-
-
-    };
-    }
-
-    glm::vec3 normal = glm::normalize(glm::cross(verts[1] - verts[0], verts[2] - verts[0]));
-    for (int i = 0; i < 4; ++i) {
-        posCol->push_back(glm::vec4(verts[i], 1.0f));            // position
-        posCol->push_back(glm::vec4(uvOffsets[i] + getUVStartCoord(dir, layer) , 0, 0));                // UV
-        posCol->push_back(glm::vec4(normal, 0));                         // normal
-    }
-
-    // Two triangles: 0-1-2 and 0-2-3
-    idx->push_back(minVert + 0);
-    idx->push_back(minVert + 1);
-    idx->push_back(minVert + 2);
-
-    idx->push_back(minVert + 0);
-    idx->push_back(minVert + 2);
-    idx->push_back(minVert + 3);
-    minVert += 4;
-
-    return minVert;
-}
-
-GLuint EntityPhysics::buildSideFaceVBO(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t currVert, size_t layer, Direction dir) {
-    size_t startVert = layer * 4;
-    size_t nextVert = (currVert == 3) ? 0: currVert + 1;
-    std::array<glm::vec3, 4> verts = {m_collPts[currVert + startVert],
-                                     m_collPts[currVert + startVert + 4],
-                                     m_collPts[nextVert + startVert + 4 ],
-                                   m_collPts[nextVert + startVert]};
-
-    return buildFaceHelper(verts, posCol, idx, minVert, layer, dir);
-
-}
-
-GLuint EntityPhysics::buildHorzFaceVBO(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t layer, Direction dir) {
-    size_t startVert = layer * 4;
-    std::array<glm::vec3, 4> verts = {m_collPts[startVert],
-                                     m_collPts[startVert + 1],
-                                     m_collPts[startVert + 2],
-                                   m_collPts[startVert + 3]};
-    return buildFaceHelper(verts, posCol, idx, minVert, layer, dir);
-}
-
-void EntityPhysics::createVBOdataHelper(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx) {
-    GLuint minVert = 0;
-
-    std::array<Direction, 4> dirs = {XNEG,
-                                     ZPOS,
-                                     XPOS,
-                                     ZNEG};
-
-
-    // per layer
-    for (size_t layer = 0; layer < m_collPts.size() / 4 - 1; layer ++) {
-        // draw bottom
-        if (layer == 0) {
-            minVert = buildHorzFaceVBO(posCol, idx, minVert, layer, YNEG);
-        }
-
-        // draw sides
-        for (size_t currVert = 0; currVert < 4; currVert++) {
-            Direction dir  = dirs[currVert];
-            minVert = buildSideFaceVBO(posCol, idx, minVert, currVert, layer, dir);
-        }
-    }
-
-    // draw top
-    size_t layer = m_collPts.size() / 4 - 1;
-
-    minVert = buildHorzFaceVBO(posCol, idx, minVert, layer, YPOS);
-}
-
-
-void EntityPhysics::createVBOdata() {
-    std::vector<glm::vec4> posColOpaque;
-    std::vector<GLuint> idxOpaque;
-    std::vector<glm::vec4> posColTrans;
-    std::vector<GLuint> idxTrans;
-
-    createVBOdataHelper(&posColOpaque, &idxOpaque);
-    createVBOdataHelper(&posColTrans, &idxTrans);
-    buffer(posColOpaque, idxOpaque, true);
-    buffer(posColOpaque, idxTrans, false);
-
-}
-
-void EntityPhysics::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx, bool isOpaque) {
-
-    // indices
-    BufferType bufIdx = isOpaque ? INDEX_OPAQUE: INDEX_TRANS;
-    // BufferType bufIdx = INDEX;
-    generateBuffer(bufIdx);
-    mp_context->printGLErrorLog();
-    bindBuffer(bufIdx);
-    mp_context->printGLErrorLog();
-    mp_context->glBufferData(GL_ELEMENT_ARRAY_BUFFER, idx.size() * sizeof(GLuint), idx.data(), GL_STATIC_DRAW);
-    mp_context->printGLErrorLog();
-
-    indexCounts[bufIdx] = idx.size();
-
-    BufferType bufInter = isOpaque ? INTERLEAVED_OPAQUE: INTERLEAVED_TRANS;
-
-    // interleaved VBOs
-    generateBuffer(bufInter);
-    mp_context->printGLErrorLog();
-    bindBuffer(bufInter);
-    mp_context->printGLErrorLog();
-    mp_context->glBufferData(GL_ARRAY_BUFFER, posCol.size() * sizeof(glm::vec4), posCol.data(), GL_STATIC_DRAW);
-
-}
 
 void EntityPhysics::handleHatred() {
     if (isHated) {
@@ -411,18 +284,49 @@ void EntityPhysics::handleHatred() {
     }
 }
 
-void EntityPhysics::draw(ShaderProgram* shader) {
-    glm::vec3 pos = m_position;
-    glm::mat4 model = glm::translate(glm::mat4(1.0f), m_position);
-    float rotation = 90.0f;
-    shader->setUnifMat4("u_ModelInvTr", glm::inverse(model));
-    model = glm::rotate(model, rotation, glm::vec3(0, 1, 0));
-    shader->setUnifMat4("u_Model", model);
-    shader->drawInterleaved(*this, true);
-}
 
 void EntityPhysics::toggleIsHated() {
     isHated = !isHated;
 }
 
-glm::vec2 EntityPhysics::getUVStartCoord(const Direction dir, const size_t layer) const {}
+
+std::vector<glm::vec3> EntityPhysics::getCollPts() {
+    return m_collPts;
+}
+
+
+
+void EntityPhysics::createCollPts(const int height) {
+    m_collPts.clear();
+
+    float playerSize = 0.4f; // Half width/depth
+    // float height = 1.0f;
+
+    // Bottom and top quad (Y = 0 and Y = 1)
+    for (int i = 0; i < height + 1; i++) {
+        float y = static_cast<float>(i);
+        if (i > 0) y -= 0.01f;  // Slight offset to avoid overlapping
+
+        m_collPts.push_back(glm::vec3(-playerSize, y, -playerSize));                       // Bottom-left corner
+        m_collPts.push_back(glm::vec3(-playerSize, y, playerSize));           // Bottom-right
+        m_collPts.push_back(glm::vec3(playerSize, y, playerSize));              // Top-right
+        m_collPts.push_back(glm::vec3(playerSize, y, -playerSize));           // Top-left
+    }
+}
+
+
+int EntityPhysics::getIndex() {
+    return m_index;
+}
+
+float EntityPhysics::getRotation(glm::vec3 oldForwardVector) {
+    glm::vec3 oldF = glm::normalize(oldForwardVector);
+    glm::vec3 newF = glm::normalize(m_forward);
+
+    float dotProd = glm::dot(oldF, newF);
+    dotProd = glm::clamp(dotProd, -1.0f, 1.0f); // Clamp for safety
+
+    float angle = acos(dotProd); // in radians
+
+    return angle;
+}

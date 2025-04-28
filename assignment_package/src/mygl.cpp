@@ -30,7 +30,7 @@ MyGL::MyGL(QWidget *parent)
     : OpenGLContext(parent),
     m_worldAxes(this),
     m_progLambert(this), m_progFlat(this), m_progInstanced(this), m_progEntity(this),
-    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this)
+    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, 2)
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
     connect(&m_timer, SIGNAL(timeout()), this, SLOT(tick()));
@@ -84,7 +84,7 @@ void MyGL::initializeShaderProgram(ShaderProgram* shader, const char* vertAddy,c
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, m_textureHandle);
 
-    shader->m_textureHandle = m_textureHandle;
+    // shader->m_textureHandle = m_textureHandle;
 
     // NEW get texture file
     QString texturePath = getCurrentPath() + "/textures/minecraft_textures_all.png";
@@ -158,11 +158,21 @@ void MyGL::initializeGL()
     moveMouseToCenter();
 
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
-    m_entities.push_back(mkU<Snail>(glm::vec3(0.f, 150.f, 0.f), m_terrain, m_player, this));
-    m_entities.push_back(mkU<Snail>(glm::vec3(0.f, 150.f, 20.f), m_terrain, m_player, this));
-    m_entities.push_back(mkU<Snail>(glm::vec3(20.f, 150.f, 0.f), m_terrain, m_player, this));
-    // m_entities.push_back(mkU<Snowman>(glm::vec3(0.f, 150.f, 20.f), m_terrain, m_player, this));
-    // m_entities.push_back(mkU<Tree>(glm::vec3(10.f, 150.f, 0.f), m_terrain, this));
+    std::vector<glm::vec3> posSnails = {};
+    posSnails.push_back(glm::vec3(0.f, 150.f, 0.f));
+    posSnails.push_back(glm::vec3(5.f, 150.f, 0.f));
+    // posSnails.push_back(glm::vec3(0.f, 150.f, 20.f));
+    m_entityManagerMap.insert({"Snail", mkU<InstEntityManager>(posSnails, m_terrain, QString("Snail"), m_player, this)});
+
+    std::vector<glm::vec3> posSnowmen = {};
+    posSnowmen.push_back(glm::vec3(0.f, 170.f, 5.f));
+    posSnowmen.push_back(glm::vec3(5.f, 150.f, 5.f));
+    m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
+
+    std::vector<glm::vec3> Tree = {};
+    Tree.push_back(glm::vec3(0.f, 170.f, 10.f));
+    Tree.push_back(glm::vec3(5.f, 170.f, 10.f));
+    m_entityManagerMap.insert({"Tree", mkU<InstEntityManager>(Tree, m_terrain, QString("Tree"), m_player, this)});
 }
 
 
@@ -213,8 +223,8 @@ void MyGL::tick() {
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     float dT = getDT();
     m_player.tick(dT, m_inputs);
-    for (auto& entity : m_entities) {
-        entity->tick(dT, m_inputs);
+    for (auto& pair : m_entityManagerMap) {
+        pair.second->tick(dT, m_inputs);
     }
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
     m_progLambert.setUnifFloat("u_Time", QDateTime::currentMSecsSinceEpoch() - m_startTime);
@@ -240,6 +250,12 @@ void MyGL::paintGL() {
     // Clear the screen so that we only see newly drawn images
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    m_progLambert.useMe();
+    this->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
+    this->printGLErrorLog();
+    this->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
+    this->printGLErrorLog();
+    this->glUniform1i(this->glGetUniformLocation(m_progLambert.prog, "textureSampler"), 0);
 
     GLuint status = filterWaterCheck();
     glm::vec4 statusVec = glm::vec4(status,0,0,0);
@@ -259,6 +275,8 @@ void MyGL::paintGL() {
 
     printGLErrorLog();
 
+    m_progEntity.useMe();
+    this->glUniform1i(this->glGetUniformLocation(m_progEntity.prog, "textureSampler"), 0);
     m_progEntity.setUnifVec4("water",statusVec);
 
     m_progEntity.setUnifMat4("u_ViewProj", viewproj);
@@ -279,11 +297,10 @@ void MyGL::paintGL() {
 }
 
 void MyGL::drawEntities(ShaderProgram *shaderProgram) {
-    shaderProgram->useMe();
-    m_entities[0]->draw(shaderProgram);
-    // for (auto& entity : m_entities) {
-    //     entity->draw(shaderProgram);
-    // }
+    // shaderProgram->useMe();
+    for (auto& pair : m_entityManagerMap) {
+        pair.second->draw(shaderProgram);
+    }
 }
 
 // TODO: Change this so it renders the nine zones of generated
