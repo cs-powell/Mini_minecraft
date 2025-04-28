@@ -341,7 +341,7 @@ void main()
 
     } else {
         //Creating Night and Day
-        if(ray.dir.y > 0) {
+        if(ray.dir.y > -0.2) {
 
             if(dayNightCycle <= 0){
                 if(starNoise < 0.3) {
