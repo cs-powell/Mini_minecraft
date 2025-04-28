@@ -12,6 +12,8 @@ protected:
     void ai(float dT);
     void pathFinder(float dT);
 
+    float m_pauseTime;
+
 
 
 
@@ -24,6 +26,7 @@ public:
     // tick
     void tick(float dT, InputBundle &input) override;
 
-    void handleCollisions(glm::vec3& proposedMove, Terrain &terrain) override;
+    void handleJump(float dT) override;
+    // void handleCollisions(glm::vec3& proposedMove, Terrain &terrain) override;
 
 };

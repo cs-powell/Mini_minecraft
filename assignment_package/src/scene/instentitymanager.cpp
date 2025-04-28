@@ -18,8 +18,8 @@
 // use static class. one list of vector 3s for position and float for rotation
 
 // constructors
-InstEntityManager::InstEntityManager(std::vector<glm::vec3> positions, Terrain &terrain, const QString name,Player& player, OpenGLContext* context)
-    : InstancedDrawable(context), m_name(name), m_offsets(positions), m_rotations(std::vector<float>(m_offsets.size(), 0.f))
+InstEntityManager::InstEntityManager(std::vector<glm::vec3> positions, Terrain &terrain, const QString name, Player& player, OpenGLContext* context)
+    : InstancedDrawable(context), m_name(name), mcr_player(player), m_rotations(std::vector<float>(positions.size(), 0.f))
 {
     int index = 0;
     for (auto& pos: positions) {
@@ -36,40 +36,11 @@ InstEntityManager::InstEntityManager(std::vector<glm::vec3> positions, Terrain &
     }
 
     m_collPts = m_entities[0]->getCollPts();
-    m_numInstances = m_entities.size();
-
-    // createCollPts(height);
+    m_numInstances = m_entities.size();;
     createVBOdata();
 
-    // if (!mesh_created) {
-
-    //     createCollPts();
-    //     createVBOdata();
-    // }
-    // static_offsets.push_back(m_position);
-    // static_rotation.push_back(0.f);
-    // index = static_offsets.size() - 1;
-
-    // bindStaticBuffers(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx);
 }
 
-// void InstEntityManager::createCollPts(const int height) {
-//     m_collPts.clear();
-
-//     float playerSize = 0.4f; // Half width/depth
-//     // float height = 1.0f;
-
-//     // Bottom and top quad (Y = 0 and Y = 1)
-//     for (int i = 0; i < height; i++) {
-//         float y = static_cast<float>(i);
-//         if (i > 0) y -= 0.01f;  // Slight offset to avoid overlapping
-
-//         m_collPts.push_back(glm::vec3(-playerSize, y, -playerSize));                       // Bottom-left corner
-//         m_collPts.push_back(glm::vec3(-playerSize, y, playerSize));           // Bottom-right
-//         m_collPts.push_back(glm::vec3(playerSize, y, playerSize));              // Top-right
-//         m_collPts.push_back(glm::vec3(playerSize, y, -playerSize));           // Top-left
-//     }
-// }
 
 InstEntityManager::~InstEntityManager()
 {}
@@ -77,14 +48,13 @@ InstEntityManager::~InstEntityManager()
 // tick
 void InstEntityManager::tick(float dT, InputBundle &input) {
     for (auto& entity : m_entities) {
+
+        if (glm::length((mcr_player.getPosition() - entity->getPosition())) >= 64.f - 5.f) continue;
         int index = entity->getIndex();
         // glm::vec3 oldF = entity->getForwardVector();  // Get the forward vector from last frame (or tick)
 
         // Update the entity's state
         entity->tick(dT, input);
-
-        // After ticking, update the position and rotation
-        m_offsets[index] = entity->getPosition();
 
         // Get the current forward vector and calculate the new rotation
         glm::vec3 newF = entity->getForwardVector();  // Get the new forward vector after the tick
@@ -122,7 +92,15 @@ void InstEntityManager::draw(ShaderProgram* shader) {
     // shader->setUnifVec3("", );
     // Tell OpenGL how to read position, normal, UVs, etc
     std::vector<glm::vec3> uvs = {};
-    createInstancedVBOdata(m_offsets, uvs);
+    // only render in radius
+    std::vector<glm::vec3> offsetsInRadius;
+    for (auto& entity : m_entities) {
+        if (glm::length((mcr_player.getPosition() - entity->getPosition())) < 64.f - 5.f) {
+            offsetsInRadius.push_back(entity->getPosition());
+        }
+    }
+
+    createInstancedVBOdata(offsetsInRadius, uvs);
     shader->drawInstanced(*this);
 }
 
@@ -270,7 +248,7 @@ glm::vec2 InstEntityManager::getUVStartCoord(const Direction dir, const size_t l
             return glm::vec2(7, 2) * UV_TILE_SIZE;
         }
     } else if (m_name == "Snowman") {
-        if (layer < m_collPts.size() / 4 - 1) {
+        if (layer < m_collPts.size() / 4 - 2) {
             return glm::vec2(2, 11) * UV_TILE_SIZE;
         } else if (dir == ZNEG || dir == XPOS || dir == XNEG || dir == YNEG) {
             return glm::vec2(6, 8) * UV_TILE_SIZE;

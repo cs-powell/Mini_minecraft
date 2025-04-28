@@ -17,7 +17,7 @@ protected:
     // static std::vector<float> static_rotation;
 
     std::vector<uPtr<EntityPhysics>> m_entities;
-    std::vector<glm::vec3> m_offsets;
+    // std::vector<glm::vec3> m_offsets;
     std::vector<float> m_rotations;
 
     // static
@@ -27,6 +27,7 @@ protected:
     int m_mesh_idx_count = 0;
     QString m_name;
 
+    Player& mcr_player;
 
     void buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx, bool isOpaque);
 

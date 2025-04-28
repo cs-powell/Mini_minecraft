@@ -161,12 +161,13 @@ void MyGL::initializeGL()
     std::vector<glm::vec3> posSnails = {};
     posSnails.push_back(glm::vec3(0.f, 150.f, 0.f));
     posSnails.push_back(glm::vec3(5.f, 150.f, 0.f));
-    // posSnails.push_back(glm::vec3(0.f, 150.f, 20.f));
+    posSnails.push_back(glm::vec3(0.f, 150.f, 20.f));
     m_entityManagerMap.insert({"Snail", mkU<InstEntityManager>(posSnails, m_terrain, QString("Snail"), m_player, this)});
 
     std::vector<glm::vec3> posSnowmen = {};
     posSnowmen.push_back(glm::vec3(0.f, 170.f, 5.f));
-    posSnowmen.push_back(glm::vec3(5.f, 150.f, 5.f));
+    posSnowmen.push_back(glm::vec3(5.f, 150.f, 10.f));
+     posSnowmen.push_back(glm::vec3(10.f, 150.f, 15.f));
     m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
 
     std::vector<glm::vec3> Tree = {};

@@ -99,6 +99,7 @@ void Snail::handleCollisions(glm::vec3& proposedMove, Terrain &terrain) {
                 inWater = true;
                 continue;  // Allow movement through water
             } else if (collX && currDist < minDistX) {
+                // mcr_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
                 minDistX = currDist;
             }
         }
@@ -147,13 +148,12 @@ void Snail::handleCollisions(glm::vec3& proposedMove, Terrain &terrain) {
             } else if (currBlock == WATER) {
                 inWater = true;
                 continue;
-            } else if (currBlock != EMPTY) {
-                mcr_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
-                // destory block
             } else if (collZ && currDist < minDistZ) {
                 std::cout << "hit wall\n";
-                // m_jumping = true;
-                // m_jumpTimer = 0.f;
+                // mcr_terrain.setGlobalBlockAt(out_blockHit.x, out_blockHit.y, out_blockHit.z, EMPTY);
+                // terrain.setGlobalBlockAt()
+                m_jumping = true;
+                m_jumpTimer = 0.f;
                 minDistZ = currDist;
             }
         }

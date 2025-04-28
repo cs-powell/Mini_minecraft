@@ -113,6 +113,8 @@ void EntityPhysics::handleCollisions(glm::vec3& proposedMove, Terrain &terrain) 
                 continue;  // Allow movement through water
             } else if (collX && currDist < minDistX) {
                 minDistX = currDist;
+                m_jumping = true;
+                m_jumpTimer = 0.f;
             }
         }
     }
@@ -158,6 +160,8 @@ void EntityPhysics::handleCollisions(glm::vec3& proposedMove, Terrain &terrain) 
                 continue;
             } else if (collZ && currDist < minDistZ) {
                 minDistZ = currDist;
+                m_jumping = true;
+                m_jumpTimer = 0.f;
             }
         }
     }
@@ -330,3 +334,4 @@ float EntityPhysics::getRotation(glm::vec3 oldForwardVector) {
 
     return angle;
 }
+

@@ -330,6 +330,7 @@ void ShaderProgram::drawInstanced(InstancedDrawable &d) {
         context->glVertexAttribPointer(handle, 3, GL_FLOAT, false, 0, nullptr);
         context->glVertexAttribDivisor(handle, 1);
     }
+
     // if ((handle = m_attribs["vs_Pos"]) != -1 && d.bindBuffer(POSITION)) {
     //     context->glEnableVertexAttribArray(handle);
     //     context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 0, nullptr);

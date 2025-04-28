@@ -574,9 +574,11 @@ glm::vec2 Chunk::getUVStartCoord(const BlockType b, const Direction dir) const {
     case BEDROCK:
         // LAVA
         return glm::vec2(1, 14) * UV_TILE_SIZE;
+    case LEAF:
+        return glm::vec2() * UV_TILE_SIZE;
     default:
         // Other block types are not yet handled, so we default to debug purple
-        return glm::vec2(7, 1) * UV_TILE_SIZE;
+        return glm::vec2(4, 12) * UV_TILE_SIZE;
     }
 }
 
@@ -962,7 +964,7 @@ void Chunk::populateChunk() {
                             setLocalBlockAt(blockX, currY, blockZ, DIRT);
                         } else if(currY > 128 && currY<=138){ //WATER:
                             //If block has not been set yet, and is within y = 128-138, set to water
-                            setLocalBlockAt(blockX, currY, blockZ, DIRT);
+                            setLocalBlockAt(blockX, currY, blockZ, LEAF);
                         }
                     }
                     ///CAVE ENTRANCE GENERATION:
