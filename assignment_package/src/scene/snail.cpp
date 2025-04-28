@@ -5,6 +5,7 @@
 #include "entityphysics.h"
 #include "snail.h"
 #include "chunk.h"
+#include <queue>
 
 // constructors
 Snail::Snail(glm::vec3 pos, Terrain &terrain, const Player &player, OpenGLContext* context)
@@ -50,6 +51,43 @@ void Snail::pathFinder() {
         m_acceleration = glm::vec3(0.0f);
         m_velocity = glm::vec3(0.f);
     }
+
+    // A* search
+
+}
+
+void Snail::aStarSearch() {
+    // each node is a block
+    std::priority_queue<Node> discovered;
+
+    // add starting position to discovered
+    // discovered.push(Node(mcr_position));
+
+    std::vector<Node> cameFrom;
+    std::vector<float> cost;
+    std::vector<float> heuristicCost;
+
+    while (!discovered.empty()) {
+        Node n = discovered.top();
+        // discovered.pop();
+
+        // check if n's coordinates = player's coordinates
+        if (mcr_player.mcr_position == n.coord) {
+            // backtrack
+        }
+
+        // for each neighbor of current
+        //     // d(current,neighbor) is the weight of the edge from current to neighbor
+        //     // tentative_gScore is the distance from start to the neighbor through current
+        //     tentative_gScore := gScore[current] + d(current, neighbor)
+        //     if tentative_gScore < gScore[neighbor]
+        //         // This path to neighbor is better than any previous one. Record it!
+        //         cameFrom[neighbor] := current
+        //         gScore[neighbor] := tentative_gScore
+        //         fScore[neighbor] := tentative_gScore + h(neighbor)
+        //         if neighbor not in openSet
+        //             openSet.add(neighbor)
+    }
 }
 
 // tick
@@ -59,7 +97,7 @@ void Snail::tick(float dT, InputBundle &input) {
     // m_acceleration.x *= m_speed;
 
     computePhysics(dT, mcr_terrain);
-    // handleJump(dT);
+    handleJump(dT);
     handleGravityHang();
     ai();
     handleHatred();

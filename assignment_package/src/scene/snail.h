@@ -4,12 +4,36 @@
 #include "terrain.h"
 #include "entityphysics.h"
 #include "player.h"
+#include <vector>
+#include <queue>
+
+struct Node {
+private:
+    int x;
+    int y;
+    int z;
+
+    int id;
+
+    float heuristicCost;
+public:
+    glm::vec3 coord;
+
+    Node(int x, int y, int z)
+        : x(x), y(y), z(z)
+    {}
+
+    Node(glm::vec3 c)
+        : coord(c)
+    {}
+};
 
 class Snail : public EntityPhysics {
 private:
     const Player& mcr_player;
     void ai();
     void pathFinder();
+    void aStarSearch();
 
 
 public:

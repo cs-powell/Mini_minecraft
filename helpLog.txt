@@ -2,6 +2,16 @@ Milestone 3:
 
 Sound Effects:
 https://pixabay.com/sound-effects/search/footsteps/
+https://pixabay.com/sound-effects/search/water/
+
+Audio trimming:
+https://audiotrimmer.com/#google_vignette
+
+GLM vector length checking:
+https://stackoverflow.com/questions/34103410/glmvec3-and-epsilon-comparison
+
+A* search:
+https://en.wikipedia.org/wiki/A*_search_algorithm
 
 
 Milestone 2:
