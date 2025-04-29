@@ -69,9 +69,9 @@ void InstancedDrawable::clearOffsetBuf() {
         bufGenerated[INSTANCED_OFFSET] = false;
     }
 }
-void InstancedDrawable::clearColorBuf() {
-    if(bufGenerated[COLOR]) {
-        mp_context->glDeleteBuffers(1, &bufHandles[COLOR]);
-        bufGenerated[COLOR] = false;
+void InstancedDrawable::clearUVBuf() {
+    if(bufGenerated[UV]) {
+        mp_context->glDeleteBuffers(1, &bufHandles[UV]);
+        bufGenerated[UV] = false;
     }
 }

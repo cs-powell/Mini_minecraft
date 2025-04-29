@@ -10,7 +10,10 @@ SOURCES += \
     $$PWD/scene/hotbar.cpp \
     $$PWD/scene/inventoryblock.cpp \
     $$PWD/scene/selecteditem.cpp \
+    $$PWD/scene/entityphysicsinst.cpp \
+    $$PWD/scene/instentitymanager.cpp \
     $$PWD/scene/snail.cpp \
+    $$PWD/scene/snowman.cpp \
     $$PWD/scene/tree.cpp \
     $$PWD/scene/vboworker.cpp \
     $$PWD/shaderprogram.cpp \
@@ -35,7 +38,10 @@ HEADERS += \
     $$PWD/scene/hotbar.h \
     $$PWD/scene/inventoryblock.h \
     $$PWD/scene/selecteditem.h \
+    $$PWD/scene/entityphysicsinst.h \
+    $$PWD/scene/instentitymanager.h \
     $$PWD/scene/snail.h \
+    $$PWD/scene/snowman.h \
     $$PWD/scene/tree.h \
     $$PWD/scene/vboworker.h \
     $$PWD/shaderprogram.h \

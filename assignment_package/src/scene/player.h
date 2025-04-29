@@ -26,7 +26,7 @@ private:
 
 public:
     // constructor
-    Player(glm::vec3 pos, Terrain &terrain, OpenGLContext* context);
+    Player(glm::vec3 pos, Terrain &terrain, int height);
     virtual ~Player() override;
 
 
@@ -42,10 +42,10 @@ public:
     // tick
     void tick(float dT, InputBundle &input) override;
 
-    void createVBOdata() override;
+    // void createVBOdata() override;
 
 
-    void createCollPts()override;
+    void createCollPts();
 
     // Player overrides all of Entity's movement
     // functions so that it transforms its camera

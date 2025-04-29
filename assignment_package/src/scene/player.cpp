@@ -5,8 +5,8 @@
 #include "entityphysics.h"
 
 // constructors
-Player::Player(glm::vec3 pos, Terrain &terrain, OpenGLContext* context)
-    : EntityPhysics(pos, terrain, context), m_camera(pos + glm::vec3(0, 1.5f, 0)), mcr_camera(m_camera)
+Player::Player(glm::vec3 pos, Terrain &terrain, int height)
+    : EntityPhysics(pos, terrain, height, 0, QString("Player")), m_camera(pos + glm::vec3(0, 1.5f, 0)), mcr_camera(m_camera)
 {
     createCollPts();
 }
@@ -105,7 +105,7 @@ void Player::inputsGround(InputBundle &inputs, float dT) {
         m_acceleration.y += 0.0010f;
     }
 
-    handleGravityHang();
+
 }
 
 // publi
@@ -115,9 +115,12 @@ void Player::setCameraWidthHeight(unsigned int w, unsigned int h) {
 }
 
 // tick
+
+
 void Player::tick(float dT, InputBundle &input) {
     computePhysics(dT, mcr_terrain);
     processInputs(input, dT);
+    handleGravityHang();
     handleHatred();
 }
 
@@ -195,6 +198,6 @@ QString Player::lookAsQString() const {
 }
 
 
-void Player::createVBOdata() {
-    return;
-}
+// void Player::createVBOdata() {
+//     return;
+// }

@@ -31,7 +31,7 @@ MyGL::MyGL(QWidget *parent)
     m_worldAxes(this),
     m_progLambert(this), m_progFlat(this), m_progInstanced(this), m_progEntity(this),
     m_sky(this), m_skybox(this),
-    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, this), hate(),footsteps(), water(),
+    m_terrain(this), m_player(glm::vec3(0.f, 150.f, 0.f), m_terrain, 2), hate(),footsteps(), water(),
     m_hotbar(this), m_inventory(this), currIndex(0), inventoryOpen(false), sItem(this, -1), m_sItem(this)
 {
     // Connect the timer to a function so that when the timer ticks the function is executed
@@ -98,7 +98,7 @@ void MyGL::initializeShaderProgram(ShaderProgram* shader, const char* vertAddy,c
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, m_textureHandle);
 
-    shader->m_textureHandle = m_textureHandle;
+    // shader->m_textureHandle = m_textureHandle;
 
     // NEW get texture file
     QString texturePath = getCurrentPath() + "/textures/minecraft_textures_all.png";
@@ -155,7 +155,7 @@ void MyGL::initializeShaderDiffTexture(ShaderProgram* shader, const char* vertAd
     glActiveTexture(GL_TEXTURE0);
     glBindTexture(GL_TEXTURE_2D, m_textureHandle);
 
-    shader->m_textureHandle = m_textureHandle;
+    // shader->m_textureHandle = m_textureHandle;
 
     // NEW get texture file
     QImage img(texturePath.toStdString().c_str());
@@ -214,7 +214,7 @@ void MyGL::initializeGL()
 
     std::string lambVert = ":/glsl/lambert.vert.glsl";
     std::string lambFrag =  ":/glsl/lambert.frag.glsl";
-    std::string entityVert = ":/glsl/entity.vert.glsl";
+    std::string entityVert = ":/glsl/instanced.vert.glsl";
     std::string entityFrag =  ":/glsl/entity.frag.glsl";
     std::string skyVert = ":/glsl/sky.vert.glsl";
     std::string skyFrag = ":/glsl/sky.frag.glsl";
@@ -235,18 +235,45 @@ void MyGL::initializeGL()
 
     initializeShaderDiffTexture(&m_sItem, flatVert.c_str(), flatFrag.c_str(), getCurrentPath() + "/textures/hotbar_selection.png"); // inventory
 
+    printGLErrorLog();
+
     m_prevTime = QDateTime::currentMSecsSinceEpoch();
     m_startTime = QDateTime::currentMSecsSinceEpoch();
     moveMouseToCenter();
 
+    printGLErrorLog();
+
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
 
-    m_entities.push_back(mkU<Snail>(glm::vec3(0.f, 150.f, 0.f), m_terrain, m_player, this));
-    m_entities.push_back(mkU<Tree>(glm::vec3(10.f, 150.f, 0.f), m_terrain, this));
+    printGLErrorLog();
 
     m_skybox.createVBOdata(); //ADDING SKY STUFF
+    printGLErrorLog();
+
     m_hotbar.createVBOdata();
+    printGLErrorLog();
     sItem.createVBOdata();
+    printGLErrorLog();
+
+
+
+    std::vector<glm::vec3> posSnails = {};
+    posSnails.push_back(glm::vec3(0.f, 150.f, 0.f));
+    posSnails.push_back(glm::vec3(5.f, 150.f, 0.f));
+    posSnails.push_back(glm::vec3(0.f, 150.f, 20.f));
+    printGLErrorLog();
+    m_entityManagerMap.insert({"Snail", mkU<InstEntityManager>(posSnails, m_terrain, QString("Snail"), m_player, this)});
+
+    std::vector<glm::vec3> posSnowmen = {};
+    posSnowmen.push_back(glm::vec3(0.f, 170.f, 5.f));
+    posSnowmen.push_back(glm::vec3(5.f, 150.f, 10.f));
+     posSnowmen.push_back(glm::vec3(10.f, 150.f, 15.f));
+    m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
+
+    std::vector<glm::vec3> Tree = {};
+    Tree.push_back(glm::vec3(0.f, 170.f, 10.f));
+    Tree.push_back(glm::vec3(5.f, 170.f, 10.f));
+    m_entityManagerMap.insert({"Tree", mkU<InstEntityManager>(Tree, m_terrain, QString("Tree"), m_player, this)});
 }
 
 
@@ -295,9 +322,10 @@ void MyGL::tick() {
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
     m_terrain.bufferVBOOutput();
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
-    m_player.tick(getDT(), m_inputs);
-    for (auto& entity : m_entities) {
-        entity->tick(getDT(), m_inputs);
+    float dT = getDT();
+    m_player.tick(dT, m_inputs);
+    for (auto& pair : m_entityManagerMap) {
+        pair.second->tick(dT, m_inputs);
     }
     sendPlayerDataToGUI(); // Updates the info in the secondary window displaying player data
     // water check
@@ -324,6 +352,12 @@ void MyGL::paintGL() {
     // Clear the screen so that we only see newly drawn images
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+    m_progLambert.useMe();
+    this->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
+    this->printGLErrorLog();
+    this->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
+    this->printGLErrorLog();
+    this->glUniform1i(this->glGetUniformLocation(m_progLambert.prog, "textureSampler"), 0);
 
     GLuint status = filterWaterCheck();
     glm::vec4 statusVec = glm::vec4(status,0,0,0);
@@ -340,19 +374,22 @@ void MyGL::paintGL() {
     // set time
     float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
     m_progLambert.setUnifFloat("u_Time", elapsedSec);
-    printGLErrorLog();
+
+
     renderTerrain();
 
+    printGLErrorLog();
+
+    m_progEntity.useMe();
+    this->glUniform1i(this->glGetUniformLocation(m_progEntity.prog, "textureSampler"), 0);
     m_progEntity.setUnifVec4("water",statusVec);
 
     m_progEntity.setUnifMat4("u_ViewProj", viewproj);
 
     // set time
     // float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
-    m_progEntity.setUnifFloat("", elapsedSec);
+    m_progEntity.setUnifFloat("u_Time", elapsedSec);
     printGLErrorLog();
-
-
     drawEntities(&m_progEntity);
 
 
@@ -427,9 +464,9 @@ void MyGL::paintGL() {
 }
 
 void MyGL::drawEntities(ShaderProgram *shaderProgram) {
-    shaderProgram->useMe();
-    for (auto& entity : m_entities) {
-        entity->draw(shaderProgram);
+    // shaderProgram->useMe();
+    for (auto& pair : m_entityManagerMap) {
+        pair.second->draw(shaderProgram);
     }
 }
 
@@ -443,7 +480,7 @@ void MyGL::renderTerrain() {
     int xFloor = static_cast<int>(glm::floor(m_player.mcr_position.x / 16.f));
     int zFloor = static_cast<int>(glm::floor(m_player.mcr_position.z / 16.f));
     // Can change player radius
-    int playerRadius = 32;
+    int playerRadius = 64;
 
     // Clamping boundaries so we don't crash?
     m_terrain.draw(16 * xFloor - playerRadius, 16 * xFloor + playerRadius, 16 * zFloor - playerRadius, 16 * zFloor + playerRadius, &m_progLambert);
@@ -620,9 +657,9 @@ void MyGL::slot_checkText(QString s) {
         // add hate physics
         QStringList words = s.split(" ");
         QString hateObject = words.back().toLower();
-        for (auto& entity: m_entities) {
-            if (hateObject == entity->m_name) {
-                entity->toggleIsHated();
+        for (auto& pair: m_entityManagerMap) {
+            if (hateObject == pair.second->m_name) {
+                pair.second->toggleIsHated();
             }
         }
         hate.play();

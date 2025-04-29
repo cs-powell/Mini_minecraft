@@ -3,7 +3,7 @@
 #include "camera.h"
 #include "terrain.h"
 
-class EntityPhysics : public Entity, public Drawable{
+class EntityPhysics : public Entity{
 protected:
     bool isHated;
 
@@ -23,8 +23,10 @@ protected:
     bool m_onGround;
     BlockType m_inBlock;
 
-    Terrain &mcr_terrain;
     std::vector<glm::vec3> m_collPts;
+    Terrain &mcr_terrain;
+
+    int m_index;
 
     //helpers
     // handle physics
@@ -33,18 +35,13 @@ protected:
     virtual void handleHangTimer(float dT);
 
     virtual void handleGravityHang();
-    virtual GLuint buildFaceHelper(std::array<glm::vec3, 4>& verts, std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t layer, Direction dir);
-    virtual GLuint buildSideFaceVBO(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t currVert, size_t layer, Direction dir);
-    virtual GLuint buildHorzFaceVBO(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx, GLuint minVert, size_t layer, Direction dir);
-
-    void createVBOdataHelper(std::vector<glm::vec4>* posCol, std::vector<GLuint>* idx);
 
 public:
-    // constructor
-    EntityPhysics(glm::vec3 pos, Terrain &terrain, OpenGLContext* context);
-    virtual ~EntityPhysics() override;
-
     QString m_name;
+
+    // constructor
+    EntityPhysics(glm::vec3 pos, Terrain &terrain, int height, int index, QString name);
+    virtual ~EntityPhysics() override;
 
     virtual void handleHatred();
     virtual void handleCollisions(glm::vec3& proposedMove,Terrain &terrain);
@@ -65,14 +62,13 @@ public:
     glm::vec3 getVelocity() const;
     glm::vec3 getAcceleration() const;
 
-    // virtual void moveModel();
+    void createCollPts(int height);
 
-
-    virtual void createCollPts() = 0;
-
-    void createVBOdata() override;
-    void buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx, bool isOpaque);
-    virtual glm::vec2 getUVStartCoord(const Direction dir, const size_t layer) const;
-    void draw(ShaderProgram* shader);
     void toggleIsHated();
+
+    std::vector<glm::vec3> getCollPts();
+
+    int getIndex();
+
+    float getRotation(glm::vec3 oldForwardVector);
 };
