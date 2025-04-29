@@ -964,7 +964,7 @@ void Chunk::populateChunk() {
                             setLocalBlockAt(blockX, currY, blockZ, DIRT);
                         } else if(currY > 128 && currY<=138){ //WATER:
                             //If block has not been set yet, and is within y = 128-138, set to water
-                            setLocalBlockAt(blockX, currY, blockZ, LEAF);
+                            setLocalBlockAt(blockX, currY, blockZ, WATER);
                         }
                     }
                     ///CAVE ENTRANCE GENERATION:

@@ -66,16 +66,76 @@ void MyGL::moveMouseToCenter() {
     QCursor::setPos(this->mapToGlobal(QPoint(width() / 2, height() / 2)));
 }
 
-void MyGL::initializeShaderProgram(ShaderProgram* shader, const char* vertAddy,const char* fragAddy) {
-    // Create and set up the diffuse shader
+// void MyGL::initializeShaderProgram(ShaderProgram* shader, const char* vertAddy,const char* fragAddy) {
+//     // Create and set up the diffuse shader
 
 
+//     shader->create(vertAddy, fragAddy);
+//     printGLErrorLog();
+
+//     // Create and set up the flat lighting shader
+//     // m_progFlat.create(":/glsl/flat.vert.glsl", ":/glsl/flat.frag.glsl");
+//     // m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
+
+//     // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
+//     // using multiple VAOs, we can just bind one once.
+//     glBindVertexArray(vao);
+
+//     printGLErrorLog();
+
+//     // m_terrain.CreateTestScene();
+
+//     shader->setUnifMat4("u_Model", glm::mat4());
+//     shader->setUnifMat4("u_ModelInvTr", glm::mat4());
+//     shader->setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
+//     // m_progLambert.setUnifFloat("u_Time", float);
+//     printGLErrorLog();
+
+
+//     // NEW bind texture handle
+//     glGenTextures(1, &m_textureHandle);
+
+//     glActiveTexture(GL_TEXTURE0);
+//     glBindTexture(GL_TEXTURE_2D, m_textureHandle);
+
+//     // shader->m_textureHandle = m_textureHandle;
+
+//     // NEW get texture file
+//     QString texturePath = getCurrentPath() + "/textures/minecraft_textures_all.png";
+//     QImage img(texturePath.toStdString().c_str());
+//     img = img.convertToFormat(QImage::Format_RGBA8888);
+//     img = img.mirrored();
+//     m_texWidth = img.width();
+//     m_texHeight = img.height();
+//     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_texWidth, m_texHeight, 0,
+//                  GL_RGBA, GL_UNSIGNED_BYTE, img.bits());
+//     printGLErrorLog();
+
+//     // NEW set up textures
+//     glUseProgram(shader->prog);
+//     int unifSampler = glGetUniformLocation(shader->prog, "textureSampler");
+//     glUniform1i(unifSampler, 0);
+//     // m_progLambert.setUnifInt("textureSampler", 0);
+
+//     // NEW flags to handle sampling
+//     // out of bound UV coords
+//     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
+//     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
+//     printGLErrorLog();
+
+//     // NEWcoords that do not fit neatly into one pixel
+//     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+//     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+
+//     // alpha  handling NEW
+//     glEnable(GL_BLEND);
+//     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+//     printGLErrorLog();
+// }
+
+void MyGL::initializeShaderDiffTexture(ShaderProgram* shader, const char* vertAddy,const char* fragAddy, QString texturePath, QString progName) {
     shader->create(vertAddy, fragAddy);
     printGLErrorLog();
-
-    // Create and set up the flat lighting shader
-    // m_progFlat.create(":/glsl/flat.vert.glsl", ":/glsl/flat.frag.glsl");
-    // m_progInstanced.create(":/glsl/instanced.vert.glsl", ":/glsl/lambert.frag.glsl");
 
     // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
     // using multiple VAOs, we can just bind one once.
@@ -83,77 +143,22 @@ void MyGL::initializeShaderProgram(ShaderProgram* shader, const char* vertAddy,c
 
     printGLErrorLog();
 
-    // m_terrain.CreateTestScene();
-
-    shader->setUnifMat4("u_Model", glm::mat4());
-    shader->setUnifMat4("u_ModelInvTr", glm::mat4());
-    shader->setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
-    // m_progLambert.setUnifFloat("u_Time", float);
-    printGLErrorLog();
-
-
-    // NEW bind texture handle
-    glGenTextures(1, &m_textureHandle);
-
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, m_textureHandle);
-
-    // shader->m_textureHandle = m_textureHandle;
-
-    // NEW get texture file
-    QString texturePath = getCurrentPath() + "/textures/minecraft_textures_all.png";
-    QImage img(texturePath.toStdString().c_str());
-    img = img.convertToFormat(QImage::Format_RGBA8888);
-    img = img.mirrored();
-    m_texWidth = img.width();
-    m_texHeight = img.height();
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, m_texWidth, m_texHeight, 0,
-                 GL_RGBA, GL_UNSIGNED_BYTE, img.bits());
-    printGLErrorLog();
-
-    // NEW set up textures
-    glUseProgram(shader->prog);
-    int unifSampler = glGetUniformLocation(shader->prog, "textureSampler");
-    glUniform1i(unifSampler, 0);
-    // m_progLambert.setUnifInt("textureSampler", 0);
-
-    // NEW flags to handle sampling
-    // out of bound UV coords
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_MIRRORED_REPEAT);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_MIRRORED_REPEAT);
-    printGLErrorLog();
-
-    // NEWcoords that do not fit neatly into one pixel
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
-    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
-
-    // alpha  handling NEW
-    glEnable(GL_BLEND);
-    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-    printGLErrorLog();
-}
-
-void MyGL::initializeShaderDiffTexture(ShaderProgram* shader, const char* vertAddy,const char* fragAddy, QString texturePath) {
-    shader->create(vertAddy, fragAddy);
-    printGLErrorLog();
-
-    // We have to have a VAO bound in OpenGL 3.2 Core. But if we're not
-    // using multiple VAOs, we can just bind one once.
-    glBindVertexArray(vao);
-
-    printGLErrorLog();
-
     shader->setUnifMat4("u_Model", glm::mat4());
     shader->setUnifMat4("u_ModelInvTr", glm::mat4());
     shader->setUnifVec4("u_Color", glm::vec4(1, 1, 1, 1));
     printGLErrorLog();
 
-
+    m_textureHandleMap[progName] = 0;
     // NEW bind texture handle
-    glGenTextures(1, &m_textureHandle);
-
-    glActiveTexture(GL_TEXTURE0);
-    glBindTexture(GL_TEXTURE_2D, m_textureHandle);
+    glGenTextures(1, &m_textureHandleMap[progName]);
+    if (progName == "hotbar") {
+        glActiveTexture(GL_TEXTURE2);
+    } else if (progName == "sitem") {
+        glActiveTexture(GL_TEXTURE1);
+    } else{
+        glActiveTexture(GL_TEXTURE0);
+    }
+    glBindTexture(GL_TEXTURE_2D, m_textureHandleMap[progName]);
 
     // shader->m_textureHandle = m_textureHandle;
 
@@ -215,7 +220,7 @@ void MyGL::initializeGL()
     std::string lambVert = ":/glsl/lambert.vert.glsl";
     std::string lambFrag =  ":/glsl/lambert.frag.glsl";
     std::string entityVert = ":/glsl/instanced.vert.glsl";
-    std::string entityFrag =  ":/glsl/entity.frag.glsl";
+    std::string entityFrag =  ":/glsl/lambert.frag.glsl";
     std::string skyVert = ":/glsl/sky.vert.glsl";
     std::string skyFrag = ":/glsl/sky.frag.glsl";
     std::string flatVert = ":/glsl/flat.vert.glsl";
@@ -223,17 +228,17 @@ void MyGL::initializeGL()
     std::string inventoryVert = ":/glsl/inventory.vert.glsl";
     std::string inventoryFrag = ":/glsl/inventory.frag.glsl";
 
-    initializeShaderProgram(&m_progLambert, lambVert.c_str(),lambFrag.c_str());
-    initializeShaderProgram(&m_progEntity, entityVert.c_str(), entityFrag.c_str());
+    initializeShaderDiffTexture(&m_progLambert, lambVert.c_str(),lambFrag.c_str(), getCurrentPath() + "/textures/minecraft_textures_all.png", "lambert");
+    initializeShaderDiffTexture(&m_progEntity, entityVert.c_str(), entityFrag.c_str(), getCurrentPath() + "/textures/minecraft_textures_all.png", "entity");
 
-    initializeShaderProgram(&m_sky, skyVert.c_str(), skyFrag.c_str()); //ADDING SKY STUFF
+    initializeShaderDiffTexture(&m_sky, skyVert.c_str(), skyFrag.c_str(), getCurrentPath() + "/textures/minecraft_textures_all.png", "sky"); //ADDING SKY STUFF
 
     QString hotbarTexture = getCurrentPath() + "/textures/hotbar.png";
-    initializeShaderDiffTexture(&m_progFlat, flatVert.c_str(), flatFrag.c_str(), hotbarTexture);
+    initializeShaderDiffTexture(&m_progFlat, flatVert.c_str(), flatFrag.c_str(), hotbarTexture, "hotbar");
 
-    initializeShaderDiffTexture(&m_inventory, flatVert.c_str(), flatFrag.c_str(), getCurrentPath() + "/textures/minecraft_textures_all.png"); // inventory
+    initializeShaderDiffTexture(&m_inventory, flatVert.c_str(), flatFrag.c_str(), getCurrentPath() + "/textures/minecraft_textures_all.png", "inventory"); // inventory
 
-    initializeShaderDiffTexture(&m_sItem, flatVert.c_str(), flatFrag.c_str(), getCurrentPath() + "/textures/hotbar_selection.png"); // inventory
+    initializeShaderDiffTexture(&m_sItem, flatVert.c_str(), flatFrag.c_str(), getCurrentPath() + "/textures/hotbar_selection.png", "sitem"); // inventory
 
     printGLErrorLog();
 
@@ -349,6 +354,61 @@ void MyGL::sendPlayerDataToGUI() const {
     emit sig_sendPlayerTerrainZone(QString::fromStdString("( " + std::to_string(zone.x) + ", " + std::to_string(zone.y) + " )"));
 }
 
+void MyGL::bindTextureHelper(ShaderProgram& shader, QString progName) {
+    shader.useMe();
+    if (progName == "hotbar") {
+        glActiveTexture(GL_TEXTURE2);
+    } else if (progName == "sitem") {
+        glActiveTexture(GL_TEXTURE1);
+    } else{
+        glActiveTexture(GL_TEXTURE0);
+    }
+    this->printGLErrorLog();
+    this->glBindTexture(GL_TEXTURE_2D, m_textureHandleMap[progName]);   // This must be the actual texture used
+    this->printGLErrorLog();
+    // this->glUniform1i(this->glGetUniformLocation(shader.prog, "textureSampler"), 0);
+    sendUnifVarsHelper(shader, progName);
+}
+
+void MyGL::sendUnifVarsHelper(ShaderProgram& shader, QString progName) {
+    shader.useMe();
+    // send water status
+    if (progName == "entity" || progName == "lambert") {
+        GLuint status = filterWaterCheck();
+        glm::vec4 statusVec = glm::vec4(status,0,0,0);
+        shader.setUnifVec4("water",statusVec);
+    }
+
+
+    //send view projection
+    if (progName == "flat" || progName == "instanced" || progName == "inventory"
+        ||progName == "sitem" || progName == "lambert" || progName == "entity") {
+        glm::mat4 viewproj = m_player.mcr_camera.getViewProj();
+        shader.setUnifMat4("u_ViewProj", viewproj);
+    }
+
+
+    // send u_Time
+    if (progName == "entity" || progName == "lambert" || progName == "sky") {
+        float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
+        shader.setUnifFloat("u_Time", elapsedSec);
+    }
+
+    // send texture
+    if (progName == "entity" || progName == "lambert" || progName == "inventory" || progName == "hotbar" || progName == "sitem") {
+        this->glUniform1i(this->glGetUniformLocation(shader.prog, "textureSampler"), 0);
+    }
+
+    if (progName == "sky") {
+        shader.setUnifVec3("u_Eye",m_player.mcr_position);
+        shader.setUnifVec3("R", m_player.mcr_camera.getRightVec());
+        shader.setUnifVec3("U",m_player.mcr_camera.getUpVec());
+        shader.setUnifVec3("F",m_player.mcr_camera.getForwardVec());
+        m_sky.setUnifFloat("u_Aspect",this->width()/(float)this->height());
+        m_sky.setUnifFloat("u_FOV", 45.f);
+    }
+}
+
 // This function is called whenever update() is called.
 // MyGL's constructor links update() to a timer that fires 60 times per second,
 // so paintGL() called at a rate of 60 frames per second.
@@ -356,61 +416,49 @@ void MyGL::paintGL() {
     // Clear the screen so that we only see newly drawn images
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    m_progLambert.useMe();
-    this->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
-    this->printGLErrorLog();
-    this->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
-    this->printGLErrorLog();
-    this->glUniform1i(this->glGetUniformLocation(m_progLambert.prog, "textureSampler"), 0);
+    bindTextureHelper(m_progLambert, "lambert");
 
-    GLuint status = filterWaterCheck();
-    glm::vec4 statusVec = glm::vec4(status,0,0,0);
-    m_progLambert.setUnifVec4("water",statusVec);
 
-    glm::mat4 viewproj = m_player.mcr_camera.getViewProj();
-    m_progLambert.setUnifMat4("u_ViewProj", viewproj);
     // glm::mat4 projection = glm::ortho(0.f, 320.0f, 240.0f, 0.f, -1.f, 1.f);
-    m_progFlat.setUnifMat4("u_ViewProj", viewproj); // for screen space
-    m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
-    m_inventory.setUnifMat4("u_ViewProj", viewproj);
-    m_sItem.setUnifMat4("u_ViewProj", viewproj);
+    // m_progFlat.setUnifMat4("u_ViewProj", viewproj); // for screen space
+    // m_progInstanced.setUnifMat4("u_ViewProj", viewproj);
+    // m_inventory.setUnifMat4("u_ViewProj", viewproj);
+    // m_sItem.setUnifMat4("u_ViewProj", viewproj);
 
     // set time
-    float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
-    m_progLambert.setUnifFloat("u_Time", elapsedSec);
-
-
+    // sendUnifVarsHelper(m_progLambert, "lambert");
     renderTerrain();
+    bindTextureHelper(m_progFlat, "flat");
+    bindTextureHelper(m_progInstanced, "instanced");
+    bindTextureHelper(m_inventory, "inventory");
+    bindTextureHelper(m_sItem, "sitem");
 
     printGLErrorLog();
+    bindTextureHelper(m_progLambert, "lambert");
 
-    m_progEntity.useMe();
-    this->glUniform1i(this->glGetUniformLocation(m_progEntity.prog, "textureSampler"), 0);
-    m_progEntity.setUnifVec4("water",statusVec);
+    // m_progEntity.useMe();
+    // this->glUniform1i(this->glGetUniformLocation(m_progEntity.prog, "textureSampler"), 0);
+    // // m_progEntity.setUnifVec4("water",statusVec);
 
-    m_progEntity.setUnifMat4("u_ViewProj", viewproj);
+    // m_progEntity.setUnifMat4("u_ViewProj", viewproj);
 
-    // set time
-    // float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
-    m_progEntity.setUnifFloat("u_Time", elapsedSec);
-    printGLErrorLog();
-    drawEntities(&m_progEntity);
+    // // set time
+    // // float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
+    // m_progEntity.setUnifFloat("u_Time", elapsedSec);
+    // printGLErrorLog();
+    // drawEntities(&m_progEntity);
 
 
 
-    //ADDING SKY STUFF
-    m_sky.useMe();
-    std::cout << m_player.mcr_camera.mcr_position[0] << "," << m_player.mcr_camera.mcr_position[1] << "," << m_player.mcr_camera.mcr_position[2] << std::endl;
-    // m_sky.setUnifVec3("u_Eye",glm::vec3(m_player.mcr_camera.mcr_position.x,m_player.mcr_camera.mcr_position.y,m_player.mcr_camera.mcr_position.z));
-    m_sky.setUnifVec3("u_Eye",m_player.mcr_position);
-    m_sky.setUnifVec3("R", m_player.mcr_camera.getRightVec());
-    m_sky.setUnifVec3("U",m_player.mcr_camera.getUpVec());
-    m_sky.setUnifVec3("F",m_player.mcr_camera.getForwardVec());
+    // //ADDING SKY STUFF
+    // m_sky.useMe();
+    // // std::cout << m_player.mcr_camera.mcr_position[0] << "," << m_player.mcr_camera.mcr_position[1] << "," << m_player.mcr_camera.mcr_position[2] << std::endl;
+    // // m_sky.setUnifVec3("u_Eye",glm::vec3(m_player.mcr_camera.mcr_position.x,m_player.mcr_camera.mcr_position.y,m_player.mcr_camera.mcr_position.z));
 
-    m_sky.setUnifFloat("u_Time", elapsedSec);
-    m_sky.setUnifFloat("u_Aspect",this->width()/(float)this->height());
-    m_sky.setUnifFloat("u_FOV", 45.f);
 
+    // m_sky.setUnifFloat("u_Time", elapsedSec);
+
+    bindTextureHelper(m_sky, "sky");
     m_sky.draw(m_skybox);
 
     if (inventoryOpen) {

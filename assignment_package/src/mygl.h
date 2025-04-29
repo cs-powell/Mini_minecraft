@@ -49,7 +49,8 @@ private:
     std::unordered_map<QString, uPtr<InstEntityManager>> m_entityManagerMap;
     // std::vector<uPtr<EntityPhysicsInst>> m_entities;
 
-    GLuint m_textureHandle;
+    std::unordered_map<QString, GLuint> m_textureHandleMap;
+    // GLuint m_textureHandle;
     int m_texWidth;
     int m_texHeight;
 
@@ -65,8 +66,11 @@ private:
     void sendPlayerDataToGUI() const;
     float getDT();
 
-    void initializeShaderProgram(ShaderProgram* shader, const char* vertAddy, const char* fragAddy);
-    void initializeShaderDiffTexture(ShaderProgram* shader, const char* vertAddy, const char* fragAddy, QString texturePath);
+    // void initializeShaderProgram(ShaderProgram* shader, const char* vertAddy, const char* fragAddy);
+    void initializeShaderDiffTexture(ShaderProgram* shader, const char* vertAddy, const char* fragAddy, QString texturePath, QString progName);
+    void bindTextureHelper(ShaderProgram& shader, QString progName);
+    void sendUnifVarsHelper(ShaderProgram& shader, QString progaName);
+
 
     // QLineEdit m_textBox;
 
