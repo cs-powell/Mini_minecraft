@@ -220,7 +220,7 @@ void MyGL::initializeGL()
     std::string lambVert = ":/glsl/lambert.vert.glsl";
     std::string lambFrag =  ":/glsl/lambert.frag.glsl";
     std::string entityVert = ":/glsl/instanced.vert.glsl";
-    std::string entityFrag =  ":/glsl/lambert.frag.glsl";
+    std::string entityFrag =  ":/glsl/entity.frag.glsl";
     std::string skyVert = ":/glsl/sky.vert.glsl";
     std::string skyFrag = ":/glsl/sky.frag.glsl";
     std::string flatVert = ":/glsl/flat.vert.glsl";
@@ -381,7 +381,7 @@ void MyGL::sendUnifVarsHelper(ShaderProgram& shader, QString progName) {
 
 
     //send view projection
-    if (progName == "flat" || progName == "instanced" || progName == "inventory"
+    if (progName == "hotbar" || progName == "instanced" || progName == "inventory"
         ||progName == "sitem" || progName == "lambert" || progName == "entity") {
         glm::mat4 viewproj = m_player.mcr_camera.getViewProj();
         shader.setUnifMat4("u_ViewProj", viewproj);
@@ -395,7 +395,7 @@ void MyGL::sendUnifVarsHelper(ShaderProgram& shader, QString progName) {
     }
 
     // send texture
-    if (progName == "entity" || progName == "lambert" || progName == "inventory" || progName == "hotbar" || progName == "sitem") {
+    if (progName == "hotbar"|| progName == "entity" || progName == "lambert" || progName == "inventory" || progName == "sitem") {
         this->glUniform1i(this->glGetUniformLocation(shader.prog, "textureSampler"), 0);
     }
 
@@ -428,13 +428,9 @@ void MyGL::paintGL() {
     // set time
     // sendUnifVarsHelper(m_progLambert, "lambert");
     renderTerrain();
-    bindTextureHelper(m_progFlat, "flat");
-    bindTextureHelper(m_progInstanced, "instanced");
-    bindTextureHelper(m_inventory, "inventory");
-    bindTextureHelper(m_sItem, "sitem");
 
     printGLErrorLog();
-    bindTextureHelper(m_progLambert, "lambert");
+
 
     // m_progEntity.useMe();
     // this->glUniform1i(this->glGetUniformLocation(m_progEntity.prog, "textureSampler"), 0);
@@ -446,7 +442,8 @@ void MyGL::paintGL() {
     // // float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
     // m_progEntity.setUnifFloat("u_Time", elapsedSec);
     // printGLErrorLog();
-    // drawEntities(&m_progEntity);
+    bindTextureHelper(m_progEntity, "entity");
+    drawEntities(&m_progEntity);
 
 
 
@@ -461,6 +458,9 @@ void MyGL::paintGL() {
     bindTextureHelper(m_sky, "sky");
     m_sky.draw(m_skybox);
 
+
+
+
     if (inventoryOpen) {
         m_progFlat.useMe();
         glDisable(GL_DEPTH_TEST);
@@ -468,11 +468,13 @@ void MyGL::paintGL() {
         glm::mat4 model = glm::mat4();
         model = glm::scale(model, glm::vec3(0.1f, 0.1f, 1.f));
         model = glm::translate(model, glm::vec3(-4.5f, -8.f, 0.f));
+        bindTextureHelper(m_progFlat, "hotbar");
         m_progFlat.setUnifMat4("u_Model", model);
         // std::cout << "MIN X FOR HOTBAR: " <<
         // x: 0 - 0.9, y: 0 - 0.1?
         glm::vec4 testOne = model * glm::vec4(0, 0, 0, 0);
         glm::vec4 testTwo = model * glm::vec4(9, 1, 0, 0);
+
         m_progFlat.draw(m_hotbar);
 
         glm::mat4 invModel = glm::mat4();
@@ -482,7 +484,9 @@ void MyGL::paintGL() {
         if (sItem.getIndex() != -1) {
             glm::mat4 itemModel = model;
             itemModel = glm::translate(itemModel, glm::vec3(sItem.getIndex(), 0.f, 0.f));
+            bindTextureHelper(m_sItem, "sitem");
             m_sItem.setUnifMat4("u_Model", itemModel);
+
             m_sItem.draw(sItem);
         }
 
@@ -491,6 +495,7 @@ void MyGL::paintGL() {
             if (invBlock) {
                 // std::cout << "x: " << -10.35f + 0.5f * i;
                 glm::mat4 indivBlockModel = glm::translate(invModel, glm::vec3(2.45f * i, 0.f, 0.f));
+                bindTextureHelper(m_inventory, "inventory");
                 m_inventory.setUnifMat4("u_Model", indivBlockModel);
                 m_inventory.draw(*invBlock);
             }

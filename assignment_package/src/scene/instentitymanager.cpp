@@ -39,6 +39,7 @@ InstEntityManager::InstEntityManager(std::vector<glm::vec3> positions, Terrain &
     m_numInstances = m_entities.size();
     mp_context->printGLErrorLog();
     createVBOdata();
+     // createInstancedVBOdata(positions, uvs);
 
 }
 
@@ -82,7 +83,6 @@ void InstEntityManager::bindStaticBuffers(std::vector<glm::vec4>* posCol, std::v
 void InstEntityManager::createInstancedVBOdata(std::vector<glm::vec3> &offsets, std::vector<glm::vec3> &uvs) {
 
     // The offset is your world position
-
     generateBuffer(INSTANCED_OFFSET);
     bindBuffer(INSTANCED_OFFSET);
     mp_context->glBufferData(GL_ARRAY_BUFFER, offsets.size() * sizeof(glm::vec3), offsets.data(), GL_STATIC_DRAW);
@@ -103,8 +103,16 @@ void InstEntityManager::draw(ShaderProgram* shader) {
             offsetsInRadius.push_back(entity->getPosition());
         }
     }
-
     createInstancedVBOdata(offsetsInRadius, uvs);
+
+
+    // mp_context->glBindBuffer(GL_ARRAY_BUFFER, m_mesh_vbo);
+    // // mp_context->glBufferData(GL_ARRAY_BUFFER, posCol->size() * sizeof(glm::vec4), posCol->data(), GL_STATIC_DRAW);
+
+    // mp_context->glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, m_mesh_idx);
+    // // mp_context->glBufferData(GL_ELEMENT_ARRAY_BUFFER, idx->size() * sizeof(GLuint), idx->data(), GL_STATIC_DRAW);
+
+    // m_mesh_idx_count = idx->size();
     shader->drawInstanced(*this);
 }
 
@@ -208,7 +216,7 @@ void InstEntityManager::createVBOdata() {
 
     createVBOdataHelper(&posColOpaque, &idxOpaque);
     mp_context->printGLErrorLog();
-    bindStaticBuffers(&posColOpaque, &idxOpaque);
+    // bindStaticBuffers(&posColOpaque, &idxOpaque);
     // createVBOdataHelper(&posColTrans, &idxTrans);
     buffer(posColOpaque, idxOpaque, true);
     // buffer(posColOpaque, idxTrans, false);
@@ -218,7 +226,7 @@ void InstEntityManager::createVBOdata() {
 void InstEntityManager::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuint> &idx, bool isOpaque) {
 
     // indices
-    BufferType bufIdx = isOpaque ? INDEX_OPAQUE: INDEX_TRANS;
+    BufferType bufIdx = INSTANCED_INDEX;
     // BufferType bufIdx = INDEX;
     generateBuffer(bufIdx);
     mp_context->printGLErrorLog(); // error thrown here
@@ -229,7 +237,7 @@ void InstEntityManager::buffer(std::vector<glm::vec4> &posCol, std::vector<GLuin
 
     indexCounts[bufIdx] = idx.size();
 
-    BufferType bufInter = isOpaque ? INTERLEAVED_OPAQUE: INTERLEAVED_TRANS;
+    BufferType bufInter = INSTANCED_OPAQUE;
 
     // interleaved VBOs
     generateBuffer(bufInter);

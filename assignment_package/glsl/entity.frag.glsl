@@ -24,7 +24,7 @@ in vec4 fs_Nor;
 in vec4 fs_LightVec;
 // in vec4 fs_Col;
 
-in vec4 fs_UV; // NEW
+in vec4 fs_UVInstanced; // NEW
 uniform vec4 water; // ADDED BY CHRIS
 
 out vec4 out_Col; // This is the final output color that you will see on your
@@ -39,8 +39,8 @@ void main()
     // float uOffset = (fs_UV.z == 1.0) ? mod(u_Time * lessTime, 1.9) * tileWidth : 0.0;
     //  // float vOffset = (uOffset >= 1.0) ? mod(u_Time * 0.0008, 1.0) * tileWidth : 0.001;
 
-    float u = fs_UV.x;
-    float v = fs_UV.y;
+    float u = fs_UVInstanced.x;
+    float v = fs_UVInstanced.y;
 
 
 

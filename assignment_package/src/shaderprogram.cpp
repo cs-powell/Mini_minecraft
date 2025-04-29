@@ -197,11 +197,12 @@ void ShaderProgram::draw(Drawable &d) {
     useMe();
     context->printGLErrorLog();
 
-    // context->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
-    // context->printGLErrorLog();
-    // context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
-    // context->printGLErrorLog();
-    // context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 0);
+    // HERE IS WHERE HOTBAR WORKS!!! THE 4 IS HARDCODED SHOULD BE texture handle
+    context->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
+    context->printGLErrorLog();
+    context->glBindTexture(GL_TEXTURE_2D, 4);   // This must be the actual texture used
+    context->printGLErrorLog();
+    context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 0);
 
     int handle;
     if ((handle = m_attribs["vs_Pos"]) != -1 && d.bindBuffer(POSITION)) {
@@ -294,24 +295,92 @@ void ShaderProgram::drawInterleaved(Drawable &d, bool isOpaque) {
 
 void ShaderProgram::drawInstanced(InstancedDrawable &d) {
     context->printGLErrorLog();
-    BufferType bufInter = INTERLEAVED_OPAQUE;
-    BufferType bufIdx = INDEX_OPAQUE;
-    if(d.elemCount(INDEX_OPAQUE) < 0) {
+    BufferType bufInter = INSTANCED_OPAQUE;
+    BufferType bufIdx = INSTANCED_INDEX;
+    if(d.elemCount(bufIdx) < 0) {
         throw std::invalid_argument(
                     "Attempting to draw a Drawable that has not initialized its count variable! Remember to set it to the length of your index array in create()."
                     );
     }
+    // useMe();
+
+    // // context->glActiveTexture(GL_TEXTURE1); // Activate texture unit 0
+    // // context->printGLErrorLog();
+    // // context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
+    // // context->printGLErrorLog();
+    // // context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 1);
+
+    // context->printGLErrorLog();
+    // d.bindBuffer(bufInter);
+    // context->printGLErrorLog();
+    // int handle;
+    // if ((handle = m_attribs["vs_Pos"]) != -1) {
+    //     context->glEnableVertexAttribArray(handle);
+    //     context->printGLErrorLog();
+    //     context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 3 * sizeof(glm::vec4), (void*)0);
+    //     context->printGLErrorLog();
+    // }
+
+    // if ((handle = m_attribs["vs_UVInstanced"]) != -1) {// NEW
+    //     context->glEnableVertexAttribArray(handle);
+    //     context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 3 * sizeof(glm::vec4), (void*)(sizeof(glm::vec4)));
+    //     context->printGLErrorLog();
+    // }
+
+    // if ((handle = m_attribs["vs_Nor"]) != -1) {
+    //     context->glEnableVertexAttribArray(handle);
+    //     context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 3 * sizeof(glm::vec4), (void*)(2 * sizeof(glm::vec4)));
+    //     context->printGLErrorLog();
+    // }
+
+    // if ((handle = m_attribs["vs_OffsetInstanced"]) != -1 && d.bindBuffer(INSTANCED_OFFSET)) {
+    //     context->glEnableVertexAttribArray(handle);
+    //     context->glVertexAttribPointer(handle, 3, GL_FLOAT, false, 0, nullptr);
+    //     context->glVertexAttribDivisor(handle, 1);
+    // }
+
+    // // if ((handle = m_attribs["vs_Pos"]) != -1 && d.bindBuffer(POSITION)) {
+    // //     context->glEnableVertexAttribArray(handle);
+    // //     context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 0, nullptr);
+    // //     context->glVertexAttribDivisor(handle, 0);
+    // // }
+
+    // // if ((handle = m_attribs["vs_Nor"]) != -1 && d.bindBuffer(NORMAL)) {
+    // //     context->glEnableVertexAttribArray(handle);
+    // //     context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 0, nullptr);
+    // //     context->glVertexAttribDivisor(handle, 0);
+    // // }
+
+    // // if ((handle = m_attribs["vs_UVInstanced"]) != -1 && d.bindBuffer(UV)) {
+    // //     context->glEnableVertexAttribArray(handle);
+    // //     context->glVertexAttribPointer(handle, 3, GL_FLOAT, false, 0, nullptr);
+    // //     context->glVertexAttribDivisor(handle, 1);
+    // // }
+
+    // // if ((handle = m_attribs["vs_OffsetInstanced"]) != -1 && d.bindBuffer(INSTANCED_OFFSET)) {
+    // //     context->glEnableVertexAttribArray(handle);
+    // //     context->glVertexAttribPointer(handle, 3, GL_FLOAT, false, 0, nullptr);
+    // //     context->glVertexAttribDivisor(handle, 1);
+    // // }
+
+    // // Bind the index buffer and then draw shapes from it.
+    // // This invokes the shader program, which accesses the vertex buffers.
+    // d.bindBuffer(bufIdx);
+    // context->glDrawElementsInstanced(d.drawMode(), d.elemCount(bufIdx), GL_UNSIGNED_INT, 0, d.instanceCount());
+
+    // if (m_attribs["vs_Pos"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Pos"]);
+    // if (m_attribs["vs_Nor"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Nor"]);
+    // if (m_attribs["vs_UVInstanced"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_UVInstanced"]);
+    // if (m_attribs["vs_OffsetInstanced"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_OffsetInstanced"]);
+
+    // context->printGLErrorLog();
+
+
     useMe();
 
-    // context->glActiveTexture(GL_TEXTURE1); // Activate texture unit 0
-    // context->printGLErrorLog();
-    // context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
-    // context->printGLErrorLog();
-    // context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 1);
+    // 1. Bind STATIC VBO for position/normal/UV
+    d.bindBuffer(bufInter); // Your static mesh buffer
 
-    context->printGLErrorLog();
-    d.bindBuffer(bufInter);
-    context->printGLErrorLog();
     int handle;
     if ((handle = m_attribs["vs_Pos"]) != -1) {
         context->glEnableVertexAttribArray(handle);
@@ -320,7 +389,7 @@ void ShaderProgram::drawInstanced(InstancedDrawable &d) {
         context->printGLErrorLog();
     }
 
-    if ((handle = m_attribs["vs_UV"]) != -1) {// NEW
+    if ((handle = m_attribs["vs_UVInstanced"]) != -1) {// NEW
         context->glEnableVertexAttribArray(handle);
         context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 3 * sizeof(glm::vec4), (void*)(sizeof(glm::vec4)));
         context->printGLErrorLog();
@@ -332,47 +401,30 @@ void ShaderProgram::drawInstanced(InstancedDrawable &d) {
         context->printGLErrorLog();
     }
 
+    // Make sure these have divisor = 0
+    context->glVertexAttribDivisor(m_attribs["vs_Pos"], 0);
+    context->glVertexAttribDivisor(m_attribs["vs_Nor"], 0);
+    context->glVertexAttribDivisor(m_attribs["vs_UVInstanced"], 0);
+
+
+    // 2. Bind INSTANCE VBO for per-instance data
     if ((handle = m_attribs["vs_OffsetInstanced"]) != -1 && d.bindBuffer(INSTANCED_OFFSET)) {
         context->glEnableVertexAttribArray(handle);
-        context->glVertexAttribPointer(handle, 3, GL_FLOAT, false, 0, nullptr);
-        context->glVertexAttribDivisor(handle, 1);
+        context->glVertexAttribPointer(handle, 3, GL_FLOAT, false, sizeof(glm::vec3), nullptr);
+        context->glVertexAttribDivisor(handle, 0); // Important: advance once per instance
     }
 
-    // if ((handle = m_attribs["vs_Pos"]) != -1 && d.bindBuffer(POSITION)) {
-    //     context->glEnableVertexAttribArray(handle);
-    //     context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 0, nullptr);
-    //     context->glVertexAttribDivisor(handle, 0);
-    // }
+    // 3. Bind INDEX buffer
+    d.bindBuffer(bufIdx);
 
-    // if ((handle = m_attribs["vs_Nor"]) != -1 && d.bindBuffer(NORMAL)) {
-    //     context->glEnableVertexAttribArray(handle);
-    //     context->glVertexAttribPointer(handle, 4, GL_FLOAT, false, 0, nullptr);
-    //     context->glVertexAttribDivisor(handle, 0);
-    // }
+    // 4. Draw
+    context->glDrawElementsInstanced(d.drawMode(), d.elemCount(bufIdx), GL_UNSIGNED_INT, 0, d.instanceCount());
 
-    // if ((handle = m_attribs["vs_UVInstanced"]) != -1 && d.bindBuffer(UV)) {
-    //     context->glEnableVertexAttribArray(handle);
-    //     context->glVertexAttribPointer(handle, 3, GL_FLOAT, false, 0, nullptr);
-    //     context->glVertexAttribDivisor(handle, 1);
-    // }
-
-    // if ((handle = m_attribs["vs_OffsetInstanced"]) != -1 && d.bindBuffer(INSTANCED_OFFSET)) {
-    //     context->glEnableVertexAttribArray(handle);
-    //     context->glVertexAttribPointer(handle, 3, GL_FLOAT, false, 0, nullptr);
-    //     context->glVertexAttribDivisor(handle, 1);
-    // }
-
-    // Bind the index buffer and then draw shapes from it.
-    // This invokes the shader program, which accesses the vertex buffers.
-    d.bindBuffer(INDEX_OPAQUE);
-    context->glDrawElementsInstanced(d.drawMode(), d.elemCount(INDEX_OPAQUE), GL_UNSIGNED_INT, 0, d.instanceCount());
-
+    // 5. Cleanup
     if (m_attribs["vs_Pos"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Pos"]);
     if (m_attribs["vs_Nor"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Nor"]);
     if (m_attribs["vs_UVInstanced"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_UVInstanced"]);
     if (m_attribs["vs_OffsetInstanced"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_OffsetInstanced"]);
-
-    context->printGLErrorLog();
 }
 
 char* ShaderProgram::textFileRead(const char* fileName) {
