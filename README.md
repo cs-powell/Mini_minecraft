@@ -9,10 +9,18 @@
 
 ### Difficulties
 
-##  -- Zach Rentala 
+## NPCS and I Hate this Tree -- Zach Rentala 
 ### Explanation
+For my section, I completed NPCs/Entities as well as our custom feature "I hate this tree" where any object can be sent flying in the air after typing in "i hate this" alongside the name of the object. I first took all the physics handling in the player class and put it into a new entityphysics class which handles the physics for each object. Each object including Tree, Snail, and Snowman all inherit from this class. To draw NPCs I created a InstEntityManager class which inheirts from InstancedDrawable and controls the entities for each mob. It stores a vector of physic entities and their collision points. It also creates the VBO data, textures the model, and creates the offsets buffer to allow for instanced drawing. This structure allows for the total encapsulation of the CPU physics to be performed in the entityphysics class and the GPU side drawing to be done in the manager class which stores a single model and offsets it. Additionally, it allowed us to have terrain create all the positions for procedural generation and then those positions get inputted into the manager to create the actual entities. Finally, if entitiy is not within the radius of the player, it will not draw and will not calculate its physics. This helps optimize the code to run faster.
+
+For the entities, I made sure that whenever they bounce into walls they will jump up in the air. The player also has this functionality. Additionally, I made them have AI where the snail follow you (but very slowly), by taking the difference in positions between the player and snail position, then finding the length of the difference which allows us to find the angle between the two using the dot product, and then moving and rotating the snail based on these values. For the snowman, I allowed them to wander by having them walk in one direction for a random time then pause for a random time, choose a new direction, and finally walk in that new direction.
+
+The snail also has a custom texture.
+
+I hate this tree was surprisingly tricky as it forced us to reconsider the organization of our code. Now every object in the game had to be compatible with the entityphysics objects, not just NPCs. To activate this feature, we check the text entered from Trini's GUI to see whether it matches "I hate this *object name." If it matches the name held in the entity manager, we toggle a isHated boolean in each of the entities which adds a value to the y component of the acceleration to make them fly in the air. You can also do this to yourself if you type in "I hate myself." This feature was inspired by the opening scene from Sunday in the Park with George.
 
 ### Difficulties
+The largest difficulty we had was with the instanced rendering. Initially, I tried to make the entityphysics objects inherit from instanceddrawable and have all the vbo data be static variables. However, this quickly became unweildy and had to switch the manager structure we used. Another bug, was that the terrain texture wasn't drawing when we drew the entity textures. This was fixed by changing the divisor of the OffsetInstanced buffer to 0 and correctly binding the right textures to the right shader program.
 
 # Milestone 2:
 ## Caves -- Christopher Powell
