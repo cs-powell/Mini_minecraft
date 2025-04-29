@@ -180,8 +180,8 @@ public:
 
     void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx, bool isOpaque);
 
-    glm::vec3 random3(glm::vec3 p );
-    float surflet(glm::vec3 p, glm::vec3 gridPoint);
-    float perlinNoise3D(glm::vec3 p);
+    static glm::vec3 random3(glm::vec3 p );
+    static float surflet(glm::vec3 p, glm::vec3 gridPoint);
+    static float perlinNoise3D(glm::vec3 p);
     float returnCave(int x, int y, int z,float denom);
 };

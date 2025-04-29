@@ -270,17 +270,17 @@ void MyGL::initializeGL()
 
 
     std::vector<glm::vec4> posSnails = {};
-    posSnails.push_back(glm::vec4(0.f, 150.f, 0.f,0.f));
-    posSnails.push_back(glm::vec4(5.f, 150.f, 0.f,0.f));
-    posSnails.push_back(glm::vec4(0.f, 150.f, 20.f,0.f));
-    printGLErrorLog();
-    m_entityManagerMap.insert({"Snail", mkU<InstEntityManager>(posSnails, m_terrain, QString("Snail"), m_player, this)});
+    // posSnails.push_back(glm::vec4(0.f, 150.f, 0.f,0.f));
+    // posSnails.push_back(glm::vec4(5.f, 150.f, 0.f,0.f));
+    // posSnails.push_back(glm::vec4(0.f, 150.f, 20.f,0.f));
+    // // printGLErrorLog();
+    // m_entityManagerMap.insert({"Snail", mkU<InstEntityManager>(posSnails, m_terrain, QString("Snail"), m_player, this)});
 
     std::vector<glm::vec4> posSnowmen = {};
-    posSnowmen.push_back(glm::vec4(0.f, 170.f, 5.f,0.f));
-    posSnowmen.push_back(glm::vec4(5.f, 150.f, 10.f,0.f));
-     posSnowmen.push_back(glm::vec4(10.f, 150.f, 15.f,0.f));
-    m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
+    // posSnowmen.push_back(glm::vec4(0.f, 170.f, 5.f,0.f));
+    // posSnowmen.push_back(glm::vec4(5.f, 150.f, 10.f,0.f));
+    //  posSnowmen.push_back(glm::vec4(10.f, 150.f, 15.f,0.f));
+    // m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
 
     std::vector<glm::vec4> Tree = {};
     std::cout << "SIZE: " << m_terrain.treeInfo.size() << std::endl;
@@ -344,12 +344,31 @@ void MyGL::tick() {
 
 
     std::vector<glm::vec4> Tree = {};
+    std::vector<glm::vec4> posSnowmen = {};
+    std::vector<glm::vec4> posSnails = {};
     if(m_terrain.hasNewEntity()){
         std::vector<glm::vec4> newEntities = m_terrain.getNewEntityLocation();
         for(glm::vec4 e : newEntities){
                 std::cout << "Entity Added at: "<< e[0] << e[1] << e[2] << "    " << e[3] << std::endl;
                 Tree.push_back(std::move(e));
+
+
+                float spawnNoise = Chunk::perlinNoise3D(glm::vec3(e[0],e[1],e[2]));
+                //Spawn a snowman somewhere around the tree
+                int offsetX = e[0] + fmax(14, 14 * spawnNoise);
+                int offsetY = e[1] + 10;
+                int offsetZ = e[2] + fmax(14,14 * spawnNoise);
+
+
+                posSnowmen.push_back(glm::vec4(offsetX, offsetY, offsetZ,0.f));
+
+                //Spawn a snail somewhere around the tree
+                posSnails.push_back(glm::vec4(offsetX, offsetY, offsetZ,0.f));
+                printGLErrorLog();
+
         }
+        m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
+        m_entityManagerMap.insert({"Snail", mkU<InstEntityManager>(posSnails, m_terrain, QString("Snail"), m_player, this)});
         m_entityManagerMap.insert({"Tree", mkU<InstEntityManager>(Tree, m_terrain, QString("Tree"), m_player, this)});
     }
 
