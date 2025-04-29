@@ -428,13 +428,14 @@ void MyGL::paintGL() {
     // set time
     // sendUnifVarsHelper(m_progLambert, "lambert");
     renderTerrain();
-    bindTextureHelper(m_progFlat, "flat");
+
     bindTextureHelper(m_progInstanced, "instanced");
     bindTextureHelper(m_inventory, "inventory");
     bindTextureHelper(m_sItem, "sitem");
 
     printGLErrorLog();
     bindTextureHelper(m_progLambert, "lambert");
+    // bindTextureHelper(m_hotbar, "hotbar");
 
     // m_progEntity.useMe();
     // this->glUniform1i(this->glGetUniformLocation(m_progEntity.prog, "textureSampler"), 0);
@@ -446,7 +447,8 @@ void MyGL::paintGL() {
     // // float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
     // m_progEntity.setUnifFloat("u_Time", elapsedSec);
     // printGLErrorLog();
-    // drawEntities(&m_progEntity);
+    bindTextureHelper(m_progEntity, "entity");
+    drawEntities(&m_progEntity);
 
 
 
@@ -462,6 +464,8 @@ void MyGL::paintGL() {
     m_sky.draw(m_skybox);
 
     if (inventoryOpen) {
+        bindTextureHelper(m_progFlat, "hotbar");
+
         m_progFlat.useMe();
         glDisable(GL_DEPTH_TEST);
 
@@ -482,9 +486,14 @@ void MyGL::paintGL() {
         if (sItem.getIndex() != -1) {
             glm::mat4 itemModel = model;
             itemModel = glm::translate(itemModel, glm::vec3(sItem.getIndex(), 0.f, 0.f));
+            m_sItem.useMe();
+            bindTextureHelper(m_sItem, "sitem");
             m_sItem.setUnifMat4("u_Model", itemModel);
             m_sItem.draw(sItem);
         }
+
+        m_inventory.useMe();
+        bindTextureHelper(m_inventory, "inventory");
 
         for (int i = 0; i < 9; i++) {
             auto& invBlock = inventory[i];
