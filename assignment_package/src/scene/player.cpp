@@ -9,6 +9,7 @@ Player::Player(glm::vec3 pos, Terrain &terrain, int height)
     : EntityPhysics(pos, terrain, height, 0, QString("Player")), m_camera(pos + glm::vec3(0, 1.5f, 0)), mcr_camera(m_camera)
 {
     createCollPts();
+    m_hatredSpeed = 0.001f;
 }
 
 void Player::createCollPts() {

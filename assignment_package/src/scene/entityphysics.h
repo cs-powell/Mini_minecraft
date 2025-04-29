@@ -11,6 +11,7 @@ protected:
     glm::vec3 m_velocity, m_acceleration;
     float m_speed;
     float m_drag;
+    float m_hatredSpeed;
 
     // jump
     bool  m_jumping;

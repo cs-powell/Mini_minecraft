@@ -20,6 +20,7 @@ Snowman::Snowman(glm::vec3 pos, Terrain &terrain, int height, int index)
     m_index = index;
     m_speed = 0.00005;
     m_jumpTimerLimit =10.f;
+    m_hatredSpeed = 0.001f;
 }
 
 Snowman::~Snowman(){}

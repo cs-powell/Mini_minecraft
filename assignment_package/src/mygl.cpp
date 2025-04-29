@@ -718,17 +718,18 @@ void MyGL::mousePressEvent(QMouseEvent *e) {
 
 // NEW - sound slots
 void MyGL::slot_checkText(QString s) {
-    // parsing for "I hate"
-    if (s.startsWith("I hate", Qt::CaseInsensitive)) {
+    // parsing for "I hate this "
+    if (s.startsWith("I hate this", Qt::CaseInsensitive)) {
         // add hate physics
         QStringList words = s.split(" ");
         QString hateObject = words.back().toLower();
         for (auto& pair: m_entityManagerMap) {
-            if (hateObject == pair.second->m_name) {
+            if (hateObject == pair.second->m_name.toLower()) {
                 pair.second->toggleIsHated();
+                hate.play();
             }
         }
-        hate.play();
+
     }
 }
 

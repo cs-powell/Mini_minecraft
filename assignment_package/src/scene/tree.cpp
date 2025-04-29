@@ -13,6 +13,7 @@ Tree::Tree(glm::vec3 pos, Terrain &terrain, int height, int index)
 {
     m_name = QString("tree");
     createCollPts(height);
+    m_hatredSpeed = 0.004f;
 }
 
 
@@ -20,7 +21,7 @@ Tree::~Tree()
 {}
 
 
-// tick
+// tick`
 void Tree::tick(float dT, InputBundle &input) {
 
     computePhysics(dT, mcr_terrain);

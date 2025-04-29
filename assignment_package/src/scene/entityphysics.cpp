@@ -298,7 +298,7 @@ glm::vec3 EntityPhysics::getAcceleration() const {
 
 void EntityPhysics::handleHatred() {
     if (isHated) {
-        m_acceleration.y += 0.01;
+        m_acceleration.y += m_hatredSpeed;
     }
 }
 

@@ -17,9 +17,9 @@
 Snail::Snail(glm::vec3 pos, Terrain &terrain, const Player &player, int height, int index)
     : EntityPhysics(pos, terrain, height, index, QString("Snail")), mcr_player(player)
 {
-    m_name = QString("snail");
     m_speed = 0.000001f;
     createCollPts(height);
+    m_hatredSpeed = 0.004f;
 }
 
 Snail::~Snail()
