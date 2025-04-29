@@ -247,11 +247,15 @@ void MyGL::initializeGL()
 
     printGLErrorLog();
 
+    // glBindVertexArray(vao);
+    printGLErrorLog();
     m_skybox.createVBOdata(); //ADDING SKY STUFF
     printGLErrorLog();
 
+    // glBindVertexArray(vao);
     m_hotbar.createVBOdata();
     printGLErrorLog();
+    // glBindVertexArray(vao);
     sItem.createVBOdata();
     printGLErrorLog();
 

@@ -27,6 +27,7 @@ void SkyBox::createVBOdata()
     indexCounts[INDEX] = 6;
 
     generateBuffer(INDEX);
+    mp_context->printGLErrorLog();
     bindBuffer(INDEX);
     mp_context->printGLErrorLog();
     // error gl_invalid_operation
