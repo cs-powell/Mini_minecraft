@@ -378,8 +378,18 @@ void ShaderProgram::drawInstanced(InstancedDrawable &d) {
 
     useMe();
 
+<<<<<<< HEAD
     // 1. Bind STATIC VBO for position/normal/UV
     d.bindBuffer(bufInter); // Your static mesh buffer
+=======
+    // there are instances: std::cout << "Elem count: " << d.elemCount(INDEX_OPAQUE) << ", Instance count: " << d.instanceCount() << std::endl;
+
+    // context->glActiveTexture(GL_TEXTURE1); // Activate texture unit 0
+    // context->printGLErrorLog();
+    // context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
+    // context->printGLErrorLog();
+    // context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 1);
+>>>>>>> ff1fe939fd2a162d28205210b07be1f4c662a94a
 
     int handle;
     if ((handle = m_attribs["vs_Pos"]) != -1) {
@@ -423,8 +433,18 @@ void ShaderProgram::drawInstanced(InstancedDrawable &d) {
     // 5. Cleanup
     if (m_attribs["vs_Pos"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Pos"]);
     if (m_attribs["vs_Nor"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Nor"]);
+<<<<<<< HEAD
     if (m_attribs["vs_UVInstanced"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_UVInstanced"]);
     if (m_attribs["vs_OffsetInstanced"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_OffsetInstanced"]);
+=======
+    if (m_attribs["vs_UV"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_UV"]);
+    if (m_attribs["vs_OffsetInstanced"] != -1) {
+        context->glDisableVertexAttribArray(m_attribs["vs_OffsetInstanced"]);
+        context->glVertexAttribDivisor(m_attribs["vs_OffsetInstanced"], 0);
+    }
+
+    context->printGLErrorLog();
+>>>>>>> ff1fe939fd2a162d28205210b07be1f4c662a94a
 }
 
 char* ShaderProgram::textFileRead(const char* fileName) {
