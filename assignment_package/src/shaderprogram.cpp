@@ -197,9 +197,10 @@ void ShaderProgram::draw(Drawable &d) {
     useMe();
     context->printGLErrorLog();
 
+    // HERE IS WHERE HOTBAR WORKS!!! THE 4 IS HARDCODED SHOULD BE texture handle
     // context->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
     // context->printGLErrorLog();
-    // context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
+    // context->glBindTexture(GL_TEXTURE_2D, 4);   // This must be the actual texture used
     // context->printGLErrorLog();
     // context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 0);
 

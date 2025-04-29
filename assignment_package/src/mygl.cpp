@@ -477,6 +477,9 @@ void MyGL::paintGL() {
         // x: 0 - 0.9, y: 0 - 0.1?
         glm::vec4 testOne = model * glm::vec4(0, 0, 0, 0);
         glm::vec4 testTwo = model * glm::vec4(9, 1, 0, 0);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, 4);
+        // glUniform1i(glGetUniformLocation(, "textureSampler"), 0);
         m_progFlat.draw(m_hotbar);
 
         glm::mat4 invModel = glm::mat4();
@@ -489,6 +492,8 @@ void MyGL::paintGL() {
             m_sItem.useMe();
             bindTextureHelper(m_sItem, "sitem");
             m_sItem.setUnifMat4("u_Model", itemModel);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, 6);
             m_sItem.draw(sItem);
         }
 
