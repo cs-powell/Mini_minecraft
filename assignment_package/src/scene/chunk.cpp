@@ -862,7 +862,7 @@ glm::vec4 Chunk::buildTrees() {
                         //Missing Block Criteria
 
 
-                            setLocalBlockAt(blockX, blockY, blockZ, GRASS);
+                            setLocalBlockAt(blockX, blockY, blockZ, LEAF);
 
                         // setLocalBlockAt(blockX, blockY, blockZ, GRASS);
 
