@@ -220,7 +220,7 @@ void MyGL::initializeGL()
     std::string lambVert = ":/glsl/lambert.vert.glsl";
     std::string lambFrag =  ":/glsl/lambert.frag.glsl";
     std::string entityVert = ":/glsl/instanced.vert.glsl";
-    std::string entityFrag =  ":/glsl/lambert.frag.glsl";
+    std::string entityFrag =  ":/glsl/entity.frag.glsl";
     std::string skyVert = ":/glsl/sky.vert.glsl";
     std::string skyFrag = ":/glsl/sky.frag.glsl";
     std::string flatVert = ":/glsl/flat.vert.glsl";

@@ -32,14 +32,25 @@ out vec4 out_Col; // This is the final output color that you will see on your
 
 void main()
 {
+
+    float timeVar = float(u_Time/10);
+    float x = cos(timeVar) * cos(180);
+    float y = sin(timeVar);
+    float z = cos(timeVar) * sin(180);
+       // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
+           // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
+    vec3 sunDir = normalize(vec3(x, y, z));
+    vec4 newLightVec = vec4(sunDir,0.f);
+    float dayNightCycle = sin(u_Time/10) + 0.2;
+
     // animate WATER and LAVA NEW
     // if LAVA or WATER
-    // float tileWidth = 0.16;
-    // float lessTime = 0.00005;
-    // float uOffset = (fs_UV.z == 1.0) ? mod(u_Time * lessTime, 1.9) * tileWidth : 0.0;
-    //  // float vOffset = (uOffset >= 1.0) ? mod(u_Time * 0.0008, 1.0) * tileWidth : 0.001;
+    float tileWidth = 0.16;
+    float lessTime = 0.00005;
+    float uOffset = (fs_UV.z == 1.0) ? mod(u_Time * lessTime, 1.9) * tileWidth : 0.0;
+     // float vOffset = (uOffset >= 1.0) ? mod(u_Time * 0.0008, 1.0) * tileWidth : 0.001;
 
-    float u = fs_UV.x;
+    float u = fs_UV.x + uOffset;
     float v = fs_UV.y;
 
 
@@ -59,7 +70,14 @@ void main()
     // }
 
     // Calculate the diffuse term for Lambert shading
-    float diffuseTerm = dot(normalize(fs_Nor), normalize(fs_LightVec));
+    // float diffuseTerm = dot(normalize(fs_Nor), normalize(fs_LightVec));
+    float diffuseTerm = 0.f;
+    if(dayNightCycle >= 0){
+        diffuseTerm = dot(normalize(fs_Nor), normalize(newLightVec));
+    } else {
+        diffuseTerm = dot(normalize(fs_Nor), normalize(fs_Nor * -1));
+    }
+
     // Avoid negative lighting values
     diffuseTerm = clamp(diffuseTerm, 0, 1);
 
