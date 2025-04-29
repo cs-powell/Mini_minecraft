@@ -48,7 +48,7 @@ public:
 
     // static QString m_name;
     // constructor
-    InstEntityManager(std::vector<glm::vec3> positions, Terrain &terrain, const QString name,Player& player, OpenGLContext* context);
+    InstEntityManager(std::vector<glm::vec4> positions, Terrain &terrain, const QString name,Player& player, OpenGLContext* context);
     virtual ~InstEntityManager() override;
 
     // tick

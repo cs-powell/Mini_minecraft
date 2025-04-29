@@ -290,10 +290,13 @@ void Terrain::addNewChunk(float x, float z) {
 }
 
 
-std::vector<glm::vec3> Terrain::getNewEntityLocation(){
-    std::vector<glm::vec3> retVec;
+std::vector<glm::vec4> Terrain::getNewEntityLocation(){
+    std::vector<glm::vec4> retVec;
     for(glm::vec4 t : treeInfo){
-        glm::vec3 newVec = glm::vec3(t[0],t[1],t[2]);
+        // glm::vec3 newVec = glm::vec3(t[0],t[1],t[2]);
+        // retVec.push_back(newVec);
+
+        glm::vec4 newVec = t;
         retVec.push_back(newVec);
         // return newVec;
     }

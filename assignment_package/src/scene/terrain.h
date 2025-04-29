@@ -105,7 +105,7 @@ public:
     // see when the base code is run.
     void CreateTestScene();
 
-    std::vector<glm::vec3> getNewEntityLocation();
+    std::vector<glm::vec4> getNewEntityLocation();
 
     bool hasNewEntity();
 

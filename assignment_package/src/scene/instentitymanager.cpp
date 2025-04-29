@@ -18,19 +18,19 @@
 // use static class. one list of vector 3s for position and float for rotation
 
 // constructors
-InstEntityManager::InstEntityManager(std::vector<glm::vec3> positions, Terrain &terrain, const QString name, Player& player, OpenGLContext* context)
-    : InstancedDrawable(context), m_name(name), mcr_player(player), m_rotations(std::vector<float>(positions.size(), 0.f))
+InstEntityManager::InstEntityManager(std::vector<glm::vec4> positions, Terrain &terrain, const QString name, Player& player, OpenGLContext* context)
+    : InstancedDrawable(context), m_rotations(std::vector<float>(positions.size(), 0.f)), mcr_player(player), m_name(name)
 {
     int index = 0;
     for (auto& pos: positions) {
         if (m_name == "Snail") {
-            m_entities.push_back(mkU<Snail>(pos, terrain, player, 1, index));
+            m_entities.push_back(mkU<Snail>(glm::vec3(pos[0],pos[1],pos[2]), terrain, player, 1, index));
             index++;
         } else if (m_name == "Snowman") {
-            m_entities.push_back(mkU<Snowman>(pos, terrain, 2, index));
+            m_entities.push_back(mkU<Snowman>(glm::vec3(pos[0],pos[1],pos[2]), terrain, 2, index));
             index++;
         }  else if (m_name == "Tree") {
-            m_entities.push_back(mkU<Tree>(pos, terrain, 3, index));
+            m_entities.push_back(mkU<Tree>(glm::vec3(pos[0]+0.5,pos[1],pos[2]+0.5), terrain, 10, index));
             index++;
         }
     }

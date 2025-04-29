@@ -269,28 +269,28 @@ void MyGL::initializeGL()
 
 
 
-    std::vector<glm::vec3> posSnails = {};
-    posSnails.push_back(glm::vec3(0.f, 150.f, 0.f));
-    posSnails.push_back(glm::vec3(5.f, 150.f, 0.f));
-    posSnails.push_back(glm::vec3(0.f, 150.f, 20.f));
+    std::vector<glm::vec4> posSnails = {};
+    posSnails.push_back(glm::vec4(0.f, 150.f, 0.f,0.f));
+    posSnails.push_back(glm::vec4(5.f, 150.f, 0.f,0.f));
+    posSnails.push_back(glm::vec4(0.f, 150.f, 20.f,0.f));
     printGLErrorLog();
     m_entityManagerMap.insert({"Snail", mkU<InstEntityManager>(posSnails, m_terrain, QString("Snail"), m_player, this)});
 
-    std::vector<glm::vec3> posSnowmen = {};
-    // posSnowmen.push_back(glm::vec3(0.f, 170.f, 5.f));
-    // posSnowmen.push_back(glm::vec3(5.f, 150.f, 10.f));
-    //  posSnowmen.push_back(glm::vec3(10.f, 150.f, 15.f));
-    // m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
+    std::vector<glm::vec4> posSnowmen = {};
+    posSnowmen.push_back(glm::vec4(0.f, 170.f, 5.f,0.f));
+    posSnowmen.push_back(glm::vec4(5.f, 150.f, 10.f,0.f));
+     posSnowmen.push_back(glm::vec4(10.f, 150.f, 15.f,0.f));
+    m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
 
-    std::vector<glm::vec3> Tree = {};
+    std::vector<glm::vec4> Tree = {};
     std::cout << "SIZE: " << m_terrain.treeInfo.size() << std::endl;
     // for (glm::vec4 t : m_terrain.treeInfo){
     //     Tree.push_back(glm::vec3(t[0],t[1],t[2]));
     // }
     // m_terrain.treeInfo
-    Tree.push_back(glm::vec3(0.f, 170.f, 10.f));
-    Tree.push_back(glm::vec3(5.f, 170.f, 10.f));
-    m_entityManagerMap.insert({"Tree", mkU<InstEntityManager>(Tree, m_terrain, QString("Tree"), m_player, this)});
+    // Tree.push_back(glm::vec4(0.f, 170.f, 10.f,10));
+    // Tree.push_back(glm::vec4(5.f, 170.f, 10.f,50));
+    // m_entityManagerMap.insert({"Tree", mkU<InstEntityManager>(Tree, m_terrain, QString("Tree"), m_player, this)});
 }
 
 
@@ -343,14 +343,14 @@ void MyGL::tick() {
     //Adds new entity locations:
 
 
-    std::vector<glm::vec3> Tree = {};
+    std::vector<glm::vec4> Tree = {};
     if(m_terrain.hasNewEntity()){
-            std::vector<glm::vec3> newEntities = m_terrain.getNewEntityLocation();
-        for(glm::vec3 e : newEntities){
-                std::cout << "Entity Added at: "<< e[0] << e[1] << e[2] << std::endl;
+        std::vector<glm::vec4> newEntities = m_terrain.getNewEntityLocation();
+        for(glm::vec4 e : newEntities){
+                std::cout << "Entity Added at: "<< e[0] << e[1] << e[2] << "    " << e[3] << std::endl;
                 Tree.push_back(std::move(e));
         }
-        m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(Tree, m_terrain, QString("Snowman"), m_player, this)});
+        m_entityManagerMap.insert({"Tree", mkU<InstEntityManager>(Tree, m_terrain, QString("Tree"), m_player, this)});
     }
 
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline

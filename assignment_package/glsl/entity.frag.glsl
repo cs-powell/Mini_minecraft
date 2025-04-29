@@ -86,6 +86,7 @@ void main()
     //to simulate ambient lighting. This ensures that faces that are not
     //lit by our point light are not completely black.
 
+    lightIntensity = lightIntensity; //TEST
     // Compute final shaded color
 
 
@@ -93,9 +94,9 @@ void main()
     vec3 redFilter = vec3(2,1,1);
 
     if(water[0] == 1) {
-        out_Col = vec4(diffuseColor.rgb * lightIntensity * blueFilter, diffuseColor.a);
+        out_Col = vec4(diffuseColor.rgb * lightIntensity * blueFilter, diffuseColor.a) ;
     } else if(water[0] == 2){
-        out_Col = vec4(diffuseColor.rgb * lightIntensity * redFilter, diffuseColor.a);
+        out_Col = vec4(diffuseColor.rgb * lightIntensity * redFilter, diffuseColor.a) ;
     } else {
         out_Col = vec4(diffuseColor.rgb * lightIntensity, diffuseColor.a);
     }
