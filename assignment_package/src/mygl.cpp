@@ -772,6 +772,13 @@ void MyGL::slot_checkText(QString s) {
             }
         }
 
+
+    } else if (s.startsWith("I hate ", Qt::CaseInsensitive)) {
+        QStringList words = s.split(" ");
+        QString hateObject = words.back().toLower();
+        if (hateObject == m_player.m_name.toLower()) {
+            m_player.toggleIsHated();
+        }
     }
 }
 
