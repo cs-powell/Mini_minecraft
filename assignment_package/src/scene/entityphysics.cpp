@@ -316,10 +316,8 @@ std::vector<glm::vec3> EntityPhysics::getCollPts() {
 
 void EntityPhysics::createCollPts(const int height) {
     m_collPts.clear();
-
     float playerSize = 0.4f; // Half width/depth
     // float height = 1.0f;
-
     // Bottom and top quad (Y = 0 and Y = 1)
     for (int i = 0; i < height + 1; i++) {
         float y = static_cast<float>(i);

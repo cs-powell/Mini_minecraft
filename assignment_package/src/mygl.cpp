@@ -248,7 +248,10 @@ void MyGL::initializeGL()
 
     printGLErrorLog();
 
+    // std::vector<glm::vec4> firstTrees = m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
+    // std::vector<glm::vec4> treeInfo = std::vector<glm::vec4>();
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
+
 
     printGLErrorLog();
 
@@ -274,12 +277,17 @@ void MyGL::initializeGL()
     m_entityManagerMap.insert({"Snail", mkU<InstEntityManager>(posSnails, m_terrain, QString("Snail"), m_player, this)});
 
     std::vector<glm::vec3> posSnowmen = {};
-    posSnowmen.push_back(glm::vec3(0.f, 170.f, 5.f));
-    posSnowmen.push_back(glm::vec3(5.f, 150.f, 10.f));
-     posSnowmen.push_back(glm::vec3(10.f, 150.f, 15.f));
-    m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
+    // posSnowmen.push_back(glm::vec3(0.f, 170.f, 5.f));
+    // posSnowmen.push_back(glm::vec3(5.f, 150.f, 10.f));
+    //  posSnowmen.push_back(glm::vec3(10.f, 150.f, 15.f));
+    // m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
 
     std::vector<glm::vec3> Tree = {};
+    std::cout << "SIZE: " << m_terrain.treeInfo.size() << std::endl;
+    // for (glm::vec4 t : m_terrain.treeInfo){
+    //     Tree.push_back(glm::vec3(t[0],t[1],t[2]));
+    // }
+    // m_terrain.treeInfo
     Tree.push_back(glm::vec3(0.f, 170.f, 10.f));
     Tree.push_back(glm::vec3(5.f, 170.f, 10.f));
     m_entityManagerMap.insert({"Tree", mkU<InstEntityManager>(Tree, m_terrain, QString("Tree"), m_player, this)});
@@ -330,6 +338,21 @@ float MyGL::getDT() {
 void MyGL::tick() {
     m_terrain.addNewChunk(m_player.mcr_position.x, m_player.mcr_position.z);
     m_terrain.bufferVBOOutput();
+
+
+    //Adds new entity locations:
+
+
+    std::vector<glm::vec3> Tree = {};
+    if(m_terrain.hasNewEntity()){
+            std::vector<glm::vec3> newEntities = m_terrain.getNewEntityLocation();
+        for(glm::vec3 e : newEntities){
+                std::cout << "Entity Added at: "<< e[0] << e[1] << e[2] << std::endl;
+                Tree.push_back(std::move(e));
+        }
+        m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(Tree, m_terrain, QString("Snowman"), m_player, this)});
+    }
+
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
     float dT = getDT();
     m_player.tick(dT, m_inputs);
