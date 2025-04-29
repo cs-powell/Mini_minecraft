@@ -283,7 +283,6 @@ void MyGL::initializeGL()
     // m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
 
     std::vector<glm::vec4> Tree = {};
-    std::cout << "SIZE: " << m_terrain.treeInfo.size() << std::endl;
     // for (glm::vec4 t : m_terrain.treeInfo){
     //     Tree.push_back(glm::vec3(t[0],t[1],t[2]));
     // }
@@ -349,7 +348,6 @@ void MyGL::tick() {
     if(m_terrain.hasNewEntity()){
         std::vector<glm::vec4> newEntities = m_terrain.getNewEntityLocation();
         for(glm::vec4 e : newEntities){
-                std::cout << "Entity Added at: "<< e[0] << e[1] << e[2] << "    " << e[3] << std::endl;
                 Tree.push_back(std::move(e));
 
 

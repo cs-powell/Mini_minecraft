@@ -83,8 +83,6 @@ void Chunk::createVBOdata() {
 
     int minVertsOpaque = 0;
     int minVertsTrans = 0;
-    // colors will be hardcoded for testing
-    // For some reason I'm generating multiple layers... I should not be.
 
     // These represent (0,0), (1,0), (1,1), (0,1) scaled by tile size
     std::array<glm::vec2, 4> uvOffsets = {
@@ -186,8 +184,6 @@ void Chunk::createVBOdataOpaque() {
                                                    BlockNeighbor(glm::ivec3(0, 0, -1))};
 
     int minVerts = 0;
-    // colors will be hardcoded for testing
-    // For some reason I'm generating multiple layers... I should not be.
 
     // These represent (0,0), (1,0), (1,1), (0,1) scaled by tile size
     std::array<glm::vec2, 4> uvOffsets = {
@@ -236,8 +232,6 @@ void Chunk::createVBOdataOpaque() {
         }
     }
 
-    // buffer(posCol, idx); // can't call from thread
-
     hasVBO = true;
 }
 
@@ -247,7 +241,6 @@ void Chunk::createVBOdataOpaque() {
 
 
 void Chunk::createVBODataInThreadOpaque(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx) {
-    // if (idx.size() == 0) {
         std::array<BlockNeighbor, 6> blockNeighbors = {BlockNeighbor(glm::ivec3(1, 0, 0)),
                                                        BlockNeighbor(glm::ivec3(0, 1, 0)),
                                                        BlockNeighbor(glm::ivec3(0, 0, 1)),
@@ -256,7 +249,7 @@ void Chunk::createVBODataInThreadOpaque(std::vector<glm::vec4>& posCol, std::vec
                                                        BlockNeighbor(glm::ivec3(0, 0, -1))};
 
         int minVerts = 0;
-        // colors will be hardcoded for testing
+
         // These represent (0,0), (1,0), (1,1), (0,1) scaled by tile size
         std::array<glm::vec2, 4> uvOffsets = {
             glm::vec2(0, 0),
@@ -312,7 +305,6 @@ void Chunk::createVBODataInThreadOpaque(std::vector<glm::vec4>& posCol, std::vec
                 }
             }
         }
-    // }
 }
 
 void Chunk::createVBODataInThreadTrans(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx) {
@@ -327,8 +319,6 @@ void Chunk::createVBODataInThreadTrans(std::vector<glm::vec4>& posCol, std::vect
                                                    BlockNeighbor(glm::ivec3(0, 0, -1))};
 
     int minVerts = 0;
-    // colors will be hardcoded for testing
-    // For some reason I'm generating multiple layers... I should not be.
 
     // These represent (0,0), (1,0), (1,1), (0,1) scaled by tile size
     std::array<glm::vec2, 4> uvOffsets = {
@@ -407,8 +397,6 @@ void Chunk::createVBOdataTrans() {
                                                    BlockNeighbor(glm::ivec3(0, 0, -1))};
 
     int minVerts = 0;
-    // colors will be hardcoded for testing
-    // For some reason I'm generating multiple layers... I should not be.
 
     // These represent (0,0), (1,0), (1,1), (0,1) scaled by tile size
     std::array<glm::vec2, 4> uvOffsets = {
@@ -467,11 +455,6 @@ void Chunk::createVBOdataTrans() {
                                 idx.push_back(minVerts + i + 2);
                             }
                             minVerts += 4;
-
-                        // checks if block is on border of chunk or block is empty
-                        // if (!border(x, y, z, dx, dy, dz) || this->getLocalBlockAt(x + dx, y + dy, z + dz) == EMPTY) {
-
-                        // }
 
                     }
                 }
@@ -733,16 +716,12 @@ float Chunk::surflet2(glm::vec2 P, glm::vec2 gridPoint)
 
     // Get the random vector for the grid point
     glm::vec2 gradient = random2(gridPoint);
-    //  //std::cout << "gradient: " << gradient[0] << "," << gradient[1] << std::endl;
 
     // Get the vector from the grid point to P
     glm::vec2 diff = P - gridPoint;
-    //  //std::cout << "Diff: " << diff[0] << "," << diff[1] << std::endl;
 
     // Get the value of our height field by dotting grid->P with our gradient
     float height = glm::dot(diff, gradient);
-    //  //std::cout << "Height(surflet): " << height << std::endl;
-    //  //std::cout << "tX,tY" << tX << "," << tY << std::endl;
 
 
     // Scale our height field (i.e. reduce it) by our polynomial falloff function
@@ -765,22 +744,17 @@ glm::vec4 Chunk::buildTrees() {
     glm::vec4 spawnPositionHeight = glm::vec4();
     float treeNoise = PerlinNoise(glm::vec2(float(minX)+0.1f,float(minZ)+0.1f) * 3.f);
     treeNoise = abs(treeNoise);
-    // std::cout << "TREE NOISE: " << treeNoise << std::endl;
+
     int offset = int(14 * treeNoise);
-    // std::cout << "Within Chunk Offset: " << offset << std::endl;
     int level = 0;
     int treeRadius = 4;
     treeRadius = int(glm::floor(treeRadius * treeNoise+0.3)) + 2;
-    // std::cout << "Tree Radius:" << treeRadius << std::endl;
 
     int newX = 0+offset+treeRadius;
     int newZ = 0+offset+treeRadius;
 
-    // int treeHeight = int(20 * treeNoise);
     int treeProposedHeight = int(20 * fmax(0.2f,fmin(1.f,treeNoise+0.3)));
     int treeHeight = fmax(4,treeProposedHeight);
-    // int treeHeight = 10;
-    // std::cout << "Tree Height:" << treeHeight << std::endl;
 
 
     int groundLevel = 0;
@@ -895,68 +869,6 @@ float Chunk::returnCave(int x, int y, int z,float denom) {
 }
 
 void Chunk::populateChunk() {
-    //Archipelago
-    /* int biomeDenom = 300;
-    int mountainDenom = 30;
-    int grassDenom = 30;
-
-
-    //Bigger
-    // int biomeDenom = 100;
-    // int mountainDenom = 100;
-    // int grassDenom = 100;
-
-    for(int blockX = 0; blockX < 16; blockX++){
-        for(int blockZ = 0; blockZ< 16; blockZ++){
-            //Do magic
-            int currX = blockX + minX;
-            int currZ = blockZ + minZ;
-            float t = biomeBlender(currX,currZ,biomeDenom);
-            float mountainH = returnBlockStone(currX,currZ,mountainDenom);
-            mountainH = floor(mountainH);
-            float grassH = returnBlockDirt(currX,currZ,grassDenom);
-            grassH = floor(grassH);
-            t = glm::smoothstep(0.5f,0.6f,t);
-            t = 0.f;
-            float adjustH = glm::mix(grassH,mountainH,t);
-            adjustH = glm::floor(adjustH);
-            for(int blockY = 0; blockY< 256; blockY++){ //GOING UP A COLUMN
-
-                int currY = blockY;
-
-                //Work with the current values
-                if(currY >= 0 && currY <= 128){ //STONE 0 - 128
-                    setLocalBlockAt(blockX, currY, blockZ, STONE);
-                } else if(currY> 128 && currY<=255) { //Parse other Block Types
-                    if(t > 0.5 ) {
-                        if(currY <= adjustH) { //STONE
-                            if(currY > 200) {
-                                setLocalBlockAt(blockX, currY, blockZ, SNOW);
-                            } else {
-                                setLocalBlockAt(blockX, currY, blockZ, STONE);
-                            }
-                        } else if(currY > 128 && currY<=138) { //WATER:
-                            //If block has not been set yet, and is within y = 128-138, set to water
-                            setLocalBlockAt(blockX, currY, blockZ, WATER);
-                        }
-                    } else if(t <= 0.5) {
-                        if(currY == adjustH) {
-                            if(currY <138) {
-                                setLocalBlockAt(blockX, currY, blockZ, DIRT);
-                            } else {
-                                setLocalBlockAt(blockX, currY, blockZ, GRASS);
-                            }
-                        } else if(currY < adjustH){ //DIRT & GRASS
-                            setLocalBlockAt(blockX, currY, blockZ, DIRT);
-                        } else if(currY > 128 && currY<=138){ //WATER:
-                            setLocalBlockAt(blockX, currY, blockZ, WATER);
-                        }
-                    }
-                }
-
-            }
-        }
-    } */
 
     //Archipelago
     int biomeDenom = 300;
@@ -1100,25 +1012,3 @@ void Chunk::populateChunk() {
     //     }
     // }
 }
-
-/* void Chunk::buffer() {
-
-    if (idx.size() > 0) {
-        // indices
-        generateBuffer(INDEX);
-        bindBuffer(INDEX);
-        mp_context->glBufferData(GL_ELEMENT_ARRAY_BUFFER, idx.size() * sizeof(GLuint), idx.data(), GL_STATIC_DRAW);
-
-        indexCounts[INDEX] = idx.size();
-
-        // interleaved VBOs
-        generateBuffer(INTERLEAVED);
-        bindBuffer(INTERLEAVED);
-        mp_context->glBufferData(GL_ARRAY_BUFFER, posCol.size() * sizeof(glm::vec4), posCol.data(), GL_STATIC_DRAW);
-
-        hasVBO = true;
-    }
-=======
-    mp_context->printGLErrorLog();
->>>>>>> origin/check_2-merge_test
-} */

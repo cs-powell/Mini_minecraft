@@ -27,13 +27,11 @@ BlockTypeWorker::BlockTypeWorker(QMutex* m, QMutex* treeM, Chunk* c, std::vector
 void BlockTypeWorker::run() {
     chunk->populateChunk();
     glm::vec4 treePos = chunk->buildTrees();
-    std::cout << "Trees built" << std::endl;
     treeMutex->lock();
     treeInfo->push_back(std::move(treePos));
     treeMutex->unlock();
     mutex->lock();
     output->push_back(chunk);
     mutex->unlock();
-    std::cout << "Mutex Unlocked" << std::endl;
 
 }
