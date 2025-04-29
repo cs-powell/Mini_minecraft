@@ -137,7 +137,7 @@ private:
     glm::ivec3 globalToLocalCoords(const glm::ivec3 &pos, Direction dir) const;
     bool isTransparentBlock(BlockType b) const;
 public:
-    void buildTrees();
+    glm::vec4 buildTrees();
     float PerlinNoise(glm::vec2 uv);
     float surflet2(glm::vec2 P, glm::vec2 gridPoint);
     glm::vec2 random2( glm::vec2 p );

@@ -761,14 +761,27 @@ float Chunk::PerlinNoise(glm::vec2 uv)
     return surflet2(uv, uvXLYL) + surflet2(uv, uvXHYL) + surflet2(uv, uvXHYH) + surflet2(uv, uvXLYH);
 }
 
-void Chunk::buildTrees() {
+glm::vec4 Chunk::buildTrees() {
+    glm::vec4 spawnPositionHeight = glm::vec4();
     float treeNoise = PerlinNoise(glm::vec2(float(minX)+0.1f,float(minZ)+0.1f) * 3.f);
     treeNoise = abs(treeNoise);
     // std::cout << "TREE NOISE: " << treeNoise << std::endl;
     int offset = int(14 * treeNoise);
     // std::cout << "Within Chunk Offset: " << offset << std::endl;
-    int newX = 0+offset+3;
-    int newZ = 0+offset+3;
+    int level = 0;
+    int treeRadius = 4;
+    treeRadius = int(glm::floor(treeRadius * treeNoise+0.3)) + 2;
+    // std::cout << "Tree Radius:" << treeRadius << std::endl;
+
+    int newX = 0+offset+treeRadius;
+    int newZ = 0+offset+treeRadius;
+
+    // int treeHeight = int(20 * treeNoise);
+    int treeProposedHeight = int(20 * fmax(0.2f,fmin(1.f,treeNoise+0.3)));
+    int treeHeight = fmax(4,treeProposedHeight);
+    // int treeHeight = 10;
+    // std::cout << "Tree Height:" << treeHeight << std::endl;
+
 
     int groundLevel = 0;
     //Find ground level (first empty block)
@@ -787,26 +800,83 @@ void Chunk::buildTrees() {
 
 
 
-            //Build the tree starting from ground level
-            //Build the Trunk
-        for(int blockY = groundLevel; blockY<groundLevel+12; blockY++) {
-            setLocalBlockAt(newX, blockY, newZ, DIRT);
+        //Build the tree starting from ground level
+        //Build the Trunk
+
+        //DONT DO THIS STEP IF SPAWINING ENTITIES
+        for(int blockY = groundLevel; blockY<groundLevel+treeHeight; blockY++) {
+            setLocalBlockAt(newX, blockY, newZ, STONE);
         }
 
-        for(int blockY = groundLevel+6; blockY<groundLevel+12; blockY++){
+        //Spawn Point for the entity
+        spawnPositionHeight = glm::vec4(newX+minX,groundLevel,newZ+minZ,treeHeight);
+        std::cout << "SPAWN POS HEIGHT: " << spawnPositionHeight[0] << std::endl;
 
-            for(int blockX = newX-2; blockX<=newX+2; blockX++){
-                for(int blockZ = newZ-2; blockZ<=newZ+2; blockZ++){
-                    if(blockX != newX || blockZ != newZ){
-                        setLocalBlockAt(blockX, blockY, blockZ, GRASS);
-                    }
-                }
 
+        //Build Tree Leaves:
+
+        //RANDOMIZED TREE
+        // for(int blockY = groundLevel+6; blockY<(groundLevel+6+treeRadius); blockY++){
+        //     if(level == 0 || level == 1){
+        //         treeRadius = treeRadius;
+        //     } else if (treeRadius >=1) {
+        //         treeRadius = treeRadius - 1;
+        //     } else {
+        //         treeRadius = 1;
+        //     }
+
+        //     for(int blockX = newX-treeRadius; blockX<=newX+treeRadius; blockX++){
+        //         for(int blockZ = newZ-treeRadius; blockZ<=newZ+treeRadius; blockZ++){
+        //             if(blockX != newX || blockZ != newZ){
+        //                 setLocalBlockAt(blockX, blockY, blockZ, GRASS);
+        //             }
+        //         }
+        //     }
+
+        //     level = level+1;
+        // }
+
+
+        //DEFAULT TREE
+        treeRadius = 2;
+        for(int blockY = groundLevel+treeHeight-5; blockY<(groundLevel+treeHeight); blockY++){
+            if(level == 0 || level == 1){
+                treeRadius = treeRadius;
+            } else if ( level == 2) {
+                treeRadius = treeRadius - 1;
+            } else if (level == 3) {
+                treeRadius = treeRadius;
+            } else if(level == 4){
+                treeRadius = 0;
             }
 
+
+            // bool c0 = (level == 0) && (blockX = newX-treeRadius);
+            // bool c1 = (level == 1) && (blockZ = newZ+treeRadius);
+            // bool c2 = (level == 2) && (blockZ = newZ-treeRadius);
+            // bool c3 = (level == 3) && (blockX = newX+treeRadius);
+            bool corner = true;
+            for(int blockX = newX-treeRadius; blockX<=newX+treeRadius; blockX++){
+                for(int blockZ = newZ-treeRadius; blockZ<=newZ+treeRadius; blockZ++){
+                    if(blockX != newX || blockZ != newZ){
+                        //Missing Block Criteria
+
+
+                            setLocalBlockAt(blockX, blockY, blockZ, GRASS);
+
+                        // setLocalBlockAt(blockX, blockY, blockZ, GRASS);
+
+                    }
+                }
+            }
+
+            level = level+1;
         }
 
+
+
     }
+    return spawnPositionHeight;
 }
 
 

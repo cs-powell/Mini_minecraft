@@ -5,7 +5,7 @@
 
 Terrain::Terrain(OpenGLContext *context)
     : m_chunks(), m_generatedTerrain(), mp_context(context),
-    vboMutex(), blockMutex(), outputMutex(), vboWorkerOutput(),
+    vboMutex(), blockMutex(), outputMutex(), treeMutex(), vboWorkerOutput(),
     chunksWithCompletedBlockData(), prevZone(NULL), init(false)
 {}
 
@@ -207,6 +207,8 @@ void Terrain::addNewChunk(float x, float z) {
     // check if curr zone equals previous zone
     int64_t currZone = toKey(xFloor, zFloor);
 
+    // std::vector<glm::vec4> treeInfo = std::vector<glm::vec4>();
+
     if ((!init) || currZone != prevZone) {
 
         init = true;
@@ -258,7 +260,7 @@ void Terrain::addNewChunk(float x, float z) {
 
         // spawn BlockTypeWorker
         for (Chunk* chunk: chunksNeedingBlockData) {
-            BlockTypeWorker* w = new BlockTypeWorker(&vboMutex, chunk, &chunksWithCompletedBlockData);
+            BlockTypeWorker* w = new BlockTypeWorker(&vboMutex, &treeMutex, chunk, &chunksWithCompletedBlockData, &treeInfo);
             QThreadPool::globalInstance()->start(w);
         }
 
@@ -282,7 +284,28 @@ void Terrain::addNewChunk(float x, float z) {
     chunksWithCompletedBlockData.clear();
 
     vboMutex.unlock();
+    // return treeInfo;
 
+}
+
+
+std::vector<glm::vec3> Terrain::getNewEntityLocation(){
+    std::vector<glm::vec3> retVec;
+    for(glm::vec4 t : treeInfo){
+        glm::vec3 newVec = glm::vec3(t[0],t[1],t[2]);
+        retVec.push_back(newVec);
+        // return newVec;
+    }
+    treeInfo.clear();
+    return retVec;
+    // glm::vec3 newVec = glm::vec3(treeInfo.rbegin()[0],treeInfo.rbegin()[1],treeInfo.rbegin()[2]);
+    // glm::vec3 newVec = glm::vec3(0,150,0);
+    // treeInfo.clear();
+    // return newVec;
+}
+
+bool Terrain::hasNewEntity(){
+    return treeInfo.size() > 0;
 }
 
 void Terrain::bufferVBOOutput() {
