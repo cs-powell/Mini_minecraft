@@ -1,3 +1,19 @@
+# Milestone 3:
+## -- Christopher Powell
+### Explanation
+
+### Difficulties
+
+## QSound and Onscreen GUI -- Trini Feng
+### Explanation
+
+### Difficulties
+
+##  -- Zach Rentala 
+### Explanation
+
+### Difficulties
+
 # Milestone 2:
 ## Caves -- Christopher Powell
 ### Explanation
