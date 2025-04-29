@@ -64,6 +64,7 @@ private:
     QMutex blockMutex;
     QMutex vboMutex;
     QMutex outputMutex;
+    QMutex treeMutex;
 
     std::vector<Chunk*> chunksWithCompletedBlockData;
 
@@ -104,6 +105,10 @@ public:
     // see when the base code is run.
     void CreateTestScene();
 
+    std::vector<glm::vec4> getNewEntityLocation();
+
+    bool hasNewEntity();
+
     void addNewChunk(float x, float z);
     void renderNewChunk(int x, int z);
 
@@ -117,4 +122,6 @@ public:
     void bufferVBOOutput();
 
     void editChunk(Chunk* c);
+
+    std::vector<glm::vec4> treeInfo;
 };

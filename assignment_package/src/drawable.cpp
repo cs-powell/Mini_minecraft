@@ -46,7 +46,7 @@ bool Drawable::bindBuffer(BufferType buf) {
     if(bufGenerated[buf]) {
         // Should you have more than one kind of index buffer,
         // make sure to update this conditional to include them.
-        (buf == INDEX_OPAQUE || buf == INDEX_TRANS) ?
+        (buf == INDEX_OPAQUE || buf == INDEX_TRANS || buf == INDEX) ?
         mp_context->glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, bufHandles[buf]) :
         mp_context->glBindBuffer(GL_ARRAY_BUFFER, bufHandles[buf]);
     }
@@ -69,9 +69,9 @@ void InstancedDrawable::clearOffsetBuf() {
         bufGenerated[INSTANCED_OFFSET] = false;
     }
 }
-void InstancedDrawable::clearColorBuf() {
-    if(bufGenerated[COLOR]) {
-        mp_context->glDeleteBuffers(1, &bufHandles[COLOR]);
-        bufGenerated[COLOR] = false;
+void InstancedDrawable::clearUVBuf() {
+    if(bufGenerated[UV]) {
+        mp_context->glDeleteBuffers(1, &bufHandles[UV]);
+        bufGenerated[UV] = false;
     }
 }

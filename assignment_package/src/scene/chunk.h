@@ -14,7 +14,7 @@
 // block types, but in the scope of this project we'll never get anywhere near that many.
 enum BlockType : unsigned char
 {
-    EMPTY, GRASS, DIRT, STONE, WATER, SNOW, LAVA, ICE, BEDROCK
+    EMPTY, GRASS, DIRT, STONE, WATER, SNOW, LAVA, ICE, BEDROCK, LEAF
 };
 
 // The six cardinal directions in 3D space
@@ -137,6 +137,10 @@ private:
     glm::ivec3 globalToLocalCoords(const glm::ivec3 &pos, Direction dir) const;
     bool isTransparentBlock(BlockType b) const;
 public:
+    glm::vec4 buildTrees();
+    float PerlinNoise(glm::vec2 uv);
+    float surflet2(glm::vec2 P, glm::vec2 gridPoint);
+    glm::vec2 random2( glm::vec2 p );
     const float UV_TILE_SIZE = 1.f / 16.f;
     Chunk(int x, int z, OpenGLContext* context);
     BlockType getLocalBlockAt(unsigned int x, unsigned int y, unsigned int z) const;
@@ -176,8 +180,8 @@ public:
 
     void buffer(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx, bool isOpaque);
 
-    glm::vec3 random3(glm::vec3 p );
-    float surflet(glm::vec3 p, glm::vec3 gridPoint);
-    float perlinNoise3D(glm::vec3 p);
+    static glm::vec3 random3(glm::vec3 p );
+    static float surflet(glm::vec3 p, glm::vec3 gridPoint);
+    static float perlinNoise3D(glm::vec3 p);
     float returnCave(int x, int y, int z,float denom);
 };

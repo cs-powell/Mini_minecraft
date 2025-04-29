@@ -1,9 +1,11 @@
 #include "blocktypeworker.h"
 #include "terrain.h"
 #include "chunk.h"
+#include <iostream>
+#include <ostream>
 
 BlockTypeWorker::BlockTypeWorker()
-    : QRunnable()
+    : QRunnable(),treeInfo()
 {}
 
 BlockTypeWorker::BlockTypeWorker(QMutex* m, Terrain* t, int x, int z, std::vector<Chunk*>* output)
@@ -18,15 +20,20 @@ BlockTypeWorker::BlockTypeWorker(QMutex* m, Chunk* c)
     : QRunnable(), mutex(m), chunk(c)
 {}
 
-BlockTypeWorker::BlockTypeWorker(QMutex* m, Chunk* c, std::vector<Chunk*>* output)
-    : QRunnable(), mutex(m), chunk(c), output(output)
+BlockTypeWorker::BlockTypeWorker(QMutex* m, QMutex* treeM, Chunk* c, std::vector<Chunk*>* output, std::vector<glm::vec4> *treeInfo)
+    : QRunnable(), mutex(m), treeMutex(treeM), chunk(c), treeInfo(treeInfo),output(output)
 {}
 
 void BlockTypeWorker::run() {
     chunk->populateChunk();
+    glm::vec4 treePos = chunk->buildTrees();
+    std::cout << "Trees built" << std::endl;
+    treeMutex->lock();
+    treeInfo->push_back(std::move(treePos));
+    treeMutex->unlock();
     mutex->lock();
-    // terrain->populateChunk(x, z);
-    // mutex->lock();
     output->push_back(chunk);
     mutex->unlock();
+    std::cout << "Mutex Unlocked" << std::endl;
+
 }

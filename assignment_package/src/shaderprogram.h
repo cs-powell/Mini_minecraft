@@ -23,7 +23,7 @@ public:
     bool m_isReloading;
 
     // NEW
-    GLuint m_textureHandle;
+    // GLuint m_textureHandle;
 
 public:
     ShaderProgram(OpenGLContext* context);

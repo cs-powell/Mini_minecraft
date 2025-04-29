@@ -241,6 +241,11 @@ void Chunk::createVBOdataOpaque() {
     hasVBO = true;
 }
 
+
+
+
+
+
 void Chunk::createVBODataInThreadOpaque(std::vector<glm::vec4>& posCol, std::vector<GLuint>& idx) {
     // if (idx.size() == 0) {
         std::array<BlockNeighbor, 6> blockNeighbors = {BlockNeighbor(glm::ivec3(1, 0, 0)),
@@ -569,9 +574,11 @@ glm::vec2 Chunk::getUVStartCoord(const BlockType b, const Direction dir) const {
     case BEDROCK:
         // LAVA
         return glm::vec2(1, 14) * UV_TILE_SIZE;
+    case LEAF:
+        return glm::vec2(4, 12) * UV_TILE_SIZE;
     default:
         // Other block types are not yet handled, so we default to debug purple
-        return glm::vec2(7, 1) * UV_TILE_SIZE;
+        return glm::vec2(10, 1) * UV_TILE_SIZE;
     }
 }
 
@@ -710,6 +717,169 @@ float Chunk::perlinNoise3D(glm::vec3 p) { //BIG HOLE NOISE
     }
     return surfletSum;
 }
+
+
+glm::vec2 Chunk::random2( glm::vec2 p ) {
+    return glm::normalize(2.f * glm::fract(  glm::sin(glm::vec2(  glm::dot(p,glm::vec2(127.1,311.7)),  glm::dot(p,glm::vec2(269.5,183.3)) ))*43758.5453f) - 1.f);
+}
+
+float Chunk::surflet2(glm::vec2 P, glm::vec2 gridPoint)
+{
+    // Compute falloff function by converting linear distance to a polynomial (quintic smootherstep function)
+    float distX = abs(P.x - gridPoint.x);
+    float distY = abs(P.y - gridPoint.y);
+    float tX = 1 - 6 * pow(distX, 5.0) + 15 * pow(distX, 4.0) - 10 * pow(distX, 3.0);
+    float tY = 1 - 6 * pow(distY, 5.0) + 15 * pow(distY, 4.0) - 10 * pow(distY, 3.0);
+
+    // Get the random vector for the grid point
+    glm::vec2 gradient = random2(gridPoint);
+    //  //std::cout << "gradient: " << gradient[0] << "," << gradient[1] << std::endl;
+
+    // Get the vector from the grid point to P
+    glm::vec2 diff = P - gridPoint;
+    //  //std::cout << "Diff: " << diff[0] << "," << diff[1] << std::endl;
+
+    // Get the value of our height field by dotting grid->P with our gradient
+    float height = glm::dot(diff, gradient);
+    //  //std::cout << "Height(surflet): " << height << std::endl;
+    //  //std::cout << "tX,tY" << tX << "," << tY << std::endl;
+
+
+    // Scale our height field (i.e. reduce it) by our polynomial falloff function
+    float result = height * tX * tY;
+    return result;
+}
+
+float Chunk::PerlinNoise(glm::vec2 uv)
+{
+    // Tile the space
+    glm::vec2 uvXLYL = glm::floor(uv);
+    glm::vec2 uvXHYL = uvXLYL + glm::vec2(1.f,0);
+    glm::vec2 uvXHYH = uvXLYL + glm::vec2(1.f,1.f);
+    glm::vec2 uvXLYH = uvXLYL + glm::vec2(0.f,1.f);
+
+    return surflet2(uv, uvXLYL) + surflet2(uv, uvXHYL) + surflet2(uv, uvXHYH) + surflet2(uv, uvXLYH);
+}
+
+glm::vec4 Chunk::buildTrees() {
+    glm::vec4 spawnPositionHeight = glm::vec4();
+    float treeNoise = PerlinNoise(glm::vec2(float(minX)+0.1f,float(minZ)+0.1f) * 3.f);
+    treeNoise = abs(treeNoise);
+    // std::cout << "TREE NOISE: " << treeNoise << std::endl;
+    int offset = int(14 * treeNoise);
+    // std::cout << "Within Chunk Offset: " << offset << std::endl;
+    int level = 0;
+    int treeRadius = 4;
+    treeRadius = int(glm::floor(treeRadius * treeNoise+0.3)) + 2;
+    // std::cout << "Tree Radius:" << treeRadius << std::endl;
+
+    int newX = 0+offset+treeRadius;
+    int newZ = 0+offset+treeRadius;
+
+    // int treeHeight = int(20 * treeNoise);
+    int treeProposedHeight = int(20 * fmax(0.2f,fmin(1.f,treeNoise+0.3)));
+    int treeHeight = fmax(4,treeProposedHeight);
+    // int treeHeight = 10;
+    // std::cout << "Tree Height:" << treeHeight << std::endl;
+
+
+    int groundLevel = 0;
+    //Find ground level (first empty block)
+    for(int blockY = 129; blockY<140; blockY++) {
+        if(getLocalBlockAt(newX,blockY,newZ) != EMPTY){
+
+        } else {
+            groundLevel = blockY;
+            break;
+        }
+    }
+
+    if(getLocalBlockAt(newX,groundLevel-1,newZ) == WATER){
+        //Don't build a tree on water
+    } else {
+
+
+
+        //Build the tree starting from ground level
+        //Build the Trunk
+
+        //DONT DO THIS STEP IF SPAWINING ENTITIES
+        // for(int blockY = groundLevel; blockY<groundLevel+treeHeight; blockY++) {
+        //     setLocalBlockAt(newX, blockY, newZ, STONE);
+        // }
+
+        //Spawn Point for the entity
+        spawnPositionHeight = glm::vec4(newX+minX,groundLevel,newZ+minZ,treeHeight);
+        std::cout << "SPAWN POS HEIGHT: " << spawnPositionHeight[0] << std::endl;
+
+
+        //Build Tree Leaves:
+
+        //RANDOMIZED TREE
+        // for(int blockY = groundLevel+6; blockY<(groundLevel+6+treeRadius); blockY++){
+        //     if(level == 0 || level == 1){
+        //         treeRadius = treeRadius;
+        //     } else if (treeRadius >=1) {
+        //         treeRadius = treeRadius - 1;
+        //     } else {
+        //         treeRadius = 1;
+        //     }
+
+        //     for(int blockX = newX-treeRadius; blockX<=newX+treeRadius; blockX++){
+        //         for(int blockZ = newZ-treeRadius; blockZ<=newZ+treeRadius; blockZ++){
+        //             if(blockX != newX || blockZ != newZ){
+        //                 setLocalBlockAt(blockX, blockY, blockZ, GRASS);
+        //             }
+        //         }
+        //     }
+
+        //     level = level+1;
+        // }
+
+
+        //DEFAULT TREE
+        treeRadius = 2;
+        for(int blockY = groundLevel+treeHeight-5; blockY<(groundLevel+treeHeight); blockY++){
+            if(level == 0 || level == 1){
+                treeRadius = treeRadius;
+            } else if ( level == 2) {
+                treeRadius = treeRadius - 1;
+            } else if (level == 3) {
+                treeRadius = treeRadius;
+            } else if(level == 4){
+                treeRadius = 0;
+            }
+
+
+            // bool c0 = (level == 0) && (blockX = newX-treeRadius);
+            // bool c1 = (level == 1) && (blockZ = newZ+treeRadius);
+            // bool c2 = (level == 2) && (blockZ = newZ-treeRadius);
+            // bool c3 = (level == 3) && (blockX = newX+treeRadius);
+            bool corner = true;
+            for(int blockX = newX-treeRadius; blockX<=newX+treeRadius; blockX++){
+                for(int blockZ = newZ-treeRadius; blockZ<=newZ+treeRadius; blockZ++){
+                    if(blockX != newX || blockZ != newZ){
+                        //Missing Block Criteria
+
+
+                            setLocalBlockAt(blockX, blockY, blockZ, LEAF);
+
+                        // setLocalBlockAt(blockX, blockY, blockZ, GRASS);
+
+                    }
+                }
+            }
+
+            level = level+1;
+        }
+
+
+
+    }
+    return spawnPositionHeight;
+}
+
+
 
 float Chunk::returnCave(int x, int y, int z,float denom) {
     float noiseOffset = 1.0f;
@@ -875,57 +1045,60 @@ void Chunk::populateChunk() {
             }
         }
     }
+
+    // buildTrees(minX,minZ);
+
     //CARVE
-    for(int blockX = 0; blockX< 16; blockX++) {
-        for(int blockZ = 0; blockZ< 16; blockZ++) {
-            for(int blockY = 0; blockY<= 138; blockY++) {
-                int currX = blockX +minX;
-                int currZ = blockZ +minZ;
-                float offset = fbm(glm::vec2(float(currX),float(currZ)));
-                if(blockY > 128) {
-                    float noise = perlinNoise3D(glm::vec3(currX,blockY,currZ) / 90.f);
-                    if(noise > 0.05) {
-                        // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
-                    } else {
-                    }
+    // for(int blockX = 0; blockX< 16; blockX++) {
+    //     for(int blockZ = 0; blockZ< 16; blockZ++) {
+    //         for(int blockY = 0; blockY<= 138; blockY++) {
+    //             int currX = blockX +minX;
+    //             int currZ = blockZ +minZ;
+    //             float offset = fbm(glm::vec2(float(currX),float(currZ)));
+    //             if(blockY > 128) {
+    //                 float noise = perlinNoise3D(glm::vec3(currX,blockY,currZ) / 90.f);
+    //                 if(noise > 0.05) {
+    //                     // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+    //                 } else {
+    //                 }
 
-                } else {
-                    // float noise =  0.5 + 0.5 * Pseudo3dNoise(glm::vec3(float(blockX+0.3f)/2.f,float(blockY+0.3f)/2.f,float(blockZ+0.3f))/40.f);
-                    // METHOD 2: Best so far
-                    float noise1 = perlinNoise3D(glm::vec3(float(currX +0.3f),float(currZ +0.3f),float(blockY+0.3f)*5.f) / 40.f);
-                    //METHOD 3
-                    // float tempDenom = 1000.f;
-                    // float newX = WorleyNoise(glm::vec2(blockX+0.3f,blockZ+0.3f)/tempDenom);
-                    // float newY = WorleyNoise(glm::vec2(blockZ+0.3f,blockY+0.3f)/tempDenom);
-                    // float newZ = WorleyNoise(glm::vec2(blockZ+0.3f,blockX+0.3f)/tempDenom);
-                    // float noise = perlinNoise3D(glm::vec3(newX*blockX,newZ*blockZ,newY*blockY) / 400.f);
-                    //METHOD 4: SECOND BEST
-                    // float noise2 = perlinNoise3D(glm::vec3(blockX,blockZ,blockY) / 25.f);
-                    float noise2 = perlinNoise3D(glm::vec3(currX,blockY,currZ) / 25.f);
-                    float noise = noise2*0.2/noise1;
+    //             } else {
+    //                 // float noise =  0.5 + 0.5 * Pseudo3dNoise(glm::vec3(float(blockX+0.3f)/2.f,float(blockY+0.3f)/2.f,float(blockZ+0.3f))/40.f);
+    //                 // METHOD 2: Best so far
+    //                 float noise1 = perlinNoise3D(glm::vec3(float(currX +0.3f),float(currZ +0.3f),float(blockY+0.3f)*5.f) / 40.f);
+    //                 //METHOD 3
+    //                 // float tempDenom = 1000.f;
+    //                 // float newX = WorleyNoise(glm::vec2(blockX+0.3f,blockZ+0.3f)/tempDenom);
+    //                 // float newY = WorleyNoise(glm::vec2(blockZ+0.3f,blockY+0.3f)/tempDenom);
+    //                 // float newZ = WorleyNoise(glm::vec2(blockZ+0.3f,blockX+0.3f)/tempDenom);
+    //                 // float noise = perlinNoise3D(glm::vec3(newX*blockX,newZ*blockZ,newY*blockY) / 400.f);
+    //                 //METHOD 4: SECOND BEST
+    //                 // float noise2 = perlinNoise3D(glm::vec3(blockX,blockZ,blockY) / 25.f);
+    //                 float noise2 = perlinNoise3D(glm::vec3(currX,blockY,currZ) / 25.f);
+    //                 float noise = noise2*0.2/noise1;
 
-                    noise = abs(noise);
-                    if(noise > 0.2) {
-                        if(blockY < 25 && blockY > 0) {
-                            this->setLocalBlockAt(blockX, blockY, blockZ, LAVA);
-                        } else {
-                            this->setLocalBlockAt(blockX, blockY, blockZ, EMPTY);
-                        }
-                    } else {
-                        // setGlobalBlockAt(blockX, blockY, blockZ, STONE);
-                        // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
-                    }
-                }
-            }
-        }
-    }
+    //                 noise = abs(noise);
+    //                 if(noise > 0.2) {
+    //                     if(blockY < 25 && blockY > 0) {
+    //                         this->setLocalBlockAt(blockX, blockY, blockZ, LAVA);
+    //                     } else {
+    //                         this->setLocalBlockAt(blockX, blockY, blockZ, EMPTY);
+    //                     }
+    //                 } else {
+    //                     // setGlobalBlockAt(blockX, blockY, blockZ, STONE);
+    //                     // setGlobalBlockAt(blockX, blockY, blockZ, EMPTY);
+    //                 }
+    //             }
+    //         }
+    //     }
+    // }
 
-    //Set Bedrock
-    for(int blockX = minX; blockX< minX+16; blockX++){
-        for(int blockZ = minZ; blockZ< minZ+16; blockZ++){
-            this->setLocalBlockAt(blockX - minX, 0, blockZ - minZ, BEDROCK);
-        }
-    }
+    // //Set Bedrock
+    // for(int blockX = minX; blockX< minX+16; blockX++){
+    //     for(int blockZ = minZ; blockZ< minZ+16; blockZ++){
+    //         this->setLocalBlockAt(blockX - minX, 0, blockZ - minZ, BEDROCK);
+    //     }
+    // }
 }
 
 /* void Chunk::buffer() {

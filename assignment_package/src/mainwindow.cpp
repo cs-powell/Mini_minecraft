@@ -18,6 +18,9 @@ MainWindow::MainWindow(QWidget *parent) :
     connect(ui->mygl, SIGNAL(sig_sendPlayerLook(QString)), &playerInfoWindow, SLOT(slot_setLookText(QString)));
     connect(ui->mygl, SIGNAL(sig_sendPlayerChunk(QString)), &playerInfoWindow, SLOT(slot_setChunkText(QString)));
     connect(ui->mygl, SIGNAL(sig_sendPlayerTerrainZone(QString)), &playerInfoWindow, SLOT(slot_setZoneText(QString)));
+
+    // NEW - connect sound effect in MyGL to text box
+    connect(&playerInfoWindow, SIGNAL(sig_sendText(QString)), ui->mygl, SLOT(slot_checkText(QString)));
 }
 
 MainWindow::~MainWindow()
