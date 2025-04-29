@@ -197,9 +197,10 @@ void ShaderProgram::draw(Drawable &d) {
     useMe();
     context->printGLErrorLog();
 
+    // HERE IS WHERE HOTBAR WORKS!!! THE 4 IS HARDCODED SHOULD BE texture handle
     // context->glActiveTexture(GL_TEXTURE0); // Activate texture unit 0
     // context->printGLErrorLog();
-    // context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
+    // context->glBindTexture(GL_TEXTURE_2D, 4);   // This must be the actual texture used
     // context->printGLErrorLog();
     // context->glUniform1i(context->glGetUniformLocation(prog, "textureSampler"), 0);
 
@@ -303,6 +304,8 @@ void ShaderProgram::drawInstanced(InstancedDrawable &d) {
     }
     useMe();
 
+    // there are instances: std::cout << "Elem count: " << d.elemCount(INDEX_OPAQUE) << ", Instance count: " << d.instanceCount() << std::endl;
+
     // context->glActiveTexture(GL_TEXTURE1); // Activate texture unit 0
     // context->printGLErrorLog();
     // context->glBindTexture(GL_TEXTURE_2D, m_textureHandle);   // This must be the actual texture used
@@ -369,8 +372,11 @@ void ShaderProgram::drawInstanced(InstancedDrawable &d) {
 
     if (m_attribs["vs_Pos"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Pos"]);
     if (m_attribs["vs_Nor"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_Nor"]);
-    if (m_attribs["vs_UVInstanced"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_UVInstanced"]);
-    if (m_attribs["vs_OffsetInstanced"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_OffsetInstanced"]);
+    if (m_attribs["vs_UV"] != -1) context->glDisableVertexAttribArray(m_attribs["vs_UV"]);
+    if (m_attribs["vs_OffsetInstanced"] != -1) {
+        context->glDisableVertexAttribArray(m_attribs["vs_OffsetInstanced"]);
+        context->glVertexAttribDivisor(m_attribs["vs_OffsetInstanced"], 0);
+    }
 
     context->printGLErrorLog();
 }

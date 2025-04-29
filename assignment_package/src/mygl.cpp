@@ -277,10 +277,10 @@ void MyGL::initializeGL()
     m_entityManagerMap.insert({"Snail", mkU<InstEntityManager>(posSnails, m_terrain, QString("Snail"), m_player, this)});
 
     std::vector<glm::vec3> posSnowmen = {};
-    posSnowmen.push_back(glm::vec3(0.f, 170.f, 5.f));
-    posSnowmen.push_back(glm::vec3(5.f, 150.f, 10.f));
-     posSnowmen.push_back(glm::vec3(10.f, 150.f, 15.f));
-    m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
+    // posSnowmen.push_back(glm::vec3(0.f, 170.f, 5.f));
+    // posSnowmen.push_back(glm::vec3(5.f, 150.f, 10.f));
+    //  posSnowmen.push_back(glm::vec3(10.f, 150.f, 15.f));
+    // m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(posSnowmen, m_terrain, QString("Snowman"), m_player, this)});
 
     std::vector<glm::vec3> Tree = {};
     std::cout << "SIZE: " << m_terrain.treeInfo.size() << std::endl;
@@ -350,7 +350,7 @@ void MyGL::tick() {
                 std::cout << "Entity Added at: "<< e[0] << e[1] << e[2] << std::endl;
                 Tree.push_back(std::move(e));
         }
-        m_entityManagerMap.insert({"Tree", mkU<InstEntityManager>(Tree, m_terrain, QString("Tree"), m_player, this)});
+        m_entityManagerMap.insert({"Snowman", mkU<InstEntityManager>(Tree, m_terrain, QString("Snowman"), m_player, this)});
     }
 
     update(); // Calls paintGL() as part of a larger QOpenGLWidget pipeline
@@ -451,13 +451,14 @@ void MyGL::paintGL() {
     // set time
     // sendUnifVarsHelper(m_progLambert, "lambert");
     renderTerrain();
-    bindTextureHelper(m_progFlat, "flat");
+
     bindTextureHelper(m_progInstanced, "instanced");
     bindTextureHelper(m_inventory, "inventory");
     bindTextureHelper(m_sItem, "sitem");
 
     printGLErrorLog();
     bindTextureHelper(m_progLambert, "lambert");
+    // bindTextureHelper(m_hotbar, "hotbar");
 
     // m_progEntity.useMe();
     // this->glUniform1i(this->glGetUniformLocation(m_progEntity.prog, "textureSampler"), 0);
@@ -469,6 +470,7 @@ void MyGL::paintGL() {
     // // float elapsedSec = (QDateTime::currentMSecsSinceEpoch() - m_startTime) / 1000.f;
     // m_progEntity.setUnifFloat("u_Time", elapsedSec);
     // printGLErrorLog();
+    bindTextureHelper(m_progEntity, "entity");
     drawEntities(&m_progEntity);
 
 
@@ -485,6 +487,8 @@ void MyGL::paintGL() {
     m_sky.draw(m_skybox);
 
     if (inventoryOpen) {
+        bindTextureHelper(m_progFlat, "hotbar");
+
         m_progFlat.useMe();
         glDisable(GL_DEPTH_TEST);
 
@@ -496,6 +500,9 @@ void MyGL::paintGL() {
         // x: 0 - 0.9, y: 0 - 0.1?
         glm::vec4 testOne = model * glm::vec4(0, 0, 0, 0);
         glm::vec4 testTwo = model * glm::vec4(9, 1, 0, 0);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, 4);
+        // glUniform1i(glGetUniformLocation(, "textureSampler"), 0);
         m_progFlat.draw(m_hotbar);
 
         glm::mat4 invModel = glm::mat4();
@@ -505,9 +512,16 @@ void MyGL::paintGL() {
         if (sItem.getIndex() != -1) {
             glm::mat4 itemModel = model;
             itemModel = glm::translate(itemModel, glm::vec3(sItem.getIndex(), 0.f, 0.f));
+            m_sItem.useMe();
+            bindTextureHelper(m_sItem, "sitem");
             m_sItem.setUnifMat4("u_Model", itemModel);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, 6);
             m_sItem.draw(sItem);
         }
+
+        m_inventory.useMe();
+        bindTextureHelper(m_inventory, "inventory");
 
         for (int i = 0; i < 9; i++) {
             auto& invBlock = inventory[i];

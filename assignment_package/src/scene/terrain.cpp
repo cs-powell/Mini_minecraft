@@ -167,6 +167,7 @@ void Terrain::draw(int minX, int maxX, int minZ, int maxZ, ShaderProgram *shader
             // chunk->destroyVBOdata();
         }
     } */
+    shaderProgram->useMe();
     mp_context->printGLErrorLog();
     // draw opaque
     for(int x = minX; x < maxX; x += 16) {
