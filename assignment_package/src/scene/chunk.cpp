@@ -879,8 +879,8 @@ void Chunk::populateChunk() {
     // int mountainDenom = 100;
     // int grassDenom = 100;
     int testVar = 0;
-    for(int blockX = 0; blockX< 16; blockX++){
-        for(int blockZ = 0; blockZ< 16; blockZ++){
+    for(int blockX = 0; blockX< 16; blockX++) {
+        for(int blockZ = 0; blockZ< 16; blockZ++) {
             //Do magic
             int currX = blockX + minX;
             int currZ = blockZ + minZ;
@@ -960,7 +960,7 @@ void Chunk::populateChunk() {
 
     // buildTrees(minX,minZ);
 
-    //CARVE
+    //CARVE (Cave Generation, only enable by uncommenting the below section if you have a beefy computer haha)
     // for(int blockX = 0; blockX< 16; blockX++) {
     //     for(int blockZ = 0; blockZ< 16; blockZ++) {
     //         for(int blockY = 0; blockY<= 138; blockY++) {
@@ -1005,10 +1005,10 @@ void Chunk::populateChunk() {
     //     }
     // }
 
-    // //Set Bedrock
-    // for(int blockX = minX; blockX< minX+16; blockX++){
-    //     for(int blockZ = minZ; blockZ< minZ+16; blockZ++){
-    //         this->setLocalBlockAt(blockX - minX, 0, blockZ - minZ, BEDROCK);
-    //     }
-    // }
+    // //Set Bedrock Manually Helper
+    for(int blockX = minX; blockX< minX+16; blockX++){
+        for(int blockZ = minZ; blockZ< minZ+16; blockZ++){
+            this->setLocalBlockAt(blockX - minX, 0, blockZ - minZ, BEDROCK);
+        }
+    }
 }

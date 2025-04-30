@@ -253,34 +253,22 @@ vec3 duskLerp(float t) {
 
 void main()
 {
-    // vec3 horizon = vec3(1,1,1);
-    // vec3 color = (ray.dir + vec3(1.f)) / 2;
-    // outColor = vec4(color,0.f);
-    // outColor = vec4(fs_UV,1.f,1.f); //UVs
-    // outColor = fs_Pos; //Position
-    //THe stuff that is working:
     Ray ray = raycast();
-    // outColor = vec4(abs(ray.dir.y) * vec3(255, 206, 235),1.f);
 
     float t = clamp(dot(ray.dir, vec3(0, 1, 0)), 0, 1);
-
+    //Sun and Moon Movement based on U_Time
     float timeVar = float(u_Time/10);
     float x = cos(timeVar) * cos(180);
     float y = sin(timeVar);
     float z = cos(timeVar) * sin(180);
-       // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
-           // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
     vec3 sunDir = normalize(vec3(x, y, z));
 
 
 
     float angle = acos(dot(ray.dir, sunDir)) * 360.0 / PI;
 
-
-    //SQUARE SUN TESTING ZONE: BEGIN
+    //Sun representations
     vec3 sunC1 = normalize(vec3(x, y, z));
-
-
     vec3 sunC2 = normalize(vec3(x, y, z)*-1);
     vec3 sunC3 = normalize(vec3(x, y, z));
     vec3 sunC4 = normalize(vec3(x, y, z));
@@ -296,10 +284,9 @@ void main()
     float angle4 = acos(dot(ray.dir, sunC4)) * 360.0 / PI;
     float sunSize1 = 10;
 
-    // float dayNightCycle = float((int(u_Time)%1000))/1000.f;
     float dayNightCycle = sin(u_Time/10) + 0.2;
 
-
+    //Alternative Star Noise Setups
     // float starNoise = WorleyNoise3D(fs_Pos.xyz * 10);
     // float starNoise = WorleyNoise3D(vec3(0.5,0.5,0.5) * 10);
     // float starNoise = worleyFBM(fs_Pos.xyz * 10);
@@ -348,16 +335,15 @@ void main()
                     dayNightCycle = dayNightCycle *-1;
                     outColor = (vec4(0.5f,0.5f,0.5f,1.f) + vec4(0.5f,0.5f,0.5f,1.f)*starFlicker)  * vec4(dayNightCycle,dayNightCycle,dayNightCycle,1.f);
                 } else {
-                    // outColor = vec4(mix(morningLerp(t),vec3(0.f),dayNightCycle+0.2) * dayNightCycle,1.f);
-                    // outColor = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle,1.f);
+
                     outColor = vec4(vec3(0.f),1.f);
                 }
             } else {
                 //Shift dayNight Cycle into a 0->2 Range
                 // dayNightCycle = dayNightCycle + 1.f;
+
                 if(dayNightCycle > 0 && dayNightCycle <=0.5){ //Horizon to 45, 45 down to Horizon
                     outColor = vec4(mix(morningLerp(t),dayLerp(t),dayNightCycle) * dayNightCycle* dirInt,1.f) ;
-                    // outColor = vec4(1,1,0,0);
 
                 } else if (dayNightCycle > 0.5 && dayNightCycle <=1.2f){ //45 to Apex, Apex to 45
                     // outColor = vec4(dayLerp(t) * dayNightCycle,1.f);
@@ -365,255 +351,19 @@ void main()
 
                     outColor = skyColor;
 
-                    // if(angle4 < sunSize1/2) {
-                    //         outColor = vec4(vec3(1,0,0),1);
-                    // } else if (angle4 < sunSize1) {
-                    //     outColor = mix(vec4(vec3(1,0,0),1),skyColor,x);
-                    // }
-
                 } else {
                     // outColor = vec4(morningLerp(t) * dayNightCycle,1.f); //Back to Morning
                     outColor = vec4(1,0,0,1);
                 }
 
 
-            // outColor = vec4(sunsetLerp(t) * dayNightCycle,1.f);
             }
-            // outColor = vec4(1*dayNightCycle,0,0,1);
         } else {
                 outColor = vec4(sunsetLerp(t),1.f);
-            // outColor = vec4(sunsetLerp(t),1.f);
         }
     }
 
 
-
-
-
-
-
-    // outColor = vec4(sunsetLerp(t),1.f);
-
-
-
-    //SQUARE SUN TESTING ZONE: END
-
-
-
-    // float sunSize = 30;
-    // if(angle < sunSize) {
-    //             // Full center of sun
-    //             if(angle < 7.5) {
-    //                 outColor = vec4(sunColor,1);
-    //                 // outColor = mixColor;
-    //             }
-    //             // Corona of sun, mix with sky color
-    //             else {
-    //                 // outColor = vec4((mix(sunColor, sunset[1], (angle - 7.5) / 22.5),1));
-    //                 outColor = vec4((mix(sunColor, vec3(0,1,0), (angle - 7.5) / 22.5),1));
-
-    //             }
-    // } else {
-    //     // outColor = vec4(0,0,1,1);
-    //     outColor = vec4(sunsetLerp(t),1.f);
-    // }
-
-
-
-    // outColor = vec4(duskLerp(t),1.f);
-    // outColor = vec4(vec3(0,0,1) * vec3(ray.dir.y),1) ;
-    //Notes:
-    /*
-      Mapping ray direction  so colors can be mapped
-      Use Y componenet of vector  and map color to how large the component is. This would result in a -1 to 1 mapping and colors can be mapped within that space
-
-      */
-
-
-    //THE TESTING ZONE:
-    // // outColor = vec4(sunset[0],1) * dot(ray.dir,horizon);
-
-
-    //     float timeVar = float(u_Time/1000);
-    //     float x = cos(timeVar) * cos(180);
-    //     float y = sin(timeVar);
-    //     float z = cos(timeVar) * sin(180);
-    // // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
-    //     // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
-    // vec3 sunDir = normalize(vec3(x, y, z));
-
-
-    //     // float sunSize = 30;
-    //     float sunSize = 30;
-
-    //     float angle = acos(dot(ray.dir, sunDir)) * 360.0 / PI;
-    //     // If the angle between our ray dir and vector to center of sun
-    //     // is less than the threshold, then we're looking at the sun
-    //     if(angle < sunSize) {
-    //         // Full center of sun
-    //         if(angle < 7.5) {
-    //             outColor = vec4(sunColor,1);
-    //             // outColor = mixColor;
-    //         }
-    //         // Corona of sun, mix with sky color
-    //         else {
-    //             outColor = vec4((mix(sunColor, sunset[1], (angle - 7.5) / 22.5),1));
-    //             // outColor = vec3(1,0,0);
-    //         }
-    //     } else {
-    //         outColor = vec4(0,0,1,1);
-    //     }
-
-
-    // if(dot(ray.dir,horizon) >= 0.5){
-    //     outColor = vec4(sunset[0],1) * dot(ray.dir,horizon);
-    // } else {
-    //     outColor = vec4(sunset[1],1);
-    // }
-    // outColor = vec4(fs_UV.y, fs_UV.y, fs_UV.y, 1.);
-
-
-//     vec2 ndc = (gl_FragCoord.xy / vec2(u_Dimensions)) * 2.0 - 1.0; // -1 to 1 NDC
-
-// //    outColor = vec3(ndc * 0.5 + 0.5, 1);
-
-//     vec4 p = vec4(ndc.xy, 1, 1); // Pixel at the far clip plane
-//     p *= 1000.0; // Times far clip plane value
-//     p = /*Inverse of*/ u_ViewProj * p; // Convert from unhomogenized screen to world
-
-//     vec3 rayDir = normalize(p.xyz - u_Eye);
-
-// #ifdef RAY_AS_COLOR
-//     outColor = 0.5 * (rayDir + vec3(1,1,1));
-//     return;
-// #endif
-
-//     vec2 uv = sphereToUV(rayDir);
-// #ifdef SPHERE_UV_AS_COLOR
-//     outColor = vec3(uv, 0);
-//     return;
-// #endif
-
-
-//     vec2 offset = vec2(0.0);
-// #ifdef WORLEY_OFFSET
-//     // Get a noise value in the range [-1, 1]
-//     // by using Worley noise as the noise basis of FBM
-//     offset = vec2(worleyFBM(rayDir));
-//     offset *= 2.0;
-//     offset -= vec2(1.0);
-// #endif
-
-//     // Compute a gradient from the bottom of the sky-sphere to the top
-//     vec3 sunsetColor = uvToSunset(uv + offset * 0.1);
-//     vec3 duskColor = uvToDusk(uv + offset * 0.1);
-//     outColor = sunsetColor;
-//     // outColor = vec3(1,0,0);
-
-//     // float timeVar = float((int(u_Time)%1000));
-//     float timeVar = float(u_Time/1000);
-
-
-//     // vec3 mixColor = mix(sunColor,bloodColor,(int(u_Time)%1000)/1000.f);
-
-//     float x = cos(timeVar) * cos(180);
-//     float y = sin(timeVar);
-//     float z = cos(timeVar) * sin(180);
-
-
-
-//     // vec3 mixColor = mix(sunColor,bloodColor,x);
-
-//     // Add a glowing sun in the sky
-//     // vec3 sunDir = normalize(vec3(0, 0.1, 1.0));
-//     // vec3 sunDir = normalize(vec3(0, -float(int(u_Time)%1000)/100, 0.5));
-//     vec3 sunDir = normalize(vec3(x, y, z));
-
-
-//     // float sunSize = 30;
-//     float sunSize = 30;
-
-//     float angle = acos(dot(rayDir, sunDir)) * 360.0 / PI;
-//     // If the angle between our ray dir and vector to center of sun
-//     // is less than the threshold, then we're looking at the sun
-//     if(angle < sunSize) {
-//         // Full center of sun
-//         if(angle < 7.5) {
-//             // outColor = sunColor;
-//             // outColor = mixColor;
-//         }
-//         // Corona of sun, mix with sky color
-//         else {
-//             outColor = mix(sunColor, sunsetColor, (angle - 7.5) / 22.5);
-//             // outColor = vec3(1,0,0);
-//         }
-//     }
-//     // Otherwise our ray is looking into just the sky
-//     else {
-//         float raySunDot = dot(rayDir, sunDir);
-// #define SUNSET_THRESHOLD 0.75
-// #define DUSK_THRESHOLD -0.1
-//         if(raySunDot > SUNSET_THRESHOLD) {
-//             // Do nothing, sky is already correct color
-//         }
-//         // Any dot product between 0.75 and -0.1 is a LERP b/t sunset and dusk color
-//         else if(raySunDot > DUSK_THRESHOLD) {
-//             float t = (raySunDot - SUNSET_THRESHOLD) / (DUSK_THRESHOLD - SUNSET_THRESHOLD);
-//             outColor = mix(outColor, duskColor, t);
-//         }
-//         // Any dot product <= -0.1 are pure dusk color
-//         else {
-//             // outColor = duskColor;
-//         }
-//     }
-
-
-    // outColor = vec3(1,0,1);
-
 }
 
 
-/*
-  LEFT OVER CODE
-  */
-
-/*
-
-// vec3 uvToSunset(vec2 uv) {
-//     if(uv.y < 0.5) {
-//         return sunset[0];
-//     }
-//     else if(uv.y < 0.55) {
-//         return mix(sunset[0], sunset[1], (uv.y - 0.5) / 0.05);
-//     }
-//     else if(uv.y < 0.6) {
-//         return mix(sunset[1], sunset[2], (uv.y - 0.55) / 0.05);
-//     }
-//     else if(uv.y < 0.65) {
-//         return mix(sunset[2], sunset[3], (uv.y - 0.6) / 0.05);
-//     }
-//     else if(uv.y < 0.75) {
-//         return mix(sunset[3], sunset[4], (uv.y - 0.65) / 0.1);
-//     }
-//     return sunset[4];
-// }
-
-// vec3 uvToDusk(vec2 uv) {
-//     if(uv.y < 0.5) {
-//         return dusk[0];
-//     }
-//     else if(uv.y < 0.55) {
-//         return mix(dusk[0], dusk[1], (uv.y - 0.5) / 0.05);
-//     }
-//     else if(uv.y < 0.6) {
-//         return mix(dusk[1], dusk[2], (uv.y - 0.55) / 0.05);
-//     }
-//     else if(uv.y < 0.65) {
-//         return mix(dusk[2], dusk[3], (uv.y - 0.6) / 0.05);
-//     }
-//     else if(uv.y < 0.75) {
-//         return mix(dusk[3], dusk[4], (uv.y - 0.65) / 0.1);
-//     }
-//     return dusk[4];
-// }
-  */
