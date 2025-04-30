@@ -1,5 +1,5 @@
 # Milestone 3:
-## -- Christopher Powell
+## -- Christopher Powell -- Sky Box & Day/Night Cycle
 ### Explanation
 I implemented the skybox and various aspects of procedural terrain generation[caves, biomes, etc.] (and a tiny bit of NPC placement using noise functions). Overall, the skybox depends quite heavily on the various uniform variables passed into it. In order to sync the skybox and Lambert shaders, it was most efficient to pass many of the variables in from mygl so that they remained consistent between the shaders rather than defining them locally. The sky is currently composed of a few different hard coded values. A subtle morning effect is presented by the morning color array mixed with the early day colors. 
 <img width="1392" alt="Screenshot 2025-04-29 at 11 22 57 PM" src="https://github.com/user-attachments/assets/bb18a4e5-fae9-4078-8b09-10fa56e402e4" />
@@ -12,6 +12,7 @@ The evening gives way to night, which is then populated by the subtle fading in 
 
 <img width="1392" alt="Screenshot 2025-04-29 at 11 23 12 PM" src="https://github.com/user-attachments/assets/50a14bde-e9a9-4396-afba-c05a63bea209" />
 
+The day night cycle and skybox as a whole was a complex undertaking requiring quite an interesting blend of artistic aspects that had to be made convincing and immersive through careful and measured application of various heavy-hitting mathematical techniques.
 
 ### Difficulties
 
