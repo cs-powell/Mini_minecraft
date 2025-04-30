@@ -1,8 +1,22 @@
 # Milestone 3:
-## -- Christopher Powell
+## -- Christopher Powell -- Sky Box & Day/Night Cycle
 ### Explanation
+I implemented the skybox and various aspects of procedural terrain generation[caves, biomes, etc.] (and a tiny bit of NPC placement using noise functions). Overall, the skybox depends quite heavily on the various uniform variables passed into it. In order to sync the skybox and Lambert shaders, it was most efficient to pass many of the variables in from mygl so that they remained consistent between the shaders rather than defining them locally. The sky is currently composed of a few different hard coded values. A subtle morning effect is presented by the morning color array mixed with the early day colors. 
+<img width="1392" alt="Screenshot 2025-04-29 at 11 22 57 PM" src="https://github.com/user-attachments/assets/bb18a4e5-fae9-4078-8b09-10fa56e402e4" />
+
+The early day colors quickly give way to the much brighter sky blue and aesthetically pleasing purple haze horizon (giving the world a kind of toon-esque feel, which we emphasized with our sun and moon being mostly bright and constant colors). 
+<img width="1392" alt="Screenshot 2025-04-29 at 11 22 45 PM" src="https://github.com/user-attachments/assets/117b8a3c-d961-4b3d-81db-10c9a3b77a86" />
+
+The evening gives way to night, which is then populated by the subtle fading in of many stars generated with Worley noise(which you only see once in a "blue" moon). 
+<img width="1392" alt="Screenshot 2025-04-29 at 11 23 07 PM" src="https://github.com/user-attachments/assets/9e79d5bb-5042-4112-9a36-7b39e775a968" />
+
+<img width="1392" alt="Screenshot 2025-04-29 at 11 23 12 PM" src="https://github.com/user-attachments/assets/50a14bde-e9a9-4396-afba-c05a63bea209" />
+
+The day night cycle and skybox as a whole was a complex undertaking requiring quite an interesting blend of artistic aspects that had to be made convincing and immersive through careful and measured application of various heavy-hitting mathematical techniques.
 
 ### Difficulties
+
+Overall, the sky was by far the most challenging aspect of the project to manipulate for the desired effects. Overall, the use of the ray casting method was difficult to understand at first, but over time, through trial and error, it became more apparent how I could leverage the technique to solve problems that required variation whilst retaining spatial consistency. Specifically, I noted that raycasting was a perfect basis for the stars, as it would allow the stars to stay relatively fixed in the sky and not follow the camera around. Sky blending also as quite difficult, as it required a lot of understanding regarding not only the built-in functions like mix, but also my own variables and transformations.
 
 ## QSound and Onscreen GUI -- Trini Feng
 ### Explanation
